@@ -45,6 +45,17 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   }
 }
 
+async function postForm<T>(path: string, form: FormData): Promise<T> {
+  // Content-Type не ставим: браузер сам допишет boundary для multipart
+  const res = await fetch(`${BASE}${path}`, { method: 'POST', headers: { ...authHeader() }, body: form });
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`API error ${res.status}`);
+  }
+}
+
 export const api = {
   stats: () => get<ClubStats>('/api/stats'),
   leaderboard: (type: 'overall' | 'weekly' = 'overall') =>
@@ -76,6 +87,23 @@ export const api = {
     post<ActionResponse>('/api/wallet/withdraw/ton', { amount, walletAddress }),
   withdrawStars: (itemId: number, username: string) =>
     post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData: username }),
+  // ── Квесты (те же эндпоинты, что у мини-аппа: правила и проверки на сервере общие)
+  questsFor: (game?: string) => get<Quest[]>(`/api/quests${game ? `?game=${encodeURIComponent(game)}` : ''}`, true),
+  gamesFor: () => get<string[]>('/api/quests/games', true),
+  questDetail: (id: number | string) => get<QuestDetail>(`/api/quests/${id}`, true),
+  takeQuest: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/take`),
+  questChannelCheck: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/channel-check`),
+  myQuests: () => get<MyQuest[]>('/api/quests/mine', true),
+  cancelMyQuest: (submissionId: number) => post<QuestActionResponse>(`/api/quests/mine/${submissionId}/cancel`),
+  questSlots: () => get<QuestSlots>('/api/quests/slots', true),
+  questBoost: () => get<QuestBoost>('/api/quests/boost', true),
+  submitQuestReport: (id: number, r: { photo?: File | null; externalLink?: string; comment?: string }) => {
+    const form = new FormData();
+    if (r.photo) form.append('photo', r.photo);
+    if (r.externalLink?.trim()) form.append('externalLink', r.externalLink.trim());
+    if (r.comment?.trim()) form.append('comment', r.comment.trim());
+    return postForm<QuestActionResponse>(`/api/quests/${id}/report`, form);
+  },
   wheelStatus: () => get<WheelStatus>('/api/wheel', true),
   wheelSpin: async (): Promise<SpinResponse> => {
     const r = await fetch(`${BASE}/api/wheel/spin`, {
@@ -144,6 +172,20 @@ export interface Quest {
   brawlAutoVerify?: boolean;
   campaignClosed?: boolean;
   externalAutoApprove?: boolean;
+  /** Награда идёт на спонсорский баланс EXCASH (банковская миссия или партнёрский квест). */
+  sponsorReward?: boolean;
+  ugcExcash?: boolean;
+  /** Недельный лимит исчерпан: награда EXC вдвое меньше номинала. */
+  rewardDiminished?: boolean;
+  weeklyLimit?: number;
+  bankRewardRub?: number;
+  bonusItem?: string | null;
+  partnerKey?: string | null;
+  channelCheck?: boolean;
+  seatsLeft?: number | null;
+  seatsTotal?: number | null;
+  /** null - игрок квест ещё не брал. */
+  submissionStatus?: string | null;
 }
 
 export interface Cs2Case {
@@ -274,4 +316,95 @@ export interface StarsItem {
   title: string;
   effectivePrice: number;
   locked?: boolean;
+}
+
+export interface QuestActionResponse {
+  success: boolean;
+  /** OK или код причины отказа: SLOTS_FULL, NEEDS_BRAWL_TAG, NEEDS_CHANNEL_SUBSCRIPTION и т.д. */
+  status: string;
+  minutesLeft?: number;
+  message: string;
+}
+
+export interface QuestDetail {
+  id: number;
+  title: string;
+  description: string | null;
+  instruction: string | null;
+  requirements: string | null;
+  gameName: string;
+  category: string | null;
+  platform: string | null;
+  durationDays: number;
+  rewardXp: number;
+  rewardCoins: number;
+  sponsorReward: boolean;
+  rewardDiminished: boolean;
+  weeklyLimit: number;
+  weeklyCompleted: number;
+  egcPassBonusCoins: number;
+  egcPassBonusXp: number;
+  egcPassBoostExhausted: boolean;
+  ticketReward: number;
+  councilOnly: boolean;
+  repeatableNoCooldownEligible: boolean;
+  externalAutoApprove: boolean;
+  oneTimePerAccount: boolean;
+  brawlAutoVerify: boolean;
+  autoVerifyProgress: number | null;
+  autoVerifyTarget: number | null;
+  submissionStatus: string | null;
+  moderatorComment: string | null;
+  expiresAt: string | null;
+  sponsored: boolean;
+  bankRewardRub: number;
+  bonusItem: string | null;
+  partnerKey: string | null;
+  missionQuest: boolean;
+  partnerManagerFlow: boolean;
+  partnerApplyUrl: string | null;
+  partnerApplyHint: string | null;
+  partnerManagerUrl: string | null;
+  channelCheck: boolean;
+  seatsLeft: number | null;
+  seatsTotal: number | null;
+  campaignClosed: boolean;
+  channelUrl: string | null;
+}
+
+export interface MyQuest {
+  submissionId: number;
+  questId: number;
+  title: string;
+  gameName: string;
+  category: string | null;
+  externalAutoApprove: boolean;
+  sponsoredKind: boolean;
+  bankRewardRub: number;
+  brawlAutoVerify: boolean;
+  autoVerifyProgress: number | null;
+  autoVerifyTarget: number | null;
+  status: string;
+  updatedAt: string | null;
+  expiresAt: string | null;
+  moderatorComment: string | null;
+  rewardXp: number;
+  rewardCoins: number;
+  sponsorReward: boolean;
+}
+
+export interface QuestSlots {
+  used: number;
+  max: number;
+  fromPass: boolean;
+  permanent: boolean;
+  extraUntil: string | null;
+}
+
+export interface QuestBoost {
+  active: boolean;
+  multiplier: number | null;
+  percent: number | null;
+  maxQuests: number | null;
+  endsAt: string | null;
 }

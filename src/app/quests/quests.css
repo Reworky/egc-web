@@ -1,0 +1,83 @@
+/* Квесты на сайте: карточки каталога, страница квеста, блок действий, «Мои квесты». */
+
+/* Статус заявки (в карточке, на странице квеста и в «Моих квестах») */
+.qs-state { margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+.qs-tile.taken { border-color: rgba(102, 187, 106, .35); }
+.qs-tile.fresh { background: linear-gradient(165deg, rgba(251, 191, 36, .14), rgba(15, 15, 34, .85)); }
+.qs-cat { font-family: var(--font-display); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Награда */
+.qs-reward { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 12px; border-top: 1px dashed rgba(168, 85, 247, .3); }
+.qs-rw { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.qs-rw i { font-style: normal; opacity: .7; font-weight: 600; }
+.qs-rw.exc { font-family: var(--font-display); font-size: 20px; background: linear-gradient(135deg, #fde68a, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.qs-rw.xp { color: #c4b5fd; }
+.qs-rw.tk { color: #fbbf24; }
+.qs-rw.bank { color: #4ade80; }
+.qs-rw.dim { color: #fbbf24; font-weight: 600; }
+.qs-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+
+/* Баннер буста выходных */
+.qs-boost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 14px 18px; border-radius: 14px; font-weight: 700; color: #fde68a; background: linear-gradient(90deg, rgba(245, 158, 11, .22), rgba(124, 58, 237, .18)); border: 1px solid rgba(245, 158, 11, .4); }
+.qs-boost span { font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* Страница квеста */
+.qs-crumbs { font-size: 14px; color: var(--muted); }
+.qs-crumbs a { color: var(--accent2); text-decoration: none; }
+.qs-crumbs a:hover { color: #fff; }
+.qs-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qs-h { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent2); margin-bottom: 6px; }
+.qs-text { white-space: pre-line; line-height: 1.65; color: #e2e8f0; font-size: 15px; overflow-wrap: anywhere; }
+.qs-link { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.qs-note { padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.55; color: #fde68a; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .3); }
+.qs-note.pass { color: #ddd6fe; background: rgba(124, 58, 237, .16); border-color: rgba(168, 85, 247, .35); }
+.qs-seats { font-size: 14px; color: #e2e8f0; }
+
+/* Блок действий */
+.qs-form { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.qs-form .hm-btn { text-align: center; }
+.qs-hint { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(124, 58, 237, .14); border: 1px solid rgba(168, 85, 247, .3); }
+.qs-hint b { color: #fff; font-size: 15px; }
+.qs-hint span { color: #cbd5e1; font-size: 13px; line-height: 1.55; }
+.qs-status { padding: 13px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; font-weight: 600; }
+.qs-status.ok { color: #86efac; background: rgba(34, 197, 94, .13); border: 1px solid rgba(34, 197, 94, .3); }
+.qs-status.wait { color: #fde68a; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .3); }
+.qs-status.bad { color: #fca5a5; background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .3); }
+.qs-message { padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; color: #e2e8f0; background: var(--bg3); border: 1px solid var(--border); }
+.qs-mod { padding: 12px 14px; border-radius: 12px; background: rgba(239, 68, 68, .1); border: 1px solid rgba(239, 68, 68, .3); }
+.qs-mod b { color: #fca5a5; font-size: 13px; }
+.qs-mod p { margin-top: 4px; color: #e2e8f0; font-size: 14px; white-space: pre-line; }
+
+.qs-input { width: 100%; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #fff; background: var(--bg3); border: 1px solid var(--border); outline: none; }
+.qs-input:focus { border-color: var(--border-bright); }
+.qs-file { display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 12px; cursor: pointer; font-size: 14px; color: var(--muted); background: var(--bg3); border: 1px dashed rgba(168, 85, 247, .5); text-align: center; }
+.qs-file:hover { color: #fff; border-color: var(--border-bright); }
+.qs-file input { display: none; }
+
+/* Прогресс автопроверки */
+.qs-progress { position: relative; height: 10px; margin: 12px 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.qs-progress i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #22c55e); transition: width .4s; }
+.qs-progress b { position: absolute; top: -3px; width: 2px; height: 16px; background: rgba(255, 255, 255, .3); }
+.qs-progress b.on { background: #4ade80; }
+.qs-progress.slim { height: 8px; margin: 8px 0 0; }
+.qs-progress em { position: absolute; right: 0; top: 12px; font-style: normal; font-size: 11px; color: var(--muted); }
+.qs-progress.slim { margin-bottom: 18px; }
+.qs-progress-label { font-size: 13px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.qs-progress-hint { margin-top: 2px; font-size: 12px; color: #cbd5e1; font-weight: 500; }
+
+.qs-cancel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.qs-cancel button, .qs-cancel-btn { color: #fca5a5; font-size: 13px; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.qs-cancel button:hover, .qs-cancel-btn:hover { color: #fff; }
+
+/* «Мои квесты» */
+.qs-mine { display: flex; flex-direction: column; gap: 10px; }
+.qs-mine-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; padding: 16px 18px; border-radius: 16px; background: rgba(15, 15, 34, .78); border: 1px solid rgba(168, 85, 247, .2); }
+.qs-mine-main { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.qs-mine-title { font-weight: 700; color: #fff; text-decoration: none; font-size: 16px; overflow-wrap: anywhere; }
+.qs-mine-title:hover { color: var(--accent2); }
+.qs-mine-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.qs-mine-side .qs-state { margin-left: 0; }
+.qs-mine-rw { font-size: 14px; font-weight: 700; color: #fde68a; }
+.qs-mine-btns { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 560px) { .qs-mine-side { align-items: flex-start; width: 100%; } }

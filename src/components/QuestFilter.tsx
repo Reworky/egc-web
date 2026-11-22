@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Quest } from '@/lib/api';
-import QuestCard from './QuestCard';
+import QuestTile from './QuestTile';
+import { CATEGORY_COLORS, CATEGORY_ORDER } from '@/lib/quests';
 import GameBanner from './GameBanner';
 
 type Sort = 'reward' | 'short' | 'default';
@@ -14,6 +15,23 @@ const SORTS: { id: Sort; label: string }[] = [
 ];
 
 const STATIC_GAMES = ['Brawl Stars', 'Clash Royale', 'Clash of Clans', 'PUBG Mobile', 'PUBG PC', 'CS2', 'Dota 2'];
+
+/** Квесты игры: без сложности сразу списком, остальные по группам «Лёгкие / Средние / Сложные» (как в мини-аппе и боте). */
+function QuestList({ list }: { list: Quest[] }) {
+  const flat = list.filter(q => !q.category || !CATEGORY_ORDER.includes(q.category));
+  const groups = CATEGORY_ORDER.map(cat => ({ cat, items: list.filter(q => q.category === cat) })).filter(g => g.items.length);
+  return (
+    <div className="space-y-5">
+      {flat.length > 0 && <div className="hm-quests">{flat.map(q => <QuestTile key={q.id} quest={q} />)}</div>}
+      {groups.map(g => (
+        <div key={g.cat} className="space-y-3">
+          <div className="qs-cat" style={{ color: CATEGORY_COLORS[g.cat] }}>{g.cat}</div>
+          <div className="hm-quests">{g.items.map(q => <QuestTile key={q.id} quest={q} />)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function QuestFilter({ quests, games: apiGames }: { quests: Quest[]; games: string[] }) {
   const games = apiGames.length > 0 ? apiGames : STATIC_GAMES;
@@ -106,9 +124,7 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
             <h2 className="font-heading">{g}</h2>
             <span>{list.length}</span>
           </div>
-          <div className="hm-quests">
-            {list.map(q => <QuestCard key={q.id} quest={q} />)}
-          </div>
+          <QuestList list={list} />
         </section>
       ))}
 
