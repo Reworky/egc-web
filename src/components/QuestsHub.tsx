@@ -7,12 +7,22 @@ import PageHead from '@/components/PageHead';
 import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
+import SponsorTab from '@/components/SponsorTab';
+import UgcTab from '@/components/UgcTab';
 
-type Tab = 'catalog' | 'mine';
+type Tab = 'catalog' | 'sponsored' | 'ugc' | 'mine';
+const TABS: Tab[] = ['catalog', 'sponsored', 'ugc', 'mine'];
+
+/** Открытая вкладка берётся из ссылки (?tab=sponsored), чтобы на раздел можно было дать прямую ссылку. */
+function tabFromUrl(): Tab {
+  if (typeof window === 'undefined') return 'catalog';
+  const t = new URLSearchParams(window.location.search).get('tab');
+  return TABS.includes(t as Tab) ? (t as Tab) : 'catalog';
+}
 
 /** Страница «Квесты» для вошедшего игрока: каталог игр и квестов + «Мои квесты». Взять и сдать квест можно прямо на сайте. */
 export default function QuestsHub() {
-  const [tab, setTab] = useState<Tab>('catalog');
+  const [tab, setTab] = useState<Tab>(tabFromUrl);
   const [quests, setQuests] = useState<Quest[] | null>(null);
   const [games, setGames] = useState<string[]>([]);
   const [mine, setMine] = useState<MyQuest[] | null>(null);
@@ -28,13 +38,19 @@ export default function QuestsHub() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const list = quests ?? [];
+  // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
+  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored);
+  const gameList = games.filter(g => g !== 'UGC');
   const auto = list.filter(q => q.brawlAutoVerify).length;
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
   function switchTab(t: Tab) {
     setTab(t);
     refresh();
+    // Адрес обновляем без перезагрузки страницы
+    const url = new URL(window.location.href);
+    if (t === 'catalog') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
+    window.history.replaceState(null, '', url);
   }
 
   return (
@@ -45,7 +61,7 @@ export default function QuestsHub() {
         text="Выбери игру и квест: награда в EXC видна до старта. Для многих квестов прогресс считается сам по твоему игровому тегу, остальные подтверждаются скриншотом."
         chips={<>
           <span className="pg-chip"><b>{list.length}</b> квестов</span>
-          <span className="pg-chip"><b>{games.length}</b> игр</span>
+          <span className="pg-chip"><b>{gameList.length}</b> игр</span>
           {auto > 0 && <span className="pg-chip green"><b>{auto}</b> с автопроверкой</span>}
           {slots && <span className="pg-chip">Слоты квестов: <b>{slots.used} из {slots.max}</b></span>}
         </>}
@@ -54,22 +70,24 @@ export default function QuestsHub() {
 
       <QuestBoostBanner />
 
-      <div className="inline-flex gap-1 p-1.5 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
-        {([['catalog', 'Игровые'], ['mine', `Мои квесты${activeCount ? ` · ${activeCount}` : ''}`]] as const).map(([id, label]) => (
-          <button key={id} onClick={() => switchTab(id)} className="px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
+      <div className="flex flex-wrap gap-1 p-1.5 rounded-2xl w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+        {([['catalog', 'Игровые'], ['sponsored', 'Спонсоры'], ['ugc', 'UGC'], ['mine', 'Мои']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => switchTab(id)} className="px-3 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
             style={tab === id ? { background: 'var(--bg3)', color: 'var(--accent2)' } : { color: '#fff' }}>
             {label}
+            {id === 'mine' && <span className="hidden sm:inline"> квесты</span>}
+            {id === 'mine' && activeCount > 0 && ` · ${activeCount}`}
           </button>
         ))}
       </div>
 
-      {tab === 'catalog' ? (
+      {tab === 'sponsored' ? <SponsorTab /> : tab === 'ugc' ? <UgcTab /> : tab === 'catalog' ? (
         quests === null && !failed ? (
           <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
         ) : failed ? (
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
-          <QuestFilter quests={list} games={games} />
+          <QuestFilter quests={list} games={gameList} />
         )
       ) : (
         <MyQuests items={mine} onChanged={refresh} />

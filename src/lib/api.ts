@@ -95,6 +95,8 @@ export const api = {
   questChannelCheck: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/channel-check`),
   myQuests: () => get<MyQuest[]>('/api/quests/mine', true),
   cancelMyQuest: (submissionId: number) => post<QuestActionResponse>(`/api/quests/mine/${submissionId}/cancel`),
+  sponsoredOverview: () => get<SponsorOverview>('/api/quests/sponsored/overview', true),
+  sponsoredQuests: () => get<Quest[]>('/api/quests/sponsored', true),
   questSlots: () => get<QuestSlots>('/api/quests/slots', true),
   questBoost: () => get<QuestBoost>('/api/quests/boost', true),
   submitQuestReport: (id: number, r: { photo?: File | null; externalLink?: string; comment?: string }) => {
@@ -186,6 +188,8 @@ export interface Quest {
   seatsTotal?: number | null;
   /** null - игрок квест ещё не брал. */
   submissionStatus?: string | null;
+  /** Раздел спонсорского квеста: debit, games, credit, mobile, gigs. */
+  sponsorCategory?: string | null;
 }
 
 export interface Cs2Case {
@@ -407,4 +411,28 @@ export interface QuestBoost {
   percent: number | null;
   maxQuests: number | null;
   endsAt: string | null;
+}
+
+export interface SponsorCategory {
+  key: string;
+  label: string;
+  title: string;
+  count: number;
+  prizeRub: number;
+  premium: boolean;
+}
+
+export interface SponsorPick {
+  key: string;
+  title: string;
+  description: string;
+  buttonLabel: string;
+  url: string;
+  adLabel: string | null;
+}
+
+export interface SponsorOverview {
+  prizeRub: number;
+  categories: SponsorCategory[];
+  picks: SponsorPick[];
 }

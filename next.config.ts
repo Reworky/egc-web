@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: '/games/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/shop/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/cashout/:path*', headers: [{ key: 'Cache-Control', value: week }] },
+      { source: '/sponsored/:path*', headers: [{ key: 'Cache-Control', value: week }] },
+      { source: '/ugc/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/logos/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/:file(logo.png|hero-exi.webp|favicon-32.png|apple-icon.png)', headers: [{ key: 'Cache-Control', value: week }] },
     ];

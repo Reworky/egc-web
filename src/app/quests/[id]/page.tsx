@@ -8,6 +8,16 @@ import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, sim
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
+import SponsorDescription from '@/components/SponsorDescription';
+
+// Баннеры: партнёрские миссии банков по ключу, UGC по площадке (нет файла - картинка скрывается)
+const PARTNER_BANNERS = new Set(['otp', 'vtb', 'alfa', 'fora', 'psb', 'ubrr', 'sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit', 'tblack', 'tmobile']);
+const UGC_BANNERS = new Set(['youtube', 'tiktok', 'instagram']);
+
+function QuestBanner({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="qs-banner" src={src} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />;
+}
 
 export default function QuestPage() {
   const { id } = useParams<{ id: string }>();
@@ -107,11 +117,16 @@ export default function QuestPage() {
           </div>
         </div>
 
+        {detail.sponsored && detail.partnerKey && PARTNER_BANNERS.has(detail.partnerKey) && <QuestBanner src={`/sponsored/${detail.partnerKey}.jpg`} />}
+        {isUgc && detail.platform && UGC_BANNERS.has(detail.platform.toLowerCase()) && <QuestBanner src={`/ugc/${detail.platform.toLowerCase()}.jpg`} />}
+
         {auto ? (
           <p className="qs-text">
             {description ? <QuestText text={description} /> : simplifyAutoInstruction(detail.instruction)}{' '}
             Прогресс засчитывается сам, ничего отправлять не нужно.
           </p>
+        ) : detail.sponsored ? (
+          <SponsorDescription text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />
         ) : description && <p className="qs-text"><QuestText text={description} /></p>}
 
         {!auto && !detail.missionQuest && detail.instruction && (
@@ -120,6 +135,14 @@ export default function QuestPage() {
             <p className="qs-text"><QuestText text={detail.instruction} /></p>
           </section>
         )}
+
+        {isUgc && (
+          <div className="qs-downloads">
+            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner-vertical.mp4" download="EGC-banner-vertical.mp4">📱 Скачать баннер: вертикальный</a>
+            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner.mp4" download="EGC-banner-horizontal.mp4">🖥 Скачать баннер: горизонтальный</a>
+          </div>
+        )}
+
         {!auto && !detail.missionQuest && detail.requirements && (
           <section>
             <h2 className="qs-h">{detail.brawlAutoVerify || detail.externalAutoApprove ? 'Информация' : 'Требования'}</h2>
