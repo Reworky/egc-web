@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { cleanDeep } from '@/lib/clean';
+import { StarRating } from '@/components/Icons';
 
 interface Review {
   stars: number;
@@ -52,7 +54,7 @@ export default function Reviews({ channelUrl }: { channelUrl: string }) {
     fetch('/api/public/reviews')
       .then(r => (r.ok ? r.json() : null))
       .then(d => {
-        if (d?.items?.length) setItems(pickRandom<Review>(d.items, SHOWN));
+        if (d?.items?.length) setItems(pickRandom<Review>(cleanDeep<Review[]>(d.items), SHOWN));
         else setFailed(true);
       })
       .catch(() => setFailed(true));
@@ -87,7 +89,7 @@ export default function Reviews({ channelUrl }: { channelUrl: string }) {
                         <b>{r.name}</b>
                         <span><i className="rv-src">Telegram{date ? ' · ' : ''}</i>{date}</span>
                       </div>
-                      <div className="hm-review-stars" aria-label={`Оценка ${r.stars} из 5`}>{'★'.repeat(r.stars)}</div>
+                      <div className="hm-review-stars"><StarRating value={r.stars} /></div>
                     </div>
                     <blockquote>{r.text}</blockquote>
                   </figure>

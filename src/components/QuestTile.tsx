@@ -11,9 +11,9 @@ export default function QuestTile({ quest }: { quest: Quest }) {
     <Link href={`/quests/${quest.id}`} className={`hm-quest qs-tile${st ? ' taken' : ''}${isNew ? ' fresh' : ''}`}>
       <div className="hm-quest-top">
         {quest.sponsored
-          ? <span className="hm-chip">💼 Спонсорский</span>
+          ? <span className="hm-chip">Спонсорский</span>
           : quest.gameName === 'UGC'
-            ? <span className="hm-chip">🤳 Контент</span>
+            ? <span className="hm-chip">Контент</span>
             : quest.category && <span className="hm-chip">{quest.category}</span>}
         {quest.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
         {st && (
@@ -26,7 +26,7 @@ export default function QuestTile({ quest }: { quest: Quest }) {
       {quest.description && <p>{quest.description}</p>}
       <QuestReward q={quest} />
       <div className="qs-meta">
-        <span>⏱ {quest.durationDays === 1 ? '24 ч' : `${quest.durationDays} дн`}</span>
+        <span>Срок {quest.durationDays === 1 ? '24 ч' : `${quest.durationDays} дн`}</span>
         {quest.platform && <span>{quest.platform}</span>}
       </div>
     </Link>

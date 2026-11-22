@@ -1,3 +1,5 @@
+import { cleanDeep } from './clean';
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
 function authHeader(): HeadersInit {
@@ -6,14 +8,33 @@ function authHeader(): HeadersInit {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+/** Ошибка API с кодом ответа: по нему отличаем «вход недействителен» (401) от временного сбоя сервера (502, сеть). */
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`API error ${status}`);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+/** 401 на запросе игрока: токен просрочен или отозван. Стираем его и сообщаем сайту (useAuth покажет вход), а не оставляем «Загрузка...» навсегда. */
+function fail(status: number, authorized: boolean): never {
+  if (authorized && status === 401 && typeof window !== 'undefined') {
+    try { localStorage.removeItem('egc_token'); } catch { /* приватный режим */ }
+    window.dispatchEvent(new Event('egc:unauthorized'));
+  }
+  throw new ApiError(status);
+}
+
 async function get<T>(path: string, auth = false): Promise<T> {
   const isServer = typeof window === 'undefined';
   const res = await fetch(`${BASE}${path}`, {
     headers: auth ? authHeader() : {},
     ...(isServer ? { next: { revalidate: 60 } } : {}),
   });
-  if (!res.ok) throw new Error(`API error ${res.status}`);
-  return res.json();
+  if (!res.ok) fail(res.status, auth);
+  return cleanDeep(await res.json());
 }
 
 /** Обложки 16:9 (1280×720), лежащие в самом сайте (public/games): ровно встают в карточки и не зависят от фото, загруженного в бота. */
@@ -39,9 +60,9 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   // 400 у покупки тоже несёт понятное сообщение в теле, поэтому тело читаем при любом статусе.
   const text = await res.text();
   try {
-    return JSON.parse(text) as T;
+    return cleanDeep(JSON.parse(text) as T);
   } catch {
-    throw new Error(`API error ${res.status}`);
+    fail(res.status, true);
   }
 }
 
@@ -50,9 +71,9 @@ async function postForm<T>(path: string, form: FormData): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { method: 'POST', headers: { ...authHeader() }, body: form });
   const text = await res.text();
   try {
-    return JSON.parse(text) as T;
+    return cleanDeep(JSON.parse(text) as T);
   } catch {
-    throw new Error(`API error ${res.status}`);
+    fail(res.status, true);
   }
 }
 
@@ -112,8 +133,8 @@ export const api = {
       method: 'POST',
       headers: { ...authHeader() },
     });
-    if (!r.ok) throw new Error(`API error ${r.status}`);
-    return r.json();
+    if (!r.ok) fail(r.status, true);
+    return cleanDeep(await r.json());
   },
   authTelegram: async (data: Record<string, unknown>): Promise<{ token: string; registered: boolean }> => {
     const r = await fetch(`${BASE}/api/auth/telegram`, {
@@ -125,7 +146,8 @@ export const api = {
     try {
       return JSON.parse(text);
     } catch {
-      throw new Error(`HTTP ${r.status}: ${text.substring(0, 300)}`);
+      // Раньше игроку показывался сырой HTML nginx («502 Bad Gateway»): это ответ не сервиса, а прокси, значит бот перезапускается
+      throw new ApiError(r.status);
     }
   },
 };

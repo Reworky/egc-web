@@ -46,7 +46,8 @@ export default function QuestsHub() {
 
   function switchTab(t: Tab) {
     setTab(t);
-    refresh();
+    // Вкладки «Спонсоры» и «UGC» грузят свои данные сами, общий список нужен только каталогу и «Моим»
+    if (t === 'catalog' || t === 'mine') refresh();
     // Адрес обновляем без перезагрузки страницы
     const url = new URL(window.location.href);
     if (t === 'catalog') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);

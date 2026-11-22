@@ -7,15 +7,16 @@ import LeaderboardTable from './LeaderboardTable';
 export default function LeaderboardTabs({ initial, limit }: { initial: LeaderboardEntry[]; limit?: number }) {
   const [tab,     setTab    ] = useState<'overall' | 'weekly'>('overall');
   const [data,    setData   ] = useState<Record<string, LeaderboardEntry[]>>({ overall: initial });
-  const [loading, setLoading] = useState(false);
-
+  // Данных вкладки ещё нет - идёт загрузка; при ошибке пишем пустой список, чтобы скелетон не висел вечно
+  const loading = !data[tab];
   useEffect(() => {
     if (data[tab]) return;
-    setLoading(true);
+    let alive = true;
     api.leaderboard(tab)
-      .then(r => setData(prev => ({ ...prev, [tab]: r.entries })))
-      .finally(() => setLoading(false));
-  }, [tab]);
+      .then(r => { if (alive) setData(prev => ({ ...prev, [tab]: r.entries })); })
+      .catch(() => { if (alive) setData(prev => ({ ...prev, [tab]: [] })); });
+    return () => { alive = false; };
+  }, [tab, data]);
 
   const entries = (data[tab] ?? []).slice(0, limit ?? Infinity);
 

@@ -29,8 +29,8 @@ export default function QuestBoostBanner() {
   return (
     <div className="qs-boost">
       {boost.percent != null && boost.percent % 100 !== 0
-        ? `🔥 Буст выходных: +${boost.percent}% EXC за первые ${max} ${max < 5 ? 'квеста' : 'квестов'}!`
-        : `🔥 Буст выходных ×${boost.multiplier}! EXC за квесты умножены`}
+        ? `Буст выходных: +${boost.percent}% EXC за первые ${max} ${max < 5 ? 'квеста' : 'квестов'}!`
+        : `Буст выходных ×${boost.multiplier}! EXC за квесты умножены`}
       <span>Осталось: {countdown}</span>
     </div>
   );

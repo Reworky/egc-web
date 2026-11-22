@@ -38,12 +38,12 @@ export default function SponsorTab() {
     return (
       <div className="space-y-4">
         <button className="qs-back" onClick={() => setCat(null)}>← Разделы</button>
-        <h2 className="qs-sponsor-title">🤝 Экси рекомендует</h2>
+        <h2 className="qs-sponsor-title">Экси рекомендует</h2>
         <p className="qs-prize-note">Это не квесты: EXC за такие переходы не начисляются. Экси просто показывает то, что нашёл за пределами игр клуба.</p>
         <div className="hm-quests">
           {overview.picks.map(p => (
             <div key={p.key} className="hm-quest qs-pick">
-              <h3>🎮 {p.title}</h3>
+              <h3>{p.title}</h3>
               <p className="qs-pick-text">{p.description}</p>
               {p.adLabel && <details className="qs-quote"><summary>Реклама</summary><div><i>{p.adLabel}</i></div></details>}
               <a className="hm-btn hm-btn-main" href={p.url} target="_blank" rel="noopener noreferrer">{p.buttonLabel}</a>
@@ -61,14 +61,14 @@ export default function SponsorTab() {
       <div className="space-y-4">
         <button className="qs-back" onClick={() => setCat(null)}>← Разделы</button>
         <Banner src={`/sponsored/${cat}.jpg`} />
-        <h2 className="qs-sponsor-title">💼 Спонсорские квесты{c ? ` · ${c.title}` : ''}</h2>
+        <h2 className="qs-sponsor-title">Спонсорские квесты{c ? ` · ${c.title}` : ''}</h2>
         {c && (c.prizeRub > 0 || c.premium) && (
           <div className="qs-prize">
-            🎁 В этом разделе: {c.prizeRub > 0 ? `до ${ru(c.prizeRub)} ₽` : ''}{c.premium ? `${c.prizeRub > 0 ? ' и ' : ''}Telegram Premium` : ''}
+            В этом разделе: {c.prizeRub > 0 ? `до ${ru(c.prizeRub)} ₽` : ''}{c.premium ? `${c.prizeRub > 0 ? ' и ' : ''}Telegram Premium` : ''}
           </div>
         )}
         {list.length === 0
-          ? <div className="hm-empty"><b>👀 Скоро здесь появятся новые задания</b></div>
+          ? <div className="hm-empty"><b>Скоро здесь появятся новые задания</b></div>
           : <div className="hm-quests">{list.map(q => <QuestTile key={q.id} quest={q} />)}</div>}
       </div>
     );
@@ -77,15 +77,15 @@ export default function SponsorTab() {
   return (
     <div className="space-y-4">
       <Banner src="/sponsored/quests.jpg" />
-      <h2 className="qs-sponsor-title">💼 Спонсорские квесты</h2>
+      <h2 className="qs-sponsor-title">Спонсорские квесты</h2>
       {overview.prizeRub > 0 && (
         <div className="qs-prize">
-          🎁 Выполни все квесты из этого раздела и получи суммарно более <b>{ru(overview.prizeRub)} ₽</b> на карту.
+          Выполни все квесты из этого раздела и получи суммарно более <b>{ru(overview.prizeRub)} ₽</b> на карту.
           <div className="qs-prize-note">Каждый квест доступен один раз на аккаунт.</div>
         </div>
       )}
       <div className="qs-intro">
-        🤝 Деньги спонсоров идут в фонд выплат, а от его размера зависит курс вывода для всех игроков.
+        Деньги спонсоров идут в фонд выплат, а от его размера зависит курс вывода для всех игроков.
         <details>
           <summary>Подробнее</summary>
           <div>
@@ -98,7 +98,7 @@ export default function SponsorTab() {
         {overview.categories.map(c => (
           <button key={c.key} className="qs-cat-btn" onClick={() => setCat(c.key)}>{c.label} · {c.count}</button>
         ))}
-        {overview.picks.length > 0 && <button className="qs-cat-btn" onClick={() => setCat('picks')}>🤝 Экси рекомендует</button>}
+        {overview.picks.length > 0 && <button className="qs-cat-btn" onClick={() => setCat('picks')}>Экси рекомендует</button>}
       </div>
     </div>
   );

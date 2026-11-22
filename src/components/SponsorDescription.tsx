@@ -2,11 +2,11 @@ import QuestText from '@/components/QuestText';
 
 const SPONSOR_HEADINGS = ['Что ты получаешь:', 'Награда за квест:', 'Как это работает:'];
 
-/** Блоки текста через пустую строку (как splitQuestBlocks в боте): если текст начинается с номера шага (1️⃣), блок начинается только с номера. */
+/** Блоки текста через пустую строку (как splitQuestBlocks в боте): если текст начинается с номера шага (1), блок начинается только с номера. */
 export function splitQuestBlocks(text: string | null | undefined): { head: string; body: string }[] {
   if (!text || !text.trim()) return [];
-  const numbered = /^\d️?⃣/.test(text.trim());
-  const parts = text.split(numbered ? /\n\s*\n(?=\d️?⃣)/ : /\n\s*\n/);
+  const numbered = /^\d[ .)]/.test(text.trim());
+  const parts = text.split(numbered ? /\n\s*\n(?=\d[ .)])/ : /\n\s*\n/);
   return parts.map(b => b.trim()).filter(Boolean).map(b => {
     const i = b.indexOf('\n');
     return i < 0 ? { head: b, body: '' } : { head: b.slice(0, i), body: b.slice(i + 1) };

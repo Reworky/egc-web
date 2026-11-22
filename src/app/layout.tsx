@@ -4,18 +4,35 @@ import './fonts.css';
 import './globals.css';
 import './home.css';
 import './theme.css';
+import './theme-premium.css';
 import Navbar from '@/components/Navbar';
 import ScrollRevealInit from '@/components/ScrollRevealInit';
 import RouteGuard from '@/components/RouteGuard';
 import SiteFooter from '@/components/SiteFooter';
 import { AuthProvider } from '@/lib/useAuth';
 
+const SITE_URL = 'https://egc-club.online';
+const SITE_TITLE = 'EXPERIENCE GAMING CLUB';
+const SITE_DESC = 'Получай реальные деньги за игры: выполняй квесты, зарабатывай EXC, выводи деньги. Бесплатно';
+
 export const metadata: Metadata = {
-  title: 'EXPERIENCE GAMING CLUB',
-  description: 'Получай реальные деньги за игры: выполняй квесты, зарабатывай EXC, выводи деньги. Бесплатно',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: '%s' },
+  description: SITE_DESC,
   icons: {
     apple: '/apple-icon.png',
   },
+  // Как ссылка выглядит в Telegram, соцсетях и поиске
+  openGraph: {
+    type: 'website',
+    siteName: SITE_TITLE,
+    locale: 'ru_RU',
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESC,
+    images: [{ url: '/hero-exi.webp', width: 1300, height: 1114, alt: 'Экси, маскот клуба EGC' }],
+  },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESC, images: ['/hero-exi.webp'] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

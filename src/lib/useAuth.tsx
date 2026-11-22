@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, UserProfile } from './api';
+import { api, ApiError, UserProfile } from './api';
 
 interface AuthState {
   user: UserProfile | null;
@@ -20,24 +20,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let alive = true;
     const token = localStorage.getItem('egc_token');
-    if (!token) { setLoading(false); return; }
-    api.profile()
-      .then(setUser)
-      .catch(() => localStorage.removeItem('egc_token'))
-      .finally(() => setLoading(false));
+
+    // Токен стираем только когда сервер сказал, что вход недействителен (401/403) или профиля нет (404).
+    // Раньше его стирала любая ошибка: во время перезапуска бота (502) все игроки «разлогинивались».
+    // При временном сбое пробуем ещё раз через пару секунд и токен сохраняем.
+    const load = (retry: boolean): Promise<UserProfile | null> =>
+      api.profile().catch((e: unknown) => {
+        if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
+          localStorage.removeItem('egc_token');
+          return null;
+        }
+        if (retry) return new Promise<UserProfile | null>(r => setTimeout(r, 2500)).then(() => load(false));
+        return null;
+      });
+
+    (token ? load(true) : Promise.resolve(null)).then(p => {
+      if (!alive) return;
+      setUser(p);
+      setLoading(false);
+    });
+
+    // Токен истёк посреди сессии (401 на любом запросе игрока): показываем вход
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener('egc:unauthorized', onUnauthorized);
+    return () => { alive = false; window.removeEventListener('egc:unauthorized', onUnauthorized); };
   }, []);
 
   const login = useCallback(async (tgData: Record<string, unknown>) => {
     try {
       setError(null);
       const res = await api.authTelegram(tgData);
-      if (!res.token) { setError('Нет токена: ' + JSON.stringify(res)); return; }
+      if (!res.token) { setError('Не удалось войти. Попробуй ещё раз.'); return; }
       localStorage.setItem('egc_token', res.token);
-      const profile = await api.profile();
-      setUser(profile);
+      try {
+        setUser(await api.profile());
+      } catch (e) {
+        localStorage.removeItem('egc_token');
+        throw e;
+      }
     } catch (e: unknown) {
-      setError(String(e));
+      if (e instanceof ApiError && e.status === 404) {
+        setError('Профиль ещё не создан: открой бота, пройди регистрацию и войди снова.');
+      } else if (e instanceof ApiError && e.status >= 500) {
+        setError('Сервер временно недоступен (идёт обновление). Попробуй через минуту.');
+      } else {
+        setError('Не удалось войти. Попробуй ещё раз.');
+      }
     }
   }, []);
 

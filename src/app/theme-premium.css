@@ -1,0 +1,283 @@
+/*
+ * Тема «Премиум» (22.11.2026): спокойный графит вместо неона, мягкое золото для денег и главных цифр,
+ * скруглённые карточки с тонкой рамкой и мягкой тенью, заголовки без крика (Exo 2, обычный регистр), без эмодзи.
+ * Подключается ПОСЛЕ theme.css и переопределяет его. Чтобы вернуть «Игровой неон» (08.11), уберите импорт этого файла в layout.tsx.
+ */
+
+:root {
+  --bg: #090a10;
+  --bg2: #11131b;
+  --bg3: #1a1d29;
+  --accent: #7c6cf2;
+  --accent2: #a99ef8;
+  --accent3: #cdc7fb;
+  --cyan: #b9b0ff;
+  --pink: #b9b0ff;
+  --gold: #d8b36a;
+  --gold2: #e2c283;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-bright: rgba(169, 158, 248, 0.5);
+  --text: #eceef6;
+  --muted: #9a9fb4;
+  --panel: rgba(255, 255, 255, 0.035);
+  --font-display: 'Exo 2', system-ui, sans-serif;
+  --font-body: 'Exo 2', 'Inter', system-ui, sans-serif;
+  --radius: 16px;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.38);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ── Фон: глубокий графит, едва заметное свечение, без сетки ── */
+body::before {
+  background:
+    radial-gradient(60% 40% at 78% -4%, rgba(124, 108, 242, 0.2), transparent 70%),
+    radial-gradient(45% 35% at 4% 68%, rgba(216, 179, 106, 0.05), transparent 70%);
+}
+body::after { display: none; }
+::selection { background: rgba(124, 108, 242, 0.5); }
+
+/* ── Заголовки: плотные, без заглавных и без свечения ── */
+h1, h2, h3, .font-gaming, .font-heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: -0.012em;
+}
+h3 { letter-spacing: -0.005em; }
+.section-title { font-size: 1.65rem; }
+.section-title::after { background: linear-gradient(90deg, rgba(216, 179, 106, 0.55), transparent); }
+.hm-hero h1 { letter-spacing: -0.02em; line-height: 1.05; }
+.hm-hero h1 em {
+  background: linear-gradient(90deg, #e2c283, #cdb3ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hm-kicker, .hm-filter-label {
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.hm-eyebrow {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border);
+  color: var(--accent3);
+  letter-spacing: 0.1em;
+}
+.hm-eyebrow i { background: var(--gold); box-shadow: none; }
+
+/* ── Кнопки: скруглённые, без срезов, с тонкой светлой гранью ── */
+.hm-btn, .btn-primary, .btn-secondary, .hm-ghost-btn, .pf-more {
+  clip-path: none;
+  border-radius: 12px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+.hm-btn { padding: 14px 28px; font-size: 15px; }
+.hm-btn-main, .btn-primary {
+  background: linear-gradient(180deg, #8b7df6, #6e5fe0);
+  box-shadow: var(--edge), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 10px 26px rgba(110, 95, 224, 0.28);
+}
+.hm-btn-main:hover, .btn-primary:hover {
+  background: linear-gradient(180deg, #988bf8, #7667e6);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: var(--edge), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 14px 30px rgba(110, 95, 224, 0.36);
+}
+.hm-btn-ghost, .btn-secondary, .hm-ghost-btn, .pf-more {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+.hm-btn-ghost:hover, .btn-secondary:hover, .hm-ghost-btn:hover, .pf-more:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+/* ── Навигация: спокойные ссылки, активная подчёркнута золотом ── */
+.site-nav {
+  background: rgba(9, 10, 16, 0.86) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: none;
+}
+.site-nav a { text-transform: none; letter-spacing: 0.01em; font-size: 14px !important; font-weight: 600; }
+.site-nav a[style*='139,92,246'] { box-shadow: inset 0 -2px 0 var(--gold); }
+.site-nav a.btn-primary { padding: 9px 20px; }
+
+/* ── Карточки: скруглённые панели, тонкая рамка, мягкая тень ── */
+.card, .hm-stat, .hm-step, .hm-quest, .hm-feature, .hm-pay, .hm-item,
+.hm-mini, .hm-row, .hm-panel, .hm-table, .hm-wheel-panel, .hm-pay-total, .hm-path, .hm-rules, .pt-col, .gm-banner, .hm-review {
+  clip-path: none;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border);
+  box-shadow: var(--edge), var(--shadow);
+}
+.hm-faq-item, .hm-empty, .hm-honest-body, .hm-final, .hm-partner {
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+  border-color: var(--border);
+  box-shadow: var(--edge);
+}
+.hm-stat { background: linear-gradient(180deg, rgba(124, 108, 242, 0.14), rgba(255, 255, 255, 0.02)); }
+.card:hover, .hm-step:hover, .hm-quest:hover, .hm-feature:hover, .hm-pay:hover, .hm-item:hover, .gm-banner:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: var(--edge), 0 18px 44px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+}
+.hm-faq-item[open] { border-color: var(--border-bright); }
+.hm-final, .hm-partner {
+  background: linear-gradient(135deg, rgba(124, 108, 242, 0.22), rgba(255, 255, 255, 0.02) 60%);
+  border-color: rgba(169, 158, 248, 0.28);
+}
+.hm-pay-total-main { background: linear-gradient(135deg, rgba(216, 179, 106, 0.14), var(--panel)); border-color: rgba(216, 179, 106, 0.4); }
+.hm-pay-total { border-color: rgba(216, 179, 106, 0.28); }
+
+/* ── Типографика блоков ── */
+.hm-step h3, .hm-feature h3, .hm-path-top b, .pt-col h3, .hm-quest h3, .hm-item h3, .gm-info b {
+  font-family: var(--font-display);
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.hm-quest h3, .hm-item h3 { font-size: 16px; }
+.hm-step-num { color: var(--gold); font-weight: 700; letter-spacing: 0.14em; }
+.home-guest .hm-step-num { color: var(--gold); }
+.hm-pay-amount, .hm-mini b, .hm-reward b, .hm-pay-total b, .hm-stat-num, .pf-amt, .pf-tot b, .hn-chip b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hm-pay-amount { color: #86e0aa; }
+.pf-amt { color: #86e0aa; }
+.hm-stat-num.gold, .hm-reward b, .hm-pay-total b, .gradient-text-gold { -webkit-text-fill-color: var(--gold2); color: var(--gold2); }
+.hm-stat-num.green { -webkit-text-fill-color: #86e0aa; color: #86e0aa; }
+.hm-stat-label { letter-spacing: 0.1em; }
+.hm-shimmer, .gradient-text { -webkit-text-fill-color: var(--accent3); color: var(--accent3); }
+.hm-path-top span { color: var(--gold2); }
+.hm-path { border-color: var(--border); }
+.hm-path-bar i, .hm-xp i { background: linear-gradient(90deg, #7c6cf2, #b9a8ff); }
+
+/* ── Чипы, табы, поля ── */
+.hm-pill, .pf-chips button, .pg-chip, .hm-perks li, .hm-game {
+  clip-path: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.hm-pill:hover, .pf-chips button:hover, .hm-game:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.18); transform: none; }
+.hm-pill.on, .pf-chips button.on, .tab-active {
+  background: linear-gradient(180deg, #8b7df6, #6e5fe0) !important;
+  border-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+.pg-chip.green { color: #a7e8c1; border-color: rgba(134, 224, 170, 0.3); background: rgba(134, 224, 170, 0.08); }
+.hm-search { border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); }
+.hm-search:focus, input:focus, textarea:focus, select:focus { border-color: var(--border-bright); box-shadow: 0 0 0 3px rgba(124, 108, 242, 0.18); }
+.hm-chip { background: rgba(255, 255, 255, 0.07); color: var(--accent3); letter-spacing: 0.02em; }
+.hm-chip.auto { color: #a7e8c1; background: rgba(134, 224, 170, 0.12); }
+.hm-chip.new { color: var(--gold2); background: rgba(216, 179, 106, 0.14); }
+.rounded-lg, .rounded-xl, .rounded-2xl { border-radius: 12px; }
+.rounded-3xl { border-radius: 16px; }
+
+/* ── Обложки игр и уведомления вокруг Экси ── */
+.gm-banner { border-radius: 14px; }
+.gm-banner.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.gm-name { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+.hn-chip {
+  clip-path: none;
+  border-radius: 14px;
+  background: rgba(14, 15, 24, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow);
+}
+.hn-ic { clip-path: none; border-radius: 9px; border-color: transparent; background: rgba(255, 255, 255, 0.07); }
+.hn-chip.green { border-color: rgba(134, 224, 170, 0.35); color: #86e0aa; }
+.hn-chip.gold { border-color: rgba(216, 179, 106, 0.4); color: var(--gold2); }
+.hn-chip.cyan { border-color: rgba(185, 176, 255, 0.4); color: var(--accent3); }
+.hn-chip.blue { border-color: rgba(169, 158, 248, 0.4); color: var(--accent2); }
+.hm-hero-art::before { background: radial-gradient(closest-side, rgba(124, 108, 242, 0.32), transparent); }
+
+/* ── Секции главной и документы ── */
+.home-guest > .hm-section {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.012));
+  box-shadow: var(--edge);
+}
+.home-guest > .hm-section:nth-of-type(odd), .home-guest > .hm-section:nth-of-type(even) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.012)); }
+.home-guest > .hm-section .hm-step,
+.home-guest > .hm-section .hm-path,
+.home-guest > .hm-section .hm-pay-total,
+.home-guest > .hm-section .hm-review,
+.home-guest > .hm-section .hm-faq-item { background: rgba(255, 255, 255, 0.025); }
+.home-guest > .hm-section .pf-chips button { background: rgba(255, 255, 255, 0.05); }
+.lg-doc { border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.012)); }
+
+/* ── Лента выплат ── */
+.pf-row, .pf-ic, .pf-ago em, .hm-live { border-radius: 10px; }
+.pf-row.fresh { background: rgba(124, 108, 242, 0.14); }
+.pf-ago em { background: rgba(124, 108, 242, 0.3); }
+.hm-live { color: #86e0aa; border-radius: 999px; }
+
+/* ── Магазин, подвал, соцсети ── */
+.sw-over, .sw-tile, .sw-card { border-radius: 14px; }
+.sw-over { background: rgba(9, 10, 16, 0.92); border-color: var(--border); }
+footer.page-content { background: rgba(9, 10, 16, 0.92) !important; border-color: rgba(255, 255, 255, 0.07) !important; }
+.social-link { clip-path: none; border-radius: 12px; }
+
+/* ── Галочки списков: рисуем в CSS, без текстовых символов ── */
+.pt-col.good li::before, .hm-rules li::before, .pt-proof-list li::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 10px;
+  margin-right: 10px;
+  border-right: 2px solid #86e0aa;
+  border-bottom: 2px solid #86e0aa;
+  transform: translateY(-2px) rotate(40deg);
+}
+.pt-col.bad li::before {
+  content: '';
+  display: inline-block;
+  width: 10px; height: 2px;
+  margin-right: 8px;
+  background: #e88c8c;
+  transform: translateY(-3px);
+}
+.hm-rules li::before { position: absolute; left: 0; top: 8px; margin: 0; }
+
+/* ── Страницы игрока: квесты, вывод ── */
+.qs-rw.exc { background: linear-gradient(135deg, #f0d9a6, #d1a85a); -webkit-background-clip: text; background-clip: text; font-weight: 800; }
+.qs-rw.tk { color: var(--gold2); }
+.qs-rw.bank { color: #86e0aa; }
+.qs-rw.dim { color: var(--gold2); }
+.qs-state { letter-spacing: 0.01em; }
+.qs-boost { border-radius: 14px; color: var(--gold2); background: linear-gradient(90deg, rgba(216, 179, 106, 0.14), rgba(124, 108, 242, 0.1)); border-color: rgba(216, 179, 106, 0.32); }
+.qs-note { border-radius: 12px; color: var(--gold2); background: rgba(216, 179, 106, 0.08); border-color: rgba(216, 179, 106, 0.24); }
+.qs-note.pass { color: var(--accent3); background: rgba(124, 108, 242, 0.12); border-color: rgba(169, 158, 248, 0.26); }
+.qs-prize { border-radius: 14px; color: var(--gold2); background: rgba(216, 179, 106, 0.08); border-color: rgba(216, 179, 106, 0.24); }
+.qs-hint { border-radius: 14px; background: rgba(124, 108, 242, 0.1); border-color: rgba(169, 158, 248, 0.22); }
+.qs-status { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; font-weight: 600; }
+.qs-status svg { margin-top: 2px; }
+.qs-status.ok { color: #a7e8c1; background: rgba(134, 224, 170, 0.09); border-color: rgba(134, 224, 170, 0.26); }
+.qs-status.wait { color: var(--gold2); background: rgba(216, 179, 106, 0.09); border-color: rgba(216, 179, 106, 0.26); }
+.qs-status.bad { color: #f0a8a8; background: rgba(232, 140, 140, 0.09); border-color: rgba(232, 140, 140, 0.26); }
+.qs-quote, .qs-mine-row, .qs-cat-btn, .qs-banner, .qs-pick, .qs-input, .qs-file, .qs-message, .qs-mod { border-radius: 14px; }
+.qs-quote summary { color: var(--accent3); }
+.qs-progress i { background: linear-gradient(90deg, #7c6cf2, #86e0aa); }
+.qs-mine-row, .qs-cat-btn { background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02)); border-color: var(--border); }
+.qs-mine-rw { color: var(--gold2); }
+.qs-stars, .hm-review-stars { color: var(--gold); }
+.rv-stars { display: inline-flex; gap: 2px; align-items: center; }
+.rv-avatar { font-family: var(--font-display); font-weight: 700; }
+.rv-card { border-radius: var(--radius); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); border-color: var(--border); box-shadow: var(--edge), var(--shadow); }
+.gc-method { border-radius: var(--radius); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); border-color: var(--border); }
+.gc-method-art, .gc-game { border-radius: 12px; }
+.gc-game { border-color: var(--border); }
+.gc-game span { font-weight: 700; }

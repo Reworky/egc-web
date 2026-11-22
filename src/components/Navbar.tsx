@@ -22,11 +22,15 @@ const memberLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
+  // Меню открыто «для страницы»: при переходе на другой адрес оно закрывается само, без setState в эффекте
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const setOpen = (v: boolean | ((cur: boolean) => boolean)) =>
+    setOpenPath(prev => {
+      const next = typeof v === 'function' ? v(prev === pathname) : v;
+      return next ? pathname : null;
+    });
   const links = user ? memberLinks : guestLinks;
-
-  // Закрываем меню при смене страницы
-  useEffect(() => { setOpen(false); }, [pathname]);
 
   // Блокируем скролл body когда меню открыто
   useEffect(() => {

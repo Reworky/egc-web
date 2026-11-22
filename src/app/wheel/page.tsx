@@ -149,22 +149,6 @@ export default function WheelPage() {
       return 1 - Math.pow(1 - t, 4);
     }
 
-    // Animate first
-    function frame(now: number) {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / duration, 1);
-      rotRef.current = startRot + (targetRot - startRot) * easeOut(t);
-      redraw();
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame);
-      } else {
-        rotRef.current = targetRot % (2 * Math.PI);
-        redraw();
-        setSpinning(false);
-        // Result already fetched in parallel
-      }
-    }
-
     // Fire API call in parallel with animation
     const [, response] = await Promise.all([
       new Promise<void>(resolve => {
@@ -177,7 +161,7 @@ export default function WheelPage() {
           else { rotRef.current = targetRot % (2 * Math.PI); redraw(); resolve(); }
         });
       }),
-      api.wheelSpin().catch(e => ({ success: false, message: String(e), type: null, excAmount: 0, label: null, newTickets: tickets ?? 0, spinsToday: spinsToday + 1 }) as SpinResponse),
+      api.wheelSpin().catch(() => ({ success: false, message: 'Не удалось крутить колесо. Попробуй ещё раз чуть позже.', type: null, excAmount: 0, label: null, newTickets: tickets ?? 0, spinsToday: spinsToday + 1 }) as SpinResponse),
     ]);
 
     cancelAnimationFrame(rafRef.current);

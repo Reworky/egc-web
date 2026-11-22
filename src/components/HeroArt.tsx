@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { fetchPayoutsFeed } from '@/lib/payoutsFeed';
 
 interface FeedItem { amountText?: string; rub: number; method: string; minutesAgo: number }
@@ -12,7 +12,7 @@ const TICK_MS = 2800;
 /** Четыре способа получить деньги или награду: по одному уведомлению на способ, чтобы на картинке были видны все варианты вывода. */
 const KINDS: { kind: Kind; label: string; tone: 'green' | 'gold' | 'cyan' | 'blue'; fallback: Variant[] }[] = [
   { kind: 'sbp', label: 'выплата по СБП', tone: 'green', fallback: [{ amount: '+106 ₽', note: 'на карту' }] },
-  { kind: 'stars', label: 'вывод в Telegram Stars', tone: 'gold', fallback: [{ amount: '+50 ⭐', note: 'на аккаунт Telegram' }] },
+  { kind: 'stars', label: 'вывод в Telegram Stars', tone: 'gold', fallback: [{ amount: '+50 Stars', note: 'на аккаунт Telegram' }] },
   { kind: 'gems', label: 'гемы в игру из магазина', tone: 'cyan', fallback: [{ amount: '+30 гемов', note: 'за EXC' }, { amount: '+80 гемов', note: 'за EXC' }] },
   { kind: 'ton', label: 'вывод в GRAM (TON)', tone: 'blue', fallback: [{ amount: '+1.2 GRAM', note: 'на кошелёк' }] },
 ];
@@ -55,7 +55,15 @@ function KindIcon({ kind }: { kind: Kind }) {
 export default function HeroArt() {
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [tick, setTick] = useState(0);
-  const [still, setStill] = useState(false);
+  const still = useSyncExternalStore(
+    cb => {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  );
 
   useEffect(() => {
     let alive = true;
@@ -65,10 +73,10 @@ export default function HeroArt() {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setStill(true); return; }
+    if (still) return;
     const t = window.setInterval(() => setTick(v => v + 1), TICK_MS);
     return () => window.clearInterval(t);
-  }, []);
+  }, [still]);
 
   const n = KINDS.length;
   const slots = KINDS.map((spec, s) => {

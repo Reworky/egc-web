@@ -13,7 +13,7 @@ import HeroArt from '@/components/HeroArt';
 export const revalidate = 60;
 
 const BOT_URL = 'https://t.me/invitetogamebot';
-// Метки источника трафика: бот (handleStart) считает клики и регистрации по src_<код>, коды заводятся в «📈 Трафик»
+// Метки источника трафика: бот (handleStart) считает клики и регистрации по src_<код>, коды заводятся в «Трафик»
 const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 const REVIEWS_URL = 'https://t.me/egc_payouts';
 // Цель первого вывода и стартовый бонус: те же числа, что в боте (WalletController.MIN_WITHDRAWAL, WELCOME_BONUS_EXC)

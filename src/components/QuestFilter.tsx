@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Quest } from '@/lib/api';
 import QuestTile from './QuestTile';
 import { CATEGORY_COLORS, CATEGORY_ORDER } from '@/lib/quests';
@@ -36,15 +36,14 @@ function QuestList({ list }: { list: Quest[] }) {
 export default function QuestFilter({ quests, games: apiGames }: { quests: Quest[]; games: string[] }) {
   const games = apiGames.length > 0 ? apiGames : STATIC_GAMES;
   const [search, setSearch] = useState('');
-  const [game, setGame] = useState('Все');
+  // Переход с главной: /quests?game=Название сразу открывает нужную игру
+  const [game, setGame] = useState(() => {
+    if (typeof window === 'undefined') return 'Все';
+    const g = new URLSearchParams(window.location.search).get('game');
+    return g && games.includes(g) ? g : 'Все';
+  });
   const [autoOnly, setAutoOnly] = useState(false);
   const [sort, setSort] = useState<Sort>('default');
-
-  // Переход с главной: /quests?game=Название сразу открывает нужную игру
-  useEffect(() => {
-    const g = new URLSearchParams(window.location.search).get('game');
-    if (g && games.includes(g)) setGame(g);
-  }, [games]);
 
   const filtered = useMemo(() => {
     const list = quests.filter(q => {

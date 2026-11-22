@@ -98,8 +98,8 @@ export default function QuestPage() {
       <div className="hm-panel space-y-5">
         <div className="space-y-3">
           <div className="qs-chips">
-            {detail.sponsored && <span className="hm-chip">💼 Спонсорский</span>}
-            {detail.gameName === 'UGC' && <span className="hm-chip">🤳 Контент</span>}
+            {detail.sponsored && <span className="hm-chip">Спонсорский</span>}
+            {detail.gameName === 'UGC' && <span className="hm-chip">Контент</span>}
             {detail.category && !detail.sponsored && detail.gameName !== 'UGC' && <span className="hm-chip">{detail.category}</span>}
             {detail.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
             {status && (
@@ -111,9 +111,9 @@ export default function QuestPage() {
           <h1 className="font-heading" style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
           <QuestReward q={{ ...detail, ugcExcash }} />
           <div className="qs-meta">
-            <span>⏱ {detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</span>
+            <span>Срок {detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</span>
             {detail.platform && <span>{detail.platform}</span>}
-            {detail.expiresAt && status === 'DRAFT' && <span>Срок: до {formatQuestTime(detail.expiresAt)}</span>}
+            {detail.expiresAt && status === 'DRAFT' && <span>Действует до {formatQuestTime(detail.expiresAt)}</span>}
           </div>
         </div>
 
@@ -138,8 +138,8 @@ export default function QuestPage() {
 
         {isUgc && (
           <div className="qs-downloads">
-            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner-vertical.mp4" download="EGC-banner-vertical.mp4">📱 Скачать баннер: вертикальный</a>
-            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner.mp4" download="EGC-banner-horizontal.mp4">🖥 Скачать баннер: горизонтальный</a>
+            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner-vertical.mp4" download="EGC-banner-vertical.mp4">Скачать баннер: вертикальный</a>
+            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner.mp4" download="EGC-banner-horizontal.mp4">Скачать баннер: горизонтальный</a>
           </div>
         )}
 
@@ -153,13 +153,13 @@ export default function QuestPage() {
         {detail.rewardDiminished && <div className="qs-note">{weeklyLimitText(detail.weeklyLimit, detail.weeklyCompleted)}</div>}
         {(detail.egcPassBonusCoins > 0 || detail.egcPassBonusXp > 0) && (
           <div className="qs-note pass">
-            ⭐ EGC Pass сверху к награде:{' '}
+            EGC Pass сверху к награде:{' '}
             {detail.egcPassBonusCoins > 0 && `+${detail.egcPassBonusCoins.toLocaleString('ru-RU')} EXC (+10%)`}
             {detail.egcPassBonusCoins > 0 && detail.egcPassBonusXp > 0 && ', '}
             {detail.egcPassBonusXp > 0 && `+${detail.egcPassBonusXp.toLocaleString('ru-RU')} XP (+5%)`}
           </div>
         )}
-        {detail.egcPassBoostExhausted && <div className="qs-note pass">⭐ EGC Pass: бонус +10% за этот месяц исчерпан, вернётся 1-го числа</div>}
+        {detail.egcPassBoostExhausted && <div className="qs-note pass">EGC Pass: бонус +10% за этот месяц исчерпан, вернётся 1-го числа</div>}
 
         <QuestActions detail={detail} onChanged={reload} />
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api, QuestDetail } from '@/lib/api';
+import { Icon } from '@/components/Icons';
 import { BOT_STEP_LINKS, botStartUrl, lastStepAt, stepHint } from '@/lib/quests';
 
 function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto?: boolean; ugc?: boolean; sponsored?: boolean }) {
@@ -9,7 +10,7 @@ function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto
   if (ugc) {
     return (
       <div className="qs-hint">
-        <b>🎬 Сними и опубликуй ролик</b>
+        <b>Сними и опубликуй ролик</b>
         <span>Когда ролик выйдет, возвращайся сюда и отправь ссылку на него.</span>
       </div>
     );
@@ -17,14 +18,19 @@ function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto
   if (sponsored) return null;
   return (
     <div className="qs-hint">
-      <b>🎮 Теперь заходи в игру{gameName ? ` «${gameName}»` : ''} и выполняй задание</b>
+      <b>Теперь заходи в игру{gameName ? ` «${gameName}»` : ''} и выполняй задание</b>
       <span>{auto ? 'Прогресс засчитается сам, возвращайся сюда за наградой.' : 'Когда закончишь, возвращайся сюда и отправь отчёт.'}</span>
     </div>
   );
 }
 
 function Status({ tone, children }: { tone: 'ok' | 'wait' | 'bad'; children: React.ReactNode }) {
-  return <div className={`qs-status ${tone}`}>{children}</div>;
+  return (
+    <div className={`qs-status ${tone}`}>
+      <Icon name={tone === 'ok' ? 'check' : tone === 'bad' ? 'cross' : 'clock'} size={20} />
+      <div>{children}</div>
+    </div>
+  );
 }
 
 /** Блок действий на странице квеста: взять, сдать отчёт, «Я подписался», прогресс автопроверки. Порт QuestActions из мини-аппа, правила (кулдауны, слоты, лимиты) проверяет сервер. */
@@ -62,20 +68,20 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
 
   const msg = message && <div className="qs-message">{message}</div>;
   const seats = detail.channelCheck && detail.seatsTotal != null
-    ? <div className="qs-seats">👥 Осталось мест: <b>{detail.seatsLeft}</b> из {detail.seatsTotal}</div>
+    ? <div className="qs-seats">Осталось мест: <b>{detail.seatsLeft}</b> из {detail.seatsTotal}</div>
     : null;
 
   // Спонсорская подписка на канал: сдаётся кнопкой «Я подписался»
   if (detail.channelCheck) {
-    if (status === 'APPROVED') return <div>{seats}<Status tone="ok">✅ Подписка подтверждена, квест выполнен и оплачен</Status></div>;
-    if (detail.campaignClosed) return <div>{seats}<Status tone="wait">😔 Квест закрыт: места заняты. Спонсор оплатил ограниченное число подписчиков.</Status></div>;
+    if (status === 'APPROVED') return <div>{seats}<Status tone="ok">Подписка подтверждена, квест выполнен и оплачен</Status></div>;
+    if (detail.campaignClosed) return <div>{seats}<Status tone="wait">Квест закрыт: места заняты. Спонсор оплатил ограниченное число подписчиков.</Status></div>;
     if (status === 'DRAFT') {
       return (
         <div className="qs-form">
           {seats}
-          <div className="qs-hint"><b>📢 Подпишись на канал и вернись сюда</b><span>Нажми «Я подписался»: подписку проверим сами и сразу начислим награду.</span></div>
-          {detail.channelUrl && <a className="hm-btn hm-btn-ghost" href={detail.channelUrl} target="_blank" rel="noopener noreferrer">📢 Открыть канал</a>}
-          <button className="hm-btn hm-btn-main" disabled={busy} onClick={channelCheck}>{busy ? 'Проверяем...' : '✅ Я подписался'}</button>
+          <div className="qs-hint"><b>Подпишись на канал и вернись сюда</b><span>Нажми «Я подписался»: подписку проверим сами и сразу начислим награду.</span></div>
+          {detail.channelUrl && <a className="hm-btn hm-btn-ghost" href={detail.channelUrl} target="_blank" rel="noopener noreferrer">Открыть канал</a>}
+          <button className="hm-btn hm-btn-main" disabled={busy} onClick={channelCheck}>{busy ? 'Проверяем...' : 'Я подписался'}</button>
           {msg}
         </div>
       );
@@ -88,31 +94,31 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
       return (
         <div className="qs-form">
           <div className="qs-hint">
-            <b>🚀 Квест взят!</b>
+            <b>Квест взят!</b>
             <span>
               {detail.partnerApplyUrl
                 ? <>Нажми «Оформить карту»: откроется страница с онлайн-заявкой. {detail.partnerApplyHint} Если что-то непонятно или ты уже выполнил все условия, напиши менеджеру.</>
                 : 'Напиши менеджеру: он проведёт по шагам в личных сообщениях.'}
             </span>
           </div>
-          {detail.partnerApplyUrl && <a className="hm-btn hm-btn-main" href={detail.partnerApplyUrl} target="_blank" rel="noopener noreferrer">💳 Оформить карту</a>}
-          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">{detail.partnerApplyUrl ? '💬 Вопрос менеджеру' : '💬 Начать выполнять квест'}</a>}
+          {detail.partnerApplyUrl && <a className="hm-btn hm-btn-main" href={detail.partnerApplyUrl} target="_blank" rel="noopener noreferrer">Оформить карту</a>}
+          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">{detail.partnerApplyUrl ? 'Вопрос менеджеру' : 'Начать выполнять квест'}</a>}
         </div>
       );
     }
     if (status === 'APPROVED') {
       return (
         <div className="qs-form">
-          <Status tone="ok">✅ Квест засчитан. Когда банк выплатит бонус, напиши менеджеру: он проверит и выдаст награду.</Status>
-          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">💬 Написать менеджеру</a>}
+          <Status tone="ok">Квест засчитан. Когда банк выплатит бонус, напиши менеджеру: он проверит и выдаст награду.</Status>
+          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">Написать менеджеру</a>}
         </div>
       );
     }
     if (status === 'REJECTED') {
       return (
         <div className="qs-form">
-          <Status tone="wait">❌ Квест не засчитан{detail.moderatorComment ? `: ${detail.moderatorComment}` : ''}. Если считаешь это ошибкой, напиши менеджеру.</Status>
-          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">💬 Написать менеджеру</a>}
+          <Status tone="wait">Квест не засчитан{detail.moderatorComment ? `: ${detail.moderatorComment}` : ''}. Если считаешь это ошибкой, напиши менеджеру.</Status>
+          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">Написать менеджеру</a>}
         </div>
       );
     }
@@ -120,7 +126,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
 
   // Квест-веха и внешние партнёрские авто-квесты: повтор невозможен
   if (status === 'APPROVED' && (detail.externalAutoApprove || detail.oneTimePerAccount)) {
-    return <Status tone="ok">✅ Квест выполнен и оплачен</Status>;
+    return <Status tone="ok">Квест выполнен и оплачен</Status>;
   }
 
   if (status === 'APPROVED') {
@@ -129,7 +135,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
       : 'Выполнен и оплачен. Когда закончится кулдаун на повтор, можно пройти ещё раз.';
     return (
       <div className="qs-form">
-        <Status tone="ok">✅ {note}</Status>
+        <Status tone="ok">{note}</Status>
         <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>{busy ? 'Секунду...' : 'Пройти ещё раз'}</button>
         {msg}
         {botStep && <a className="hm-btn hm-btn-ghost" href={botStartUrl(botStep.startParam)} target="_blank" rel="noopener noreferrer">{botStep.label}</a>}
@@ -137,10 +143,10 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     );
   }
 
-  if (status === 'PENDING') return <Status tone="wait">⏳ Отчёт на проверке у модератора</Status>;
+  if (status === 'PENDING') return <Status tone="wait">Отчёт на проверке у модератора</Status>;
 
   if (detail.externalAutoApprove && status === 'DRAFT') {
-    return <Status tone="wait">⏳ Ждём подтверждения от партнёра: отчёт отправлять не нужно</Status>;
+    return <Status tone="wait">Ждём подтверждения от партнёра: отчёт отправлять не нужно</Status>;
   }
 
   if (detail.brawlAutoVerify && status === 'DRAFT') {
@@ -152,7 +158,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
         <div className="qs-form">
           <GoPlayHint gameName={detail.gameName} auto />
           <Status tone="wait">
-            <div>⏳ Прогресс отслеживается автоматически по твоему аккаунту {detail.gameName}</div>
+            <div>Прогресс отслеживается автоматически по твоему аккаунту {detail.gameName}</div>
             <div className="qs-progress">
               <i style={{ width: `${pct}%` }} />
               {target >= 5 && (
@@ -171,7 +177,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     return (
       <div className="qs-form">
         <GoPlayHint gameName={detail.gameName} auto />
-        <Status tone="wait">⏳ Прогресс отслеживается автоматически по твоему аккаунту {detail.gameName}: идёт первый замер…</Status>
+        <Status tone="wait">Прогресс отслеживается автоматически по твоему аккаунту {detail.gameName}: идёт первый замер…</Status>
       </div>
     );
   }
@@ -200,7 +206,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     <div className="qs-form">
       {seats}
       <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>
-        {busy ? 'Секунду...' : detail.missionQuest ? '🚀 Взять: мне 18+, я из РФ' : 'Взять квест'}
+        {busy ? 'Секунду...' : detail.missionQuest ? 'Взять: мне 18+, я из РФ' : 'Взять квест'}
       </button>
       {msg}
       {botStep && <a className="hm-btn hm-btn-ghost" href={botStartUrl(botStep.startParam)} target="_blank" rel="noopener noreferrer">{botStep.label}</a>}

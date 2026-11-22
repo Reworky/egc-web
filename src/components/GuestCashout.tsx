@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { BOT_URL } from '@/lib/contacts';
 import '@/app/cashout/cashout.css';
 
-// Метка источника трафика: бот считает клики и регистрации по src_<код> (код заводится в «📈 Трафик»)
+// Метка источника трафика: бот считает клики и регистрации по src_<код> (код заводится в «Трафик»)
 const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 
 const METHODS = [
