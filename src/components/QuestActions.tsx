@@ -88,21 +88,26 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     }
   }
 
-  // Партнёрский квест банка: всё ведёт менеджер, отчётов нет
-  if (detail.bankRewardRub > 0) {
+  // Партнёрский квест (банк, оператор): всё ведёт менеджер, отчётов нет. Как в боте, признак - сам партнёр,
+  // а не сумма от банка: у большинства партнёров bankRewardRub = 0, и с проверкой по сумме им показывалась форма отчёта.
+  if (detail.partnerKey) {
     if (status === 'DRAFT' && detail.partnerManagerFlow) {
+      const hint = detail.partnerApplyHint?.trim();
       return (
         <div className="qs-form">
           <div className="qs-hint">
             <b>Квест взят!</b>
+            <span>Что нужно сделать:</span>
             <span>
               {detail.partnerApplyUrl
-                ? <>Нажми «Оформить карту»: откроется страница с онлайн-заявкой. {detail.partnerApplyHint} Если что-то непонятно или ты уже выполнил все условия, напиши менеджеру.</>
-                : 'Напиши менеджеру: он проведёт по шагам в личных сообщениях.'}
+                ? <>1. Нажми «Оформить карту»: откроется страница с онлайн-заявкой.{hint ? ` ${hint}` : ''}</>
+                : '1. Нажми «Начать выполнять квест»: менеджер пришлёт ссылку для оформления.'}
             </span>
+            <span>2. Когда выполнишь условия квеста, останется только ждать: награда придёт автоматически после одобрения банком.</span>
+            {detail.partnerApplyUrl && <span>Если что-то непонятно, напиши менеджеру.</span>}
           </div>
           {detail.partnerApplyUrl && <a className="hm-btn hm-btn-main" href={detail.partnerApplyUrl} target="_blank" rel="noopener noreferrer">Оформить карту</a>}
-          {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">{detail.partnerApplyUrl ? 'Вопрос менеджеру' : 'Начать выполнять квест'}</a>}
+          {detail.partnerManagerUrl && <a className={`hm-btn ${detail.partnerApplyUrl ? 'hm-btn-ghost' : 'hm-btn-main'}`} href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">{detail.partnerApplyUrl ? 'Вопрос менеджеру' : 'Начать выполнять квест'}</a>}
         </div>
       );
     }
