@@ -42,7 +42,10 @@ function buildCards(items: RewardItem[], cases: Cs2Case[]): Card[] {
   for (const it of items) {
     if (!it.category || it.category === 'Кастомизация') continue;
     const kinds = map.get(it.category) ?? new Map<string, boolean>();
-    const unit = it.title.split(' - ')[1]?.split(' ')[0];
+    // «Gems 30» -> «Gems», «Brawl Pass +Plus» -> «Brawl Pass»: отбрасываем хвост с числом или плюсом (иначе «Brawl Pass» превращался в плитку «Brawl»)
+    const toks = it.title.split(' - ')[1]?.trim().split(/\s+/) ?? [];
+    while (toks.length > 1 && /^[\d+]/.test(toks[toks.length - 1])) toks.pop();
+    const unit = toks.join(' ') || undefined;
     const label = unit ? (UNIT[unit] ?? unit) : 'Награды';
     kinds.set(label, (kinds.get(label) ?? true) && !!it.locked);
     map.set(it.category, kinds);
