@@ -159,6 +159,10 @@ export interface ClubStats {
   topGame: string;
   healthRatioPercent: number;
   payoutPoolRub: number;
+  // «Сколько зарабатывают в клубе»: нет поля (старый сервер) или 0 - карточку не показываем
+  earnRegularMedianExc?: number;
+  earnRegularTopExc?: number;
+  sponsorPrizeRub?: number;
 }
 
 export interface LeaderboardEntry {

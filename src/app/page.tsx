@@ -9,6 +9,7 @@ import GameBanner from '@/components/GameBanner';
 import ShopShowcase from '@/components/ShopShowcase';
 import TrustStats from '@/components/TrustStats';
 import HeroArt from '@/components/HeroArt';
+import ClubEarnings from '@/components/ClubEarnings';
 
 export const revalidate = 60;
 
@@ -114,6 +115,10 @@ export default async function Home() {
 
       {/* ── Три цифры доверия ── */}
       {stats && <TrustStats players={stats.totalPlayers} />}
+
+
+      {/* ── Сколько зарабатывают ── */}
+      {stats && <ClubEarnings stats={stats} botUrl={botLink('site_earnings')} />}
 
 
       {/* ── Как это работает ── */}
