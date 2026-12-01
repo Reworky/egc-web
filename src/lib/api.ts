@@ -99,15 +99,15 @@ export const api = {
     return r.ok ? r.blob() : null;
   },
   wallet: () => get<Wallet>('/api/wallet', true),
-  tonQuote: (amount: number) => get<TonQuote>(`/api/wallet/ton-quote?amount=${amount}`, true),
+  tonQuote: (amount: number, sponsor = false) => get<TonQuote>(`/api/wallet/ton-quote?amount=${amount}&sponsor=${sponsor}`, true),
   withdrawals: () => get<Withdrawal[]>('/api/wallet/withdrawals', true),
   starsItems: () => get<StarsItem[]>('/api/shop/withdraw/stars', true),
-  withdrawRub: (amount: number, requisites: string) =>
-    post<ActionResponse>('/api/wallet/withdraw/rub', { amount, requisites }),
-  withdrawTon: (amount: number, walletAddress: string) =>
-    post<ActionResponse>('/api/wallet/withdraw/ton', { amount, walletAddress }),
-  withdrawStars: (itemId: number, username: string) =>
-    post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData: username }),
+  withdrawRub: (amount: number, requisites: string, sponsor = false) =>
+    post<ActionResponse>('/api/wallet/withdraw/rub', { amount, requisites, sponsor }),
+  withdrawTon: (amount: number, walletAddress: string, sponsor = false) =>
+    post<ActionResponse>('/api/wallet/withdraw/ton', { amount, walletAddress, sponsor }),
+  withdrawStars: (itemId: number, username: string, sponsor = false) =>
+    post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData: username, sponsor }),
   // ── Квесты (те же эндпоинты, что у мини-аппа: правила и проверки на сервере общие)
   questsFor: (game?: string) => get<Quest[]>(`/api/quests${game ? `?game=${encodeURIComponent(game)}` : ''}`, true),
   gamesFor: () => get<string[]>('/api/quests/games', true),
@@ -308,6 +308,15 @@ export interface RewardRequest {
 
 export interface Wallet {
   coins: number;
+  /** Рублёвый баланс в единицах: 100 = 1 ₽. */
+  sponsorCoins?: number;
+  sponsorBalanceEnabled?: boolean;
+  /** Версия серверного API рублёвого баланса: без неё флаг sponsor будет проигнорирован и спишутся EXC. */
+  sponsorApi?: number;
+  /** Рубли, которые ждут подтверждения банка (в рублях * 100). */
+  sponsorPendingExcash?: number;
+  withdrawalCodesNeed?: number;
+  withdrawalCodesHave?: number;
   healthRatioPercent: number;
   monthlyWithdrawalLimit: number;
   remainingWithdrawalLimit: number;
@@ -334,6 +343,8 @@ export interface Withdrawal {
   id: number;
   displayId: number;
   amountExc: number;
+  /** Заявка с рублёвого баланса: amountExc тогда в единицах 100 = 1 ₽. */
+  fromSponsor?: boolean;
   status: string;
   adminComment: string | null;
   createdAt: string | null;
@@ -345,6 +356,8 @@ export interface StarsItem {
   id: number;
   title: string;
   effectivePrice: number;
+  /** Цена с рублёвого баланса (единицы 100 = 1 ₽); 0 - оплата рублями недоступна. */
+  sponsorPrice?: number;
   locked?: boolean;
 }
 

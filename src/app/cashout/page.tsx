@@ -9,6 +9,12 @@ import GuestCashout from '@/components/GuestCashout';
 const MIN_WITHDRAWAL = 5000;
 
 type Method = 'rub' | 'stars' | 'ton';
+/** Откуда списываем: балансы раздельные, общего вывода и смешанной оплаты нет. */
+type Source = 'exc' | 'rubles';
+
+/** Единицы рублёвого баланса (100 = 1 ₽) в текст. */
+const money = (units: number) => `${(units / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
+const excText = (n: number) => `${n.toLocaleString('ru-RU')} EXC`;
 
 const METHODS: Record<Method, { title: string; hint: string; img: string; imgBg: string }> = {
   rub:   { title: 'Рубли (СБП)',     hint: 'Любой банк, по номеру телефона', img: '/cashout/sbp.png',   imgBg: '#ffffff' },
@@ -35,11 +41,11 @@ function Notice({ ok, children }: { ok: boolean; children: ReactNode }) {
 }
 
 /** Карточка способа: картинка, название и полоса «баланс / минимум» как в референсе. */
-function MethodCard({ method, wallet, enabled, onOpen }: {
-  method: Method; wallet: Wallet; enabled: boolean; onOpen: () => void;
+function MethodCard({ method, source, balance, enabled, onOpen }: {
+  method: Method; source: Source; balance: number; enabled: boolean; onOpen: () => void;
 }) {
   const m = METHODS[method];
-  const pct = Math.min(100, Math.round((wallet.coins * 100) / MIN_WITHDRAWAL));
+  const pct = Math.min(100, Math.round((balance * 100) / MIN_WITHDRAWAL));
   return (
     <button type="button" onClick={onOpen}
       className="text-left rounded-2xl p-4 transition-transform hover:-translate-y-1"
@@ -53,7 +59,9 @@ function MethodCard({ method, wallet, enabled, onOpen }: {
       <div className="hm-xp mt-3"><i style={{ width: `${Math.max(pct, 4)}%` }} /></div>
       <div className="flex justify-between text-xs mt-2" style={{ color: 'var(--muted)' }}>
         <span>Минимум</span>
-        <span>{Math.min(wallet.coins, MIN_WITHDRAWAL).toLocaleString('ru')} / {MIN_WITHDRAWAL.toLocaleString('ru')} EXC</span>
+        <span>{source === 'rubles'
+          ? `${money(Math.min(balance, MIN_WITHDRAWAL))} / ${money(MIN_WITHDRAWAL)}`
+          : `${Math.min(balance, MIN_WITHDRAWAL).toLocaleString('ru')} / ${excText(MIN_WITHDRAWAL)}`}</span>
       </div>
     </button>
   );
@@ -67,7 +75,7 @@ function Field(props: React.InputHTMLAttributes<HTMLInputElement>) {
   );
 }
 
-function WithdrawForm({ method, wallet, onDone }: { method: Method; wallet: Wallet; onDone: () => void }) {
+function WithdrawForm({ method, source, wallet, onDone }: { method: Method; source: Source; wallet: Wallet; onDone: () => void }) {
   const [amount, setAmount] = useState('');
   const [details, setDetails] = useState('');
   const [items, setItems] = useState<StarsItem[] | null>(null);
@@ -76,8 +84,14 @@ function WithdrawForm({ method, wallet, onDone }: { method: Method; wallet: Wall
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const available = Math.min(wallet.coins, wallet.remainingWithdrawalLimit);
-  const amt = parseInt(amount, 10) || 0;
+  const rubles = source === 'rubles';
+  const balance = wallet.sponsorCoins ?? 0;
+  // Рубли выводят только целыми: копейки остаются на балансе
+  const available = rubles ? balance - (balance % 100) : Math.min(wallet.coins, wallet.remainingWithdrawalLimit);
+  // amt - всегда в единицах сервера: EXC или рубли * 100
+  const typed = amount.trim().replace(',', '.');
+  const whole = !rubles || !typed || /^\d+(\.0{0,2})?$/.test(typed);
+  const amt = rubles ? Math.round((parseFloat(typed) || 0) * 100) : parseInt(typed, 10) || 0;
   const rubApprox = Math.round((amt * wallet.healthRatioPercent) / 10000);
 
   useEffect(() => {
@@ -88,25 +102,31 @@ function WithdrawForm({ method, wallet, onDone }: { method: Method; wallet: Wall
   // Расчёт в GRAM: запрос с задержкой, чтобы не дёргать API на каждую цифру.
   useEffect(() => {
     if (method !== 'ton' || amt < 1) return;
-    const t = setTimeout(() => { api.tonQuote(amt).then(setQuote).catch(() => setQuote(null)); }, 400);
-    return () => clearTimeout(t);
-  }, [method, amt]);
+    // alive: ответ на прежнюю сумму не должен заменить расчёт для новой
+    let alive = true;
+    const t = setTimeout(() => {
+      api.tonQuote(amt, rubles).then(q => { if (alive) setQuote(q); }).catch(() => { if (alive) setQuote(null); });
+    }, 400);
+    return () => { alive = false; clearTimeout(t); };
+  }, [method, amt, rubles]);
 
   async function submit() {
     setResult(null);
     setBusy(true);
     try {
       let res;
-      if (method === 'rub') {
-        if (!amt) { setResult({ ok: false, text: 'Введите сумму числом.' }); return; }
-        res = await api.withdrawRub(amt, details);
-      } else if (method === 'ton') {
-        if (!amt) { setResult({ ok: false, text: 'Введите сумму числом.' }); return; }
-        res = await api.withdrawTon(amt, details);
+      if (method !== 'stars') {
+        const problem = !amt ? 'Введите сумму числом.'
+          : !whole || (rubles && amt % 100 !== 0) ? 'Выводим только целые рубли. Копейки останутся на балансе.'
+          : rubles && amt < MIN_WITHDRAWAL ? `Минимум для вывода: ${money(MIN_WITHDRAWAL)}.`
+          : rubles && amt > balance ? `Недостаточно баланса. Доступно: ${money(balance)}.`
+          : null;
+        if (problem) { setResult({ ok: false, text: problem }); return; }
+        res = await (method === 'rub' ? api.withdrawRub : api.withdrawTon)(amt, details, rubles);
       } else {
         if (!itemId) { setResult({ ok: false, text: 'Выберите номинал.' }); return; }
         if (!details.trim()) { setResult({ ok: false, text: 'Введите юзернейм получателя.' }); return; }
-        res = await api.withdrawStars(itemId, details.trim().replace(/^@/, ''));
+        res = await api.withdrawStars(itemId, details.trim().replace(/^@/, ''), rubles);
       }
       setResult({ ok: res.success, text: res.message });
       if (res.success) { setAmount(''); setDetails(''); setItemId(null); onDone(); }
@@ -120,34 +140,41 @@ function WithdrawForm({ method, wallet, onDone }: { method: Method; wallet: Wall
   return (
     <div className="space-y-4">
       <p className="text-sm" style={{ color: 'var(--muted)' }}>
-        Минимум {MIN_WITHDRAWAL.toLocaleString('ru')} EXC. Доступно сейчас: {available.toLocaleString('ru')} EXC (лимит месяца: ещё {wallet.remainingWithdrawalLimit.toLocaleString('ru')}).
-        Заявку обработает администратор в течение 24 часов, 1 заявка в сутки.
+        {rubles
+          ? `Целые рубли, минимум ${money(MIN_WITHDRAWAL)}, курс 100%, без месячного лимита. Доступно: ${money(balance)}.`
+          : `Минимум ${excText(MIN_WITHDRAWAL)}. Доступно сейчас: ${excText(available)} (лимит месяца: ещё ${wallet.remainingWithdrawalLimit.toLocaleString('ru')}).`}
+        {' '}Заявку обработает администратор в течение 24 часов, 1 заявка в сутки.
       </p>
 
       {method === 'stars' ? (
         items === null ? <p style={{ color: 'var(--muted)' }}>Загрузка...</p> : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {items.map(it => (
-              <button key={it.id} type="button" disabled={it.locked} onClick={() => setItemId(it.id)}
+            {items.filter(it => !rubles || (it.sponsorPrice ?? 0) > 0).map(it => {
+              // Замки магазина считаются по EXC, для рублей их не применяем: причину отказа назовёт сервер
+              const short = rubles && (it.sponsorPrice ?? 0) > balance;
+              const off = rubles ? short : !!it.locked;
+              return (
+              <button key={it.id} type="button" disabled={off} onClick={() => setItemId(it.id)}
                 className="rounded-xl px-3 py-3 text-sm text-center transition-colors"
                 style={{
                   background: itemId === it.id ? 'var(--accent)' : 'var(--bg3)',
-                  border: '1px solid var(--border)', color: '#fff', opacity: it.locked ? 0.5 : 1,
+                  border: '1px solid var(--border)', color: '#fff', opacity: off ? 0.5 : 1,
                 }}>
                 <div className="font-bold">{it.title.replace(/.*- /, '')}</div>
-                <div className="text-xs mt-1" style={{ opacity: 0.8 }}>{it.effectivePrice.toLocaleString('ru')} EXC</div>
+                <div className="text-xs mt-1" style={{ opacity: 0.8 }}>{rubles ? money(it.sponsorPrice ?? 0) : excText(it.effectivePrice)}</div>
               </button>
-            ))}
+              );
+            })}
           </div>
         )
       ) : (
         <div className="space-y-2">
-          <Field type="number" inputMode="numeric" placeholder="Сумма в EXC" value={amount} onChange={e => setAmount(e.target.value)} />
+          <Field type="text" inputMode="numeric" placeholder={rubles ? 'Сколько рублей вывести' : 'Сумма в EXC'} value={amount} onChange={e => setAmount(e.target.value)} />
           <button type="button" className="text-xs font-bold" style={{ color: 'var(--accent2)' }}
-            onClick={() => setAmount(String(available))}>
-            Всё доступное: {available.toLocaleString('ru')} EXC
+            onClick={() => setAmount(String(rubles ? available / 100 : available))}>
+            Всё доступное: {rubles ? money(available) : excText(available)}
           </button>
-          {method === 'rub' && amt > 0 && (
+          {method === 'rub' && !rubles && amt > 0 && (
             <p className="text-sm" style={{ color: 'var(--muted)' }}>≈ {rubApprox.toLocaleString('ru')} ₽ по курсу фонда ({wallet.healthRatioPercent}%)</p>
           )}
           {method === 'ton' && amt > 0 && quote && (
@@ -209,7 +236,7 @@ function WithdrawalsTable({ rows }: { rows: Withdrawal[] | null }) {
             {w.adminComment && <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Администратор: {w.adminComment}</p>}
           </div>,
           <span key="m">{w.method}</span>,
-          <span key="a" className="text-yellow-400 font-semibold">{w.amountExc.toLocaleString('ru')} EXC</span>,
+          <span key="a" className="text-yellow-400 font-semibold">{w.fromSponsor ? money(w.amountExc) : excText(w.amountExc)}</span>,
           <StatusBadge key="s" status={w.status} labels={WITHDRAW_LABELS} />,
           <RelDate key="d" value={w.createdAt} />,
         ]}
@@ -225,6 +252,7 @@ export default function CashoutPage() {
   const [withdrawals, setWithdrawals] = useState<Withdrawal[] | null>(null);
   const [open, setOpen] = useState<Method | null>(null);
   const [blocked, setBlocked] = useState(false);
+  const [picked, setPicked] = useState<Source | null>(null);
 
   const reload = useCallback(() => {
     api.wallet().then(setWallet).catch(() => {});
@@ -240,8 +268,17 @@ export default function CashoutPage() {
   }
 
   const rub = Math.round((wallet.coins * wallet.healthRatioPercent) / 10000);
+  const rubBalance = wallet.sponsorCoins ?? 0;
+  const rubOn = wallet.sponsorBalanceEnabled === true && (wallet.sponsorApi ?? 0) >= 1;
+  const pending = wallet.sponsorPendingExcash ?? 0;
+  // Пока игрок сам не выбрал: открываем рубли, только если вывести можно именно их
+  const source: Source = rubOn ? picked ?? (rubBalance >= MIN_WITHDRAWAL && wallet.coins < MIN_WITHDRAWAL ? 'rubles' : 'exc') : 'exc';
+  const balance = source === 'rubles' ? rubBalance : wallet.coins;
+  const short = balance < MIN_WITHDRAWAL;
+  const show = (n: number) => (source === 'rubles' ? money(n) : excText(n));
+  const codesLeft = Math.max(0, (wallet.withdrawalCodesNeed ?? 0) - (wallet.withdrawalCodesHave ?? 0));
   const waiting = wallet.withdrawalQuestsLeft > 0 || wallet.withdrawalDaysLeft > 0;
-  const enabled = !waiting && wallet.phoneConfirmed && wallet.coins >= MIN_WITHDRAWAL;
+  const enabled = !waiting && !codesLeft && wallet.phoneConfirmed && !short;
 
   // Закрыт ли вывод — решаем по клику на карточку: вместо красных плашек игрок видит окно с причиной.
   const pick = (m: Method) => (enabled ? setOpen(m) : setBlocked(true));
@@ -267,7 +304,7 @@ export default function CashoutPage() {
             </button>
           ))}
         </div>
-        {wallet.coins < MIN_WITHDRAWAL && (
+        {source === 'exc' && short && (!rubOn || rubBalance < MIN_WITHDRAWAL) && (
           <div className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
             Заработай ещё <span className="gradient-text-gold font-bold">{(MIN_WITHDRAWAL - wallet.coins).toLocaleString('ru')} EXC</span> для первого вывода
           </div>
@@ -279,34 +316,55 @@ export default function CashoutPage() {
           <div className="text-center space-y-1 py-4">
             <div className="text-lg" style={{ color: 'var(--muted)' }}>Доступно к выводу</div>
             <div className="gradient-text-gold" style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: 'clamp(2.6rem, 9vw, 4.5rem)', lineHeight: 1.1 }}>
-              {wallet.coins.toLocaleString('ru')} <span style={{ fontSize: '0.45em' }}>EXC</span>
+              {source === 'rubles' ? money(rubBalance) : <>{wallet.coins.toLocaleString('ru')} <span style={{ fontSize: '0.45em' }}>EXC</span></>}
             </div>
             <div className="text-base" style={{ color: 'var(--muted)' }}>
-              ≈ {rub.toLocaleString('ru')} ₽ · лимит месяца: ещё {wallet.remainingWithdrawalLimit.toLocaleString('ru')} EXC
+              {source === 'rubles'
+                ? 'курс 100% · без месячного лимита'
+                : `≈ ${rub.toLocaleString('ru')} ₽ · лимит месяца: ещё ${excText(wallet.remainingWithdrawalLimit)}`}
             </div>
+            {rubOn && pending > 0 && (
+              <div className="text-sm" style={{ color: 'var(--accent2)' }}>Ждёт подтверждения банка: +{money(pending)}</div>
+            )}
           </div>
+
+          {rubOn && (
+            <div className="flex flex-col items-center gap-2">
+              <span className="text-sm" style={{ color: 'var(--muted)' }}>Откуда выводим</span>
+              <div className="grid grid-cols-2 gap-2 w-full max-w-md">
+                {([['rubles', 'Рубли', money(rubBalance)], ['exc', 'EXC', wallet.coins.toLocaleString('ru')]] as const).map(([id, title, sub]) => (
+                  <button key={id} type="button" aria-pressed={source === id} onClick={() => setPicked(id)}
+                    className="rounded-2xl px-4 py-3 text-center transition-colors"
+                    style={{ background: source === id ? 'var(--bg3)' : 'var(--bg2)', border: `1px solid ${source === id ? 'var(--accent)' : 'var(--border)'}` }}>
+                    <div className="font-bold text-white">{title}</div>
+                    <div className="text-sm" style={{ color: 'var(--muted)' }}>{sub}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <section className="space-y-4">
             <h2 className="font-heading text-white" style={{ fontSize: '1.5rem', textTransform: 'none' }}>Популярные</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <MethodCard method="rub" wallet={wallet} enabled={enabled} onOpen={() => pick('rub')} />
-              <MethodCard method="stars" wallet={wallet} enabled={enabled} onOpen={() => pick('stars')} />
+              <MethodCard method="rub" source={source} balance={balance} enabled={enabled} onOpen={() => pick('rub')} />
+              <MethodCard method="stars" source={source} balance={balance} enabled={enabled} onOpen={() => pick('stars')} />
             </div>
           </section>
 
           <section className="space-y-4">
             <h2 className="font-heading text-white" style={{ fontSize: '1.5rem', textTransform: 'none' }}>Крипто</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <MethodCard method="ton" wallet={wallet} enabled={enabled} onOpen={() => pick('ton')} />
+              <MethodCard method="ton" source={source} balance={balance} enabled={enabled} onOpen={() => pick('ton')} />
             </div>
           </section>
         </>
       )}
 
       {blocked && (
-        <Modal title={wallet.coins < MIN_WITHDRAWAL ? 'Ты почти у цели!' : 'Вывод пока закрыт'} center onClose={() => setBlocked(false)}>
+        <Modal title={short ? 'Ты почти у цели!' : 'Вывод пока закрыт'} center onClose={() => setBlocked(false)}>
           <div className="space-y-5 text-center">
-            {wallet.coins < MIN_WITHDRAWAL && (
+            {short && (
               <>
                 <p style={{ color: 'var(--muted)', fontSize: '1.05rem' }}>
                   Продолжай зарабатывать, чтобы набрать минимальную сумму для вывода
@@ -315,10 +373,10 @@ export default function CashoutPage() {
                   <div className="flex items-baseline justify-between gap-3 text-left">
                     <span className="text-white font-semibold">Твой прогресс</span>
                     <span style={{ color: 'var(--muted)' }}>
-                      {wallet.coins.toLocaleString('ru')} / <b className="text-white">{MIN_WITHDRAWAL.toLocaleString('ru')} EXC</b>
+                      {source === 'rubles' ? money(balance) : balance.toLocaleString('ru')} / <b className="text-white">{show(MIN_WITHDRAWAL)}</b>
                     </span>
                   </div>
-                  <div className="hm-xp"><i style={{ width: `${Math.max(2, Math.round((wallet.coins * 100) / MIN_WITHDRAWAL))}%` }} /></div>
+                  <div className="hm-xp"><i style={{ width: `${Math.max(2, Math.round((balance * 100) / MIN_WITHDRAWAL))}%` }} /></div>
                 </div>
               </>
             )}
@@ -326,6 +384,11 @@ export default function CashoutPage() {
               <p style={{ color: 'var(--muted)' }}>
                 Вывод откроется, когда пройдёт ещё: <b className="text-white">{waitParts.join(' и ')}</b>
                 <br />(нужно 3 дня с регистрации и 3 одобренных квеста).
+              </p>
+            )}
+            {codesLeft > 0 && (
+              <p style={{ color: 'var(--muted)' }}>
+                Коды дня за 30 дней: <b className="text-white">{wallet.withdrawalCodesHave} из {wallet.withdrawalCodesNeed}</b>. Код выходит в канале, вводится в боте кнопкой «Код дня».
               </p>
             )}
             {!wallet.phoneConfirmed && (
@@ -339,8 +402,8 @@ export default function CashoutPage() {
       )}
 
       {open && (
-        <Modal title={`Вывод: ${METHODS[open].title}`} onClose={() => setOpen(null)}>
-          <WithdrawForm method={open} wallet={wallet} onDone={reload} />
+        <Modal title={`${source === 'rubles' ? 'Вывод рублей' : 'Вывод EXC'}: ${METHODS[open].title}`} onClose={() => setOpen(null)}>
+          <WithdrawForm method={open} source={source} wallet={wallet} onDone={reload} />
         </Modal>
       )}
     </div>
