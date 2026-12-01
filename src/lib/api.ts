@@ -443,6 +443,7 @@ export interface MyQuest {
   rewardXp: number;
   rewardCoins: number;
   sponsorReward: boolean;
+  ugcExcash?: boolean;
 }
 
 export interface QuestSlots {

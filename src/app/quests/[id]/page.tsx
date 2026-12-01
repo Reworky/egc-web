@@ -118,7 +118,7 @@ export default function QuestPage() {
         </div>
 
         {detail.sponsored && detail.partnerKey && PARTNER_BANNERS.has(detail.partnerKey) && <QuestBanner src={`/sponsored/${detail.partnerKey}.jpg`} />}
-        {isUgc && detail.platform && UGC_BANNERS.has(detail.platform.toLowerCase()) && <QuestBanner src={`/ugc/${detail.platform.toLowerCase()}.jpg`} />}
+        {isUgc && detail.platform && UGC_BANNERS.has(detail.platform.toLowerCase()) && <QuestBanner src={`/ugc/${detail.platform.toLowerCase()}.jpg?v=2`} />}
 
         {auto ? (
           <p className="qs-text">
@@ -140,6 +140,9 @@ export default function QuestPage() {
           <div className="qs-downloads">
             <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner-vertical.mp4" download="EGC-banner-vertical.mp4">Скачать баннер: вертикальный</a>
             <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner.mp4" download="EGC-banner-horizontal.mp4">Скачать баннер: горизонтальный</a>
+            <p className="qs-text basis-full">Обычный: с 6-й секунды, все 10 сек, без обрезки и ускорения.</p>
+            <a className="hm-btn hm-btn-ghost" href="/ugc/egc-banner-case.mp4" download="EGC-banner-case.mp4">Скачать баннер: «Кейс» с сундуком</a>
+            <p className="qs-text basis-full">«Кейс»: весь ролик, на виду сверху или снизу. Длится 11 сек — ставь копии подряд. Фон в CapCut: «Оверлей» → «Удалить фон» → «Хромакей».</p>
           </div>
         )}
 

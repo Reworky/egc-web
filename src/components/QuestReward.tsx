@@ -27,7 +27,7 @@ export default function QuestReward({ q }: { q: RewardLike }) {
         q.sponsorReward
           ? <span className="qs-rw exc">💰 {(q.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽</span>
           : q.ugcExcash
-            ? <span className="qs-rw exc">💰 до 250 ₽</span>
+            ? <span className="qs-rw exc">💰 до 1 500 ₽ за ролик</span>
             : <span className="qs-rw exc">{ugc ? 'до 25 000' : q.rewardCoins.toLocaleString('ru-RU')} EXC</span>
       )}
       {q.rewardDiminished && <span className="qs-rw dim">×½ лимит недели</span>}
