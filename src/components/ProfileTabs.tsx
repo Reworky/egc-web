@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { api, Submission, RewardRequest, ReferralFriend } from '@/lib/api';
+import { money } from '@/lib/money';
 
 const STATUS_LABEL: Record<string, { label: string; color: string }> = {
   APPROVED:  { label: 'Выполнено',   color: '#22c55e' },
@@ -94,6 +95,21 @@ export function DataTable<T>({ cols, rows, render, empty }: {
         </div>
       )}
     </div>
+  );
+}
+
+/** Награда в истории: EXC и рубли показываются раздельно. */
+function QuestPay({ s }: { s: Submission }) {
+  const rub = s.rubUnits ?? 0;
+  const exc = Math.max(0, s.rewardCoins - rub);
+  const parts = [exc > 0 && `${exc.toLocaleString('ru')} EXC`, rub > 0 && money(rub)].filter(Boolean);
+  const text = parts.join(' + ');
+  if (s.status !== 'APPROVED') return <span>{text || '—'}</span>;
+  return (
+    <span>
+      {text && <span className="text-yellow-400 font-semibold">+{text} </span>}
+      <span className="text-purple-400">+{s.rewardXp} XP</span>
+    </span>
   );
 }
 
@@ -227,9 +243,7 @@ export default function ProfileTabs() {
                   <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Модератор: {s.moderatorComment}</p>
                 )}
               </div>,
-              s.status === 'APPROVED'
-                ? <span key="r"><span className="text-yellow-400 font-semibold">+{s.rewardCoins.toLocaleString('ru')} EXC</span> <span className="text-purple-400">+{s.rewardXp} XP</span></span>
-                : <span key="r">{s.rewardCoins.toLocaleString('ru')} EXC</span>,
+              <QuestPay key="r" s={s} />,
               <StatusBadge key="s" status={s.status} />,
               <span key="g">{s.gameName}</span>,
               <RelDate key="d" value={s.createdAt} />,
@@ -255,7 +269,7 @@ export default function ProfileTabs() {
                   <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Администратор: {r.adminComment}</p>
                 )}
               </div>,
-              <span key="p" className="text-yellow-400 font-semibold">{r.priceCoins.toLocaleString('ru')} EXC</span>,
+              <span key="p" className="text-yellow-400 font-semibold">{r.fromSponsor ? money(r.priceCoins) : `${r.priceCoins.toLocaleString('ru')} EXC`}</span>,
               <StatusBadge key="s" status={r.status} />,
               <span key="c">{r.category}</span>,
               <RelDate key="d" value={r.createdAt} />,

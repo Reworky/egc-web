@@ -5,6 +5,7 @@ import { api, Wallet, Withdrawal, StarsItem, TonQuote } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import { DataTable, RelDate, StatusBadge } from '@/components/ProfileTabs';
 import GuestCashout from '@/components/GuestCashout';
+import { money } from '@/lib/money';
 
 const MIN_WITHDRAWAL = 5000;
 
@@ -12,8 +13,6 @@ type Method = 'rub' | 'stars' | 'ton';
 /** Откуда списываем: балансы раздельные, общего вывода и смешанной оплаты нет. */
 type Source = 'exc' | 'rubles';
 
-/** Единицы рублёвого баланса (100 = 1 ₽) в текст. */
-const money = (units: number) => `${(units / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
 const excText = (n: number) => `${n.toLocaleString('ru-RU')} EXC`;
 
 const METHODS: Record<Method, { title: string; hint: string; img: string; imgBg: string }> = {

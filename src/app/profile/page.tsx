@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
 import TelegramLoginButton from '@/components/TelegramLoginButton';
 import PageHead from '@/components/PageHead';
+import { money } from '@/lib/money';
 
 function plural(n: number, one: string, few: string, many: string) {
   const m10 = n % 10, m100 = n % 100;
@@ -162,6 +163,9 @@ export default function ProfilePage() {
                   ? (joinedDays === 0 ? 'С нами с сегодняшнего дня' : `С нами ${joinedDays} ${plural(joinedDays, 'день', 'дня', 'дней')}`)
                   : user.country}
                 {' · '}<span className="gradient-text-gold font-bold">{user.coins.toLocaleString('ru')} EXC</span>
+                {(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined && (
+                  <>{' · '}<span className="gradient-text-gold font-bold">{money(user.sponsorCoins)}</span></>
+                )}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -177,10 +181,10 @@ export default function ProfilePage() {
         </div>
 
         <div className="hm-panel grid grid-cols-2 gap-x-4 gap-y-6 content-center">
-          <StatTile icon="wallet" value={<>{exc(user.totalEarnedExc)} <span style={{ fontSize: '1rem' }}>EXC</span></>} label="Всего заработано" />
+          <StatTile icon="wallet" value={<>{exc(user.totalEarnedExc)} <span style={{ fontSize: '1rem' }}>EXC</span>{(user.totalEarnedSponsor ?? 0) > 0 && <div style={{ fontSize: '1.1rem' }}>+ {money(user.totalEarnedSponsor!)}</div>}</>} label="Всего заработано" />
           <StatTile icon="check" value={user.completedQuests} label="Выполнено квестов" />
           <StatTile icon="users" value={user.invitedFriends ?? 0} label="Приглашено друзей" />
-          <StatTile icon="clock" value={<>{exc(user.earnedLast30DaysExc)} <span style={{ fontSize: '1rem' }}>EXC</span></>} label="Заработано за 30 дней" />
+          <StatTile icon="clock" value={<>{exc(user.earnedLast30DaysExc)} <span style={{ fontSize: '1rem' }}>EXC</span>{(user.earnedLast30DaysSponsor ?? 0) > 0 && <div style={{ fontSize: '1.1rem' }}>+ {money(user.earnedLast30DaysSponsor!)}</div>}</>} label="Заработано за 30 дней" />
         </div>
       </div>
 

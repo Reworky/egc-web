@@ -238,6 +238,11 @@ export interface RewardItem {
 }
 
 export interface UserProfile {
+  /** Рублёвый баланс и заработок рублями (единицы 100 = 1 ₽); у старой версии бота полей нет. */
+  sponsorBalanceEnabled?: boolean;
+  sponsorCoins?: number;
+  totalEarnedSponsor?: number;
+  earnedLast30DaysSponsor?: number;
   telegramId: number;
   nickname: string;
   country: string;
@@ -268,6 +273,8 @@ export interface ReferralFriend {
 }
 
 export interface Submission {
+  /** Какая часть rewardCoins - рубли (единицы 100 = 1 ₽). */
+  rubUnits?: number;
   id: number;
   questTitle: string;
   gameName: string;
@@ -297,6 +304,8 @@ export interface SpinResponse {
 }
 
 export interface RewardRequest {
+  /** Оплачено рублями: priceCoins тогда в единицах 100 = 1 ₽. */
+  fromSponsor?: boolean;
   id: number;
   rewardTitle: string;
   category: string;
