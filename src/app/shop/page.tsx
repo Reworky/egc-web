@@ -24,7 +24,7 @@ export default async function ShopPage() {
       <PageHead
         kicker="Награды"
         title="Магазин"
-        text="Трать EXC на донат в играх, подарочные карты и бусты или выводи деньгами. Заявки оформляются в боте."
+        text="Трать EXC или рубли на донат в играх и другие награды. Можно и вывести деньгами. Заказ оформляется в боте."
         chips={<>
           <span className="pg-chip gold">100 EXC = <b>1 ₽</b></span>
           {stats && <span className="pg-chip green">Здоровье фонда: <b>{stats.healthRatioPercent}%</b></span>}
