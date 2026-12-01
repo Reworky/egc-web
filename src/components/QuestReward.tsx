@@ -14,7 +14,7 @@ interface RewardLike {
   rewardDiminished?: boolean;
 }
 
-/** Награда квеста: те же правила показа, что в мини-аппе (EXCASH у спонсорских, рубли банка, «до 25 000» у UGC, билеты). */
+/** Награда квеста: те же правила показа, что в мини-аппе (рубли у спонсорских, рубли банка, «до 25 000» у UGC, билеты). */
 export default function QuestReward({ q }: { q: RewardLike }) {
   const ugc = q.gameName === 'UGC' && !q.sponsored;
   const bank = q.bankRewardRub ?? 0;
@@ -25,9 +25,9 @@ export default function QuestReward({ q }: { q: RewardLike }) {
       {q.bonusItem && <span className="qs-rw xp">{q.bonusItem.replace(' на 1 месяц', '')}</span>}
       {!(q.rewardCoins === 0 && bank > 0) && (
         q.sponsorReward
-          ? <span className="qs-rw exc">{q.rewardCoins.toLocaleString('ru-RU')} EXCASH <i>(≈ {Math.round(q.rewardCoins / 100).toLocaleString('ru-RU')} ₽)</i></span>
+          ? <span className="qs-rw exc">💰 {(q.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽</span>
           : q.ugcExcash
-            ? <span className="qs-rw exc">до 25 000 EXCASH <i>(≈ 250 ₽)</i></span>
+            ? <span className="qs-rw exc">💰 до 250 ₽</span>
             : <span className="qs-rw exc">{ugc ? 'до 25 000' : q.rewardCoins.toLocaleString('ru-RU')} EXC</span>
       )}
       {q.rewardDiminished && <span className="qs-rw dim">×½ лимит недели</span>}
