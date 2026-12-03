@@ -11,3 +11,10 @@
 .st-msg p { margin-top: 8px; }
 .st-msg code { font-size: 13px; color: #7dd3fc; word-break: break-all; }
 .st-btn { margin-top: 6px; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #e6edf3; background: rgba(255, 255, 255, 0.08); border-radius: 8px; }
+
+/* Примеры заработка в рублях */
+.st-earn { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .st-earn { grid-template-columns: repeat(3, 1fr); } }
+.st-earn-card { padding: 22px; background: linear-gradient(165deg, rgba(74, 222, 128, 0.1), rgba(5, 6, 15, 0.7)); border: 1px solid rgba(74, 222, 128, 0.4); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.st-earn-card span { display: block; font-size: 14px; color: var(--muted); }
+.st-earn-card b { display: block; margin-top: 6px; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 4vw, 38px); color: #4ade80; white-space: nowrap; }
