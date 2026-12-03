@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PARTNER_TG, PARTNER_TG_NAME } from '@/lib/contacts';
+import { BOT_URL, PARTNER_TG, PARTNER_TG_NAME } from '@/lib/contacts';
 import '../pt.css';
 import './streamers.css';
 
@@ -73,7 +73,17 @@ const FAQ = [
   { q: 'Можно поменять ник в ссылке?', a: `Да, напиши ${PARTNER_TG_NAME}. Старая ссылка после смены перестанет давать подарок.` },
 ];
 
-const BRIEF = ['Ссылка на твой канал или стрим', 'Средний онлайн или охват', 'Ник для ссылки латиницей', 'Нажми /start в боте с того Telegram, где будет кнопка «Партнёр»'];
+/** Готовый текст первого сообщения менеджеру: кнопки открывают чат с ним в поле ввода (t.me/<ник>?text=…), чтобы стример не приходил в пустой чат. */
+const FIRST_MESSAGE = [
+  'Привет! Хочу стать партнёром EGC.',
+  '',
+  'Канал или стрим:',
+  'Средний онлайн или охват:',
+  'Ник для ссылки (латиницей):',
+  '',
+  `/start в боте @${BOT_URL.split('/').pop()} — сделано`,
+].join('\n');
+const APPLY_URL = `${PARTNER_TG}?text=${encodeURIComponent(FIRST_MESSAGE)}`;
 
 /** Страница для стримеров и блогеров («стрим-пакет», этап 1): тема «Игровой неон» (theme.css) и стили pt.css. */
 export default function StreamersPage() {
@@ -91,7 +101,7 @@ export default function StreamersPage() {
             Личная ссылка и QR для эфира. Зрители получают подарок от тебя, а ты зарабатываешь рубли за каждого, кто пришёл и остался играть.
           </p>
           <div className="hm-cta-row">
-            <a href={PARTNER_TG} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Стать партнёром</a>
+            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Стать партнёром</a>
             <a href="#how" className="hm-btn hm-btn-ghost">Как это работает</a>
           </div>
           <ul className="pt-bullets">
@@ -256,13 +266,13 @@ export default function StreamersPage() {
           <h2 className="font-heading">Готов зарабатывать на своих зрителях?</h2>
           <p>Напиши нам: подключим за день, и в боте появится твоя ссылка, QR и статистика заработка.</p>
           <div className="hm-cta-row">
-            <a href={PARTNER_TG} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Telegram {PARTNER_TG_NAME}</a>
+            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Telegram {PARTNER_TG_NAME}</a>
             <Link href="/" className="hm-btn hm-btn-ghost">Посмотреть клуб</Link>
           </div>
         </div>
         <div className="pt-brief">
           <b>Что написать в первом сообщении</b>
-          <ul>{BRIEF.map(b => <li key={b}>{b}</li>)}</ul>
+          <p className="st-brief-text">Кнопка откроет чат с готовым шаблоном: останется вписать канал, онлайн и ник.</p>
         </div>
       </section>
     </div>
