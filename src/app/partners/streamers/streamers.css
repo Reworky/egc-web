@@ -1,0 +1,13 @@
+/* Страница «Стримерам» (/partners/streamers): дополнения к pt.css. Префикс st- */
+
+.pt-live-head.st-second { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+
+/* Кабинет: текст слева, пример экрана бота справа */
+.st-cabinet { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 900px) { .st-cabinet { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.st-phone { max-width: 380px; width: 100%; justify-self: center; padding: 16px; background: #0e1621; border: 1px solid var(--border); border-radius: 18px; }
+.st-msg { padding: 14px 16px; background: #182533; border-radius: 12px 12px 12px 4px; color: #e6edf3; font-size: 14px; line-height: 1.5; }
+.st-msg > b { display: block; margin-bottom: 8px; color: #fff; }
+.st-msg p { margin-top: 8px; }
+.st-msg code { font-size: 13px; color: #7dd3fc; word-break: break-all; }
+.st-btn { margin-top: 6px; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #e6edf3; background: rgba(255, 255, 255, 0.08); border-radius: 8px; }

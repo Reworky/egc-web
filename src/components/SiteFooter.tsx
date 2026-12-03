@@ -24,6 +24,7 @@ export default function SiteFooter() {
       <nav className="ft-partners max-w-6xl mx-auto px-4" aria-label="Партнёрам">
         <span>Партнёрам и рекламодателям:</span>
         <Link href="/partners">Сотрудничество со студиями и брендами</Link>
+        <Link href="/partners/streamers">Стримерам и блогерам</Link>
       </nav>
       <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <span className="font-semibold flex items-center gap-2" style={{ color: 'white' }}>
