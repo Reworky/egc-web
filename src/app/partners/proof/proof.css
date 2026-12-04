@@ -22,7 +22,7 @@
 .partners-page .proof-table th { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .partners-page .proof-table tr:last-child td { border-bottom: none; }
 .partners-page .proof-table td:first-child { color: var(--muted); }
-.partners-page .proof-table td:nth-child(2) { color: var(--gold2); font-family: var(--font-display); font-weight: 400; white-space: nowrap; }
+.partners-page .proof-table td:nth-child(2) { color: var(--accent3); font-family: var(--font-display); font-weight: 400; white-space: nowrap; }
 .partners-page .proof-table .proof-sample { color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: 13px; }
 .partners-page .proof-date { margin-top: 14px; color: var(--muted); font-size: 13px; }
 

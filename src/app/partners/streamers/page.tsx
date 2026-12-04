@@ -113,8 +113,8 @@ export default function StreamersPage() {
 
         <aside className="pt-live" aria-label="Условия">
           <div className="pt-live-head"><b>Ты зарабатываешь</b></div>
-          <div className="pt-live-row"><span>за каждого активного зрителя</span><b className="green">{RUB_PER_ACTIVE}<i>₽</i></b></div>
-          <div className="pt-live-row"><span>от EXC, которые он заработает в клубе</span><b className="green">+10<i>%</i></b></div>
+          <div className="pt-live-row"><span>за каждого активного зрителя</span><b className="gold">{RUB_PER_ACTIVE}<i>₽</i></b></div>
+          <div className="pt-live-row"><span>от EXC, которые он заработает в клубе</span><b className="gold">+10<i>%</i></b></div>
           <div className="pt-live-head st-second"><b>Зритель получает</b></div>
           <div className="pt-live-row"><span>подарок от тебя после подписки на канал клуба</span><b className="gold">{VIEWER_GIFT}<i>EXC</i></b></div>
           <div className="pt-live-row"><span>после 3 квестов и 3 дней в клубе</span><b className="gold">3&nbsp;000<i>EXC</i></b></div>
