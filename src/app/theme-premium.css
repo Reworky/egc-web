@@ -304,8 +304,8 @@ footer.page-content { background: rgba(9, 10, 16, 0.92) !important; border-color
   box-shadow: none;
 }
 .site-nav .btn-primary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.24); }
-/* Игры, отзывы и вопросы на главной без внешней панели: у страницы появляется ритм */
-.home-guest > .hm-section.flat { background: none; border-color: transparent; box-shadow: none; }
+/* Разделы главной без внешней панели: карточки лежат прямо на фоне; в рамке остаётся только финальный призыв */
+.home-guest > .hm-section:nth-of-type(n) { background: none; border-color: transparent; box-shadow: none; }
 /* Обложки игр одной серией: чуть приглушены, низ затемнён */
 .gm-banner img { filter: saturate(0.82) brightness(0.88); }
 .gm-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(9, 10, 16, 0.55)); pointer-events: none; }

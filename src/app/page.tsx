@@ -157,7 +157,7 @@ export default async function Home() {
 
       {/* ── Игры и квесты ── */}
       {showcase.length > 0 && (
-        <section className="hm-section reveal flat">
+        <section className="hm-section reveal">
           <div className="hm-head">
             <div>
               <div className="hm-kicker">Во что играем</div>
@@ -235,7 +235,7 @@ export default async function Home() {
 
 
       {/* ── Вопросы ── */}
-      <section className="hm-section reveal flat">
+      <section className="hm-section reveal">
         <div className="hm-head">
           <div>
             <div className="hm-kicker">Коротко о главном</div>

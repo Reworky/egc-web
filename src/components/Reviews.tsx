@@ -63,7 +63,7 @@ export default function Reviews({ channelUrl }: { channelUrl: string }) {
   if (failed) return null;
 
   return (
-    <section className="hm-section reveal flat" aria-label="Отзывы игроков">
+    <section className="hm-section reveal" aria-label="Отзывы игроков">
       <div className="hm-head">
         <div>
           <div className="hm-kicker">Говорят игроки</div>
