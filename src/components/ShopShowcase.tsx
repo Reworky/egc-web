@@ -61,7 +61,9 @@ function buildCards(items: RewardItem[], cases: Cs2Case[]): Card[] {
     for (const label of extra) if (!kinds.has(label)) kinds.set(label, false);
   }
   const rank = (name: string) => { const i = CARD_ORDER.indexOf(name); return i < 0 ? CARD_ORDER.length : i; };
+  // Только игры с обложкой: новые категории каталога (например «CS2 скины») без картинки шли пустыми плитками
   return [...map.entries()]
+    .filter(([name]) => CARD_ORDER.includes(name))
     .sort(([a], [b]) => rank(a) - rank(b))
     .map(([name, kinds]) => ({
       name,
