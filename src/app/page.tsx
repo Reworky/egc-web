@@ -98,9 +98,9 @@ export default async function Home() {
         <div className="hm-hero-glow" />
         <div className="hm-hero-grid relative">
           <div className="space-y-5">
-            <span className="hm-eyebrow"><i />Experience Gaming Club · реальные выплаты</span>
+            <span className="hm-eyebrow"><i />Experience Gaming Club · вывод на карту, в Stars и GRAM</span>
             <h1 className="font-gaming">
-              Занимайтесь <em>любимым делом</em>.<br />Мы вас за это <em>вознаградим</em>.
+              Играй в <em>свои игры</em>.<br />Клуб <em>платит</em> за квесты.
             </h1>
             <p className="text-lg sm:text-xl max-w-xl mx-auto" style={{ color: 'var(--muted)' }}>
               Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong>, а за часть спонсорских квестов — <strong className="gradient-text-gold">рубли</strong>. Трать в магазине или выводи деньгами. Бесплатно
