@@ -281,3 +281,36 @@ footer.page-content { background: rgba(9, 10, 16, 0.92) !important; border-color
 .gc-method-art, .gc-game { border-radius: 12px; }
 .gc-game { border-color: var(--border); }
 .gc-game span { font-weight: 700; }
+
+/* ── Графика 04.12.2026: золото только для денег, заголовок без перелива, одна главная кнопка ── */
+/* Деньги одним цветом: суммы в ленте выплат и рублёвая плашка у Экси золотые, как итоги */
+.pf-amt { color: var(--gold2); }
+.hn-chip.green { border-color: rgba(216, 179, 106, 0.4); color: var(--gold2); }
+/* Подписи разделов, номера шагов, линия под заголовком и меню: сиреневые, не золотые */
+.hm-kicker, .hm-filter-label { color: var(--accent2); }
+.hm-step-num, .home-guest .hm-step-num { color: var(--accent2); }
+.section-title::after { background: linear-gradient(90deg, rgba(169, 158, 248, 0.35), transparent); }
+.site-nav a[style*='139,92,246'] { box-shadow: inset 0 -2px 0 var(--accent2); }
+.hm-eyebrow i { background: var(--accent2); }
+/* Заголовок первого экрана: сплошные цвета, «платит» золотом */
+.hm-hero h1 em { background: none; -webkit-text-fill-color: currentColor; }
+.hm-hero h1 em:first-of-type { color: var(--accent3); }
+.hm-hero h1 em:last-of-type { color: var(--gold2); }
+/* «Войти» в шапке контурная: главная кнопка на странице одна, «Открыть в Telegram» */
+.site-nav .btn-primary,
+.site-nav .btn-primary:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.site-nav .btn-primary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.24); }
+/* Игры, отзывы и вопросы на главной без внешней панели: у страницы появляется ритм */
+.home-guest > .hm-section.flat { background: none; border-color: transparent; box-shadow: none; }
+/* Обложки игр одной серией: чуть приглушены, низ затемнён */
+.gm-banner img { filter: saturate(0.82) brightness(0.88); }
+.gm-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(9, 10, 16, 0.55)); pointer-events: none; }
+/* Плашки выплат вокруг Экси не закрывают руки и телефон */
+@media (min-width: 900px) {
+  .hn-s2 { left: -6%; bottom: 6%; }
+  .hn-s3 { right: -4%; bottom: -2%; }
+}
