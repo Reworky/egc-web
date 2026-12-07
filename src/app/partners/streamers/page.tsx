@@ -40,8 +40,8 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 }
 
 const STEPS = [
-  { num: '01', title: 'Пишешь нам', desc: `В Telegram ${PARTNER_TG_NAME}: ссылка на канал или стрим и ник для ссылки латиницей.` },
-  { num: '02', title: 'Получаешь ссылку и QR', desc: 'В боте у тебя появляется кнопка «Партнёр»: личная ссылка, QR-код для экрана и статистика.' },
+  { num: '01', title: 'Подаёшь заявку в боте', desc: 'Нажми «Стать партнёром»: бот задаст три вопроса: ссылка на канал или стрим, средний онлайн и ник для ссылки.' },
+  { num: '02', title: 'Получаешь ссылку и QR', desc: 'После подключения в боте появляется кнопка «Партнёр»: личная ссылка, QR-код для экрана и статистика.' },
   { num: '03', title: 'Рассказываешь зрителям', desc: 'QR на экран стрима, ссылка в описание или в закреп. Формат и частоту выбираешь сам.' },
   { num: '04', title: 'Зарабатываешь рубли', desc: `${rub(RUB_PER_ACTIVE)} за каждого, кто выполнил 3 квеста и провёл в клубе 3 дня. Вывод на карту по СБП.` },
 ];
@@ -73,17 +73,8 @@ const FAQ = [
   { q: 'Можно поменять ник в ссылке?', a: `Да, напиши ${PARTNER_TG_NAME}. Старая ссылка после смены перестанет давать подарок.` },
 ];
 
-/** Готовый текст первого сообщения менеджеру: кнопки открывают чат с ним в поле ввода (t.me/<ник>?text=…), чтобы стример не приходил в пустой чат. */
-const FIRST_MESSAGE = [
-  'Привет! Хочу стать партнёром EGC.',
-  '',
-  'Канал или стрим:',
-  'Средний онлайн или охват:',
-  'Ник для ссылки (латиницей):',
-  '',
-  `/start в боте @${BOT_URL.split('/').pop()} — сделано`,
-].join('\n');
-const APPLY_URL = `${PARTNER_TG}?text=${encodeURIComponent(FIRST_MESSAGE)}`;
+/** Заявка подаётся в боте (start=streamer): бот задаёт три вопроса и присылает админу карточку «Подключить / Отклонить». */
+const APPLY_URL = `${BOT_URL}?start=streamer`;
 
 /** Страница для стримеров и блогеров («стрим-пакет», этап 1): тема «Игровой неон» (theme.css) и стили pt.css. */
 export default function StreamersPage() {
@@ -266,13 +257,13 @@ export default function StreamersPage() {
           <h2 className="font-heading">Готов зарабатывать на своих зрителях?</h2>
           <p>Напиши нам: подключим за день, и в боте появится твоя ссылка, QR и статистика заработка.</p>
           <div className="hm-cta-row">
-            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Telegram {PARTNER_TG_NAME}</a>
-            <Link href="/" className="hm-btn hm-btn-ghost">Посмотреть клуб</Link>
+            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Подать заявку в боте</a>
+            <a href={PARTNER_TG} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-ghost">Написать менеджеру</a>
           </div>
         </div>
         <div className="pt-brief">
-          <b>Что написать в первом сообщении</b>
-          <p className="st-brief-text">Кнопка откроет чат с готовым шаблоном: останется вписать канал, онлайн и ник.</p>
+          <b>Как подать заявку</b>
+          <p className="st-brief-text">Кнопка откроет бота: он задаст три вопроса (канал или стрим, онлайн, ник для ссылки) и пришлёт ссылку и QR после подключения.</p>
         </div>
       </section>
     </div>
