@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { BOT_URL, PARTNER_TG, PARTNER_TG_NAME } from '@/lib/contacts';
 import '../pt.css';
 import './streamers.css';
