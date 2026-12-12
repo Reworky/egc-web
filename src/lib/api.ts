@@ -77,6 +77,20 @@ async function postForm<T>(path: string, form: FormData): Promise<T> {
   }
 }
 
+export interface GameLinkResult { success: boolean; message?: string | null; name?: string | null; detail?: string | null; value?: string | null }
+
+/** Последние открытые или «подсмотренные» квесты: страница квеста показывается сразу, свежие данные догружаются следом. */
+const detailCache = new Map<string, QuestDetail>();
+export const cachedQuestDetail = (id: number | string) => detailCache.get(String(id)) ?? null;
+const prefetching = new Set<string>();
+/** Загрузить квест заранее (наведение, касание): к клику данные уже на месте. */
+export function prefetchQuestDetail(id: number | string) {
+  const key = String(id);
+  if (detailCache.has(key) || prefetching.has(key)) return;
+  prefetching.add(key);
+  api.questDetail(id).catch(() => {}).finally(() => prefetching.delete(key));
+}
+
 export const api = {
   stats: () => get<ClubStats>('/api/stats'),
   leaderboard: (type: 'overall' | 'weekly' = 'overall') =>
@@ -111,7 +125,10 @@ export const api = {
   // ── Квесты (те же эндпоинты, что у мини-аппа: правила и проверки на сервере общие)
   questsFor: (game?: string) => get<Quest[]>(`/api/quests${game ? `?game=${encodeURIComponent(game)}` : ''}`, true),
   gamesFor: () => get<string[]>('/api/quests/games', true),
-  questDetail: (id: number | string) => get<QuestDetail>(`/api/quests/${id}`, true),
+  questDetail: (id: number | string) =>
+    get<QuestDetail>(`/api/quests/${id}`, true).then(d => { detailCache.set(String(id), d); return d; }),
+  gameLinkLookup: (game: string, value: string) => post<GameLinkResult>('/api/game-link/lookup', { game, value }),
+  gameLinkConfirm: (game: string, value: string) => post<GameLinkResult>('/api/game-link/confirm', { game, value }),
   takeQuest: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/take`),
   questChannelCheck: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/channel-check`),
   myQuests: () => get<MyQuest[]>('/api/quests/mine', true),

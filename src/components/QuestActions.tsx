@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { api, QuestDetail } from '@/lib/api';
 import { Icon } from '@/components/Icons';
-import { BOT_STEP_LINKS, botStartUrl, lastStepAt, stepHint } from '@/lib/quests';
+import { GAME_LINK, GameLink, lastStepAt, stepHint } from '@/lib/quests';
+import GameLinkForm from '@/components/GameLinkForm';
 
 function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto?: boolean; ugc?: boolean; sponsored?: boolean }) {
   // У контент-квестов и спонсорских заданий игры нет: подсказка «заходи в игру» тут была бы неверной
@@ -37,7 +38,7 @@ function Status({ tone, children }: { tone: 'ok' | 'wait' | 'bad'; children: Rea
 export default function QuestActions({ detail, onChanged }: { detail: QuestDetail; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [botStep, setBotStep] = useState<{ startParam: string; label: string } | null>(null);
+  const [gameLink, setGameLink] = useState<GameLink | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [externalLink, setExternalLink] = useState('');
   const [comment, setComment] = useState('');
@@ -46,11 +47,12 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   async function run(fn: () => Promise<{ success: boolean; status: string; message: string }>, onOk?: () => void) {
     setBusy(true);
     setMessage(null);
-    setBotStep(null);
+    setGameLink(null);
     try {
       const res = await fn();
-      setMessage(res.message);
-      setBotStep(BOT_STEP_LINKS[res.status] ?? null);
+      const link = GAME_LINK[res.status] ?? null;
+      setGameLink(link);
+      setMessage(link ? null : res.message);
       if (res.success) { onOk?.(); onChanged(); }
     } catch {
       setMessage('Не получилось. Попробуй ещё раз чуть позже.');
@@ -143,7 +145,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
         <Status tone="ok">{note}</Status>
         <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>{busy ? 'Секунду...' : 'Пройти ещё раз'}</button>
         {msg}
-        {botStep && <a className="hm-btn hm-btn-ghost" href={botStartUrl(botStep.startParam)} target="_blank" rel="noopener noreferrer">{botStep.label}</a>}
+        {gameLink && <GameLinkForm link={gameLink} onLinked={take} />}
       </div>
     );
   }
@@ -214,7 +216,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
         {busy ? 'Секунду...' : detail.missionQuest ? 'Взять: мне 18+, я из РФ' : 'Взять квест'}
       </button>
       {msg}
-      {botStep && <a className="hm-btn hm-btn-ghost" href={botStartUrl(botStep.startParam)} target="_blank" rel="noopener noreferrer">{botStep.label}</a>}
+      {gameLink && <GameLinkForm link={gameLink} onLinked={take} />}
     </div>
   );
 }

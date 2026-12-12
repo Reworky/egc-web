@@ -1,5 +1,7 @@
+'use client';
+
 import Link from 'next/link';
-import { Quest } from '@/lib/api';
+import { Quest, prefetchQuestDetail } from '@/lib/api';
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/quests';
 import QuestReward from '@/components/QuestReward';
 
@@ -8,7 +10,7 @@ export default function QuestTile({ quest }: { quest: Quest }) {
   const st = quest.submissionStatus;
   const isNew = !!quest.highlightNew && !st;
   return (
-    <Link href={`/quests/${quest.id}`} className={`hm-quest qs-tile${st ? ' taken' : ''}${isNew ? ' fresh' : ''}`}>
+    <Link href={`/quests/${quest.id}`} onPointerEnter={() => prefetchQuestDetail(quest.id)} onTouchStart={() => prefetchQuestDetail(quest.id)} className={`hm-quest qs-tile${st ? ' taken' : ''}${isNew ? ' fresh' : ''}`}>
       <div className="hm-quest-top">
         {quest.sponsored
           ? <span className="hm-chip">Спонсорский</span>

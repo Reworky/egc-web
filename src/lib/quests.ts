@@ -1,4 +1,3 @@
-import { BOT_URL } from '@/lib/contacts';
 
 export const STATUS_LABELS: Record<string, string> = {
   DRAFT: 'В процессе',
@@ -23,18 +22,16 @@ export const CATEGORY_TICKETS: Record<string, number> = { 'Лёгкие': 1, 'С
 /** Заявку можно отменить, пока она не выполнена (как в боте и мини-аппе). */
 export const CANCELABLE_STATUSES = ['DRAFT', 'PENDING', 'NEEDS_INFO', 'REJECTED'];
 
-/** Шаги, которые нельзя пройти на сайте: игрок уходит в бота по ссылке с параметром (так же сделано в мини-аппе). */
-export const BOT_STEP_LINKS: Record<string, { startParam: string; label: string }> = {
-  NEEDS_BRAWL_TAG: { startParam: 'brawltag', label: 'Открыть бота и привязать тег' },
-  NEEDS_CLASH_TAG: { startParam: 'clashtag', label: 'Открыть бота и привязать тег' },
-  NEEDS_CLASH_ROYALE_TAG: { startParam: 'crtag', label: 'Открыть бота и привязать тег' },
-  NEEDS_DOTA_LINK: { startParam: 'dotalink', label: 'Открыть бота и привязать тег' },
-  NEEDS_CS2_LINK: { startParam: 'cs2link', label: 'Открыть бота и привязать тег' },
-  NEEDS_PUBG_LINK: { startParam: 'pubglink', label: 'Открыть бота и привязать тег' },
-  NEEDS_CHANNEL_SUBSCRIPTION: { startParam: 'subscribe', label: 'Открыть бота и подписаться' },
+/** Привязка игрового аккаунта прямо в квесте: какую форму показать по коду причины отказа. */
+export interface GameLink { game: string; title: string; placeholder: string; hintImage?: string; hintText?: string }
+export const GAME_LINK: Record<string, GameLink> = {
+  NEEDS_BRAWL_TAG: { game: 'brawl', title: 'Тег Brawl Stars', placeholder: '#ABC123', hintImage: '/quests/brawl_tag_hint.webp', hintText: 'Тег под аватаркой в профиле игры.' },
+  NEEDS_CLASH_TAG: { game: 'coc', title: 'Тег Clash of Clans', placeholder: '#ABC123', hintText: 'Тег под ником в профиле игры.' },
+  NEEDS_CLASH_ROYALE_TAG: { game: 'cr', title: 'Тег Clash Royale', placeholder: '#ABC123', hintText: 'Тег под ником в профиле игры.' },
+  NEEDS_DOTA_LINK: { game: 'dota', title: 'Аккаунт Dota 2', placeholder: 'Friend ID или ссылка Steam', hintText: 'В Dota 2 включи «Expose Public Match Data» (Настройки, Социальное).' },
+  NEEDS_CS2_LINK: { game: 'cs2', title: 'Аккаунт Steam', placeholder: 'Ссылка на профиль Steam', hintText: 'В Steam «Игровая статистика» должна быть открыта всем.' },
+  NEEDS_PUBG_LINK: { game: 'pubg', title: 'Аккаунт PUBG PC', placeholder: 'Ник в PUBG (Steam)' },
 };
-
-export const botStartUrl = (startParam: string) => `${BOT_URL}?start=${startParam}`;
 
 /** Ступени прогресса автоквестов: последний шаг начинается, когда осталось max(1, цель/10) (как QuestProgressNotifier в боте). */
 export function lastStepAt(target: number): number {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Quest } from '@/lib/api';
 import QuestTile from './QuestTile';
 import { CATEGORY_COLORS, CATEGORY_ORDER } from '@/lib/quests';
@@ -44,6 +44,13 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
   });
   const [autoOnly, setAutoOnly] = useState(false);
   const [sort, setSort] = useState<Sort>('default');
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Выбрали игру: прокручиваем к началу списка её квестов
+  function pickGame(g: string) {
+    setGame(g);
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
 
   const filtered = useMemo(() => {
     const list = quests.filter(q => {
@@ -86,9 +93,9 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
           <div className="hm-filter-label">Игра</div>
           <div className="gm-grid">
             {games.map(g => (
-              <GameBanner key={g} name={g} active={game === g} onClick={() => setGame(game === g ? 'Все' : g)} />
+              <GameBanner key={g} name={g} active={game === g} onClick={() => pickGame(game === g ? 'Все' : g)} />
             ))}
-            <button type="button" onClick={() => setGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
+            <button type="button" onClick={() => pickGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
               <span className="gm-name">Все игры</span>
             </button>
           </div>
@@ -114,7 +121,7 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
       </div>
 
       {/* Счётчик */}
-      <div className="hm-count"><span>{filtered.length} квестов</span></div>
+      <div className="hm-count" ref={resultsRef} style={{ scrollMarginTop: 80 }}><span>{filtered.length} квестов</span></div>
 
       {/* Результаты */}
       {Object.entries(byGame).map(([g, list]) => (

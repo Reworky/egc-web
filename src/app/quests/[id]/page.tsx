@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { api, QuestDetail } from '@/lib/api';
+import { api, cachedQuestDetail, QuestDetail } from '@/lib/api';
 import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText } from '@/lib/quests';
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
@@ -21,7 +21,7 @@ function QuestBanner({ src }: { src: string }) {
 
 export default function QuestPage() {
   const { id } = useParams<{ id: string }>();
-  const [detail, setDetail] = useState<QuestDetail | null>(null);
+  const [detail, setDetail] = useState<QuestDetail | null>(() => cachedQuestDetail(id));
   const [failed, setFailed] = useState(false);
   const [submissionId, setSubmissionId] = useState<number | null>(null);
   const [cancelMsg, setCancelMsg] = useState<string | null>(null);
