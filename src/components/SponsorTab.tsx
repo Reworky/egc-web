@@ -1,27 +1,87 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { api, Quest, SponsorOverview } from '@/lib/api';
-import QuestTile from '@/components/QuestTile';
-
-function Banner({ src }: { src: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img className="qs-banner" src={src} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />;
-}
+import { GAME_BANNERS } from '@/lib/gameBanners';
+import { STATUS_LABELS } from '@/lib/quests';
+import './sponsor.css';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
+const PARTNER_KEYS = new Set(['otp', 'vtb', 'alfa', 'fora', 'psb', 'ubrr', 'sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit', 'tblack', 'tmobile']);
 
-/** Вкладка «Спонсоры»: разделы спонсорских квестов (дебетовые/кредитные карты, игры, мобильная связь, подработки), подборка «Экси рекомендует» и списки квестов. Порт спонсорского раздела мини-аппа. */
+/** Картинка карточки: баннер партнёра, баннер игры или картинка раздела. */
+function cardImage(q: Quest, cat: string): string {
+  if (q.partnerKey && PARTNER_KEYS.has(q.partnerKey)) return `/sponsored/${q.partnerKey}.webp`;
+  return GAME_BANNERS[q.gameName] ?? `/sponsored/${cat}.webp`;
+}
+
+/** Максимум награды в рублях для сортировки: из подписи «до 54 ₽», иначе из суммы квеста. */
+function rewardKey(q: Quest): number {
+  const m = String(q.gameOfferReward || '').match(/(\d[\d\s]*(?:[.,]\d+)?)/);
+  if (m) return parseFloat(m[1].replace(/\s/g, '').replace(',', '.')) || 0;
+  if ((q.bankRewardRub ?? 0) > 0) return q.bankRewardRub!;
+  return q.sponsorReward ? q.rewardCoins / 100 : 0;
+}
+
+function rewardText(q: Quest): { main: string; note?: string } {
+  if (q.gameOfferReward) return { main: q.gameOfferReward };
+  if ((q.bankRewardRub ?? 0) > 0) return { main: `${ru(q.bankRewardRub!)} ₽`, note: 'от банка' };
+  if (q.bonusItem) return { main: q.bonusItem.replace(' на 1 месяц', '') };
+  if (q.sponsorReward) return { main: `${ru(q.rewardCoins / 100)} ₽` };
+  return { main: `${ru(q.rewardCoins)} EXC` };
+}
+
+function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
+  const st = q.submissionStatus;
+  const r = rewardText(q);
+  return (
+    <Link href={`/quests/${q.id}`} className={`sp-card${st ? ' taken' : ''}`}>
+      <div className="sp-card-h">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cardImage(q, cat)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+        <div>
+          <b>{q.title}</b>
+          {q.description && <p>{q.description}</p>}
+        </div>
+      </div>
+      <div className="sp-reward">{r.main}{r.note && <small>{r.note}</small>}</div>
+      <div className="sp-meta">
+        <span>Срок {q.durationDays === 1 ? '24 ч' : `${q.durationDays} дн`}</span>
+        {q.channelCheck && q.seatsLeft != null && <span>Осталось мест: {q.seatsLeft}</span>}
+        {st && <span>{STATUS_LABELS[st] ?? st}</span>}
+      </div>
+      <span className="sp-go">{st === 'APPROVED' ? 'Открыть' : st ? 'Продолжить' : 'Начать квест'}</span>
+    </Link>
+  );
+}
+
+/** Вкладка «Спонсоры»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
 export default function SponsorTab() {
   const [overview, setOverview] = useState<SponsorOverview | null>(null);
   const [overviewDone, setOverviewDone] = useState(false);
   const [quests, setQuests] = useState<Quest[] | null>(null);
   const [cat, setCat] = useState<string | null>(null);
+  const [sort, setSort] = useState<'new' | 'desc' | 'asc'>('new');
 
   useEffect(() => {
     api.sponsoredOverview().then(setOverview).catch(() => setOverview(null)).finally(() => setOverviewDone(true));
     api.sponsoredQuests().then(setQuests).catch(() => setQuests([]));
   }, []);
+
+  const cats = useMemo(() => (overview?.categories ?? []).filter(c => c.count > 0), [overview]);
+  const active = cat ?? cats[0]?.key ?? (overview?.picks.length ? 'picks' : null);
+
+  const list = useMemo(() => {
+    let l = (quests ?? []).filter(q => q.sponsorCategory === active);
+    if (active === 'games' && l.length > 1) {
+      const dir = sort === 'asc' ? 1 : -1;
+      l = sort === 'new'
+        ? [...l].sort((a, b) => (b.highlightNew ? 1 : 0) - (a.highlightNew ? 1 : 0) || rewardKey(b) - rewardKey(a))
+        : [...l].sort((a, b) => dir * (rewardKey(a) - rewardKey(b)));
+    }
+    return l;
+  }, [quests, active, sort]);
 
   if (!overviewDone || quests === null) {
     return <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>;
@@ -31,74 +91,77 @@ export default function SponsorTab() {
   if (!overview) {
     return quests.length === 0
       ? <div className="hm-empty"><b>Спонсорские квесты появятся скоро</b></div>
-      : <div className="hm-quests">{quests.map(q => <QuestTile key={q.id} quest={q} />)}</div>;
+      : <div className="sp-grid">{quests.map(q => <SponsorCard key={q.id} q={q} cat="quests" />)}</div>;
   }
 
-  if (cat === 'picks') {
-    return (
-      <div className="space-y-4">
-        <button className="qs-back" onClick={() => setCat(null)}>← Разделы</button>
-        <h2 className="qs-sponsor-title">Экси рекомендует</h2>
-        <p className="qs-prize-note">Это не квесты: EXC за такие переходы не начисляются. Экси просто показывает то, что нашёл за пределами игр клуба.</p>
-        <div className="hm-quests">
-          {overview.picks.map(p => (
-            <div key={p.key} className="hm-quest qs-pick">
-              <h3>{p.title}</h3>
-              <p className="qs-pick-text">{p.description}</p>
-              {p.adLabel && <details className="qs-quote"><summary>Реклама</summary><div><i>{p.adLabel}</i></div></details>}
-              <a className="hm-btn hm-btn-main" href={p.url} target="_blank" rel="noopener noreferrer">{p.buttonLabel}</a>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (cat) {
-    const c = overview.categories.find(x => x.key === cat);
-    const list = quests.filter(q => q.sponsorCategory === cat);
-    return (
-      <div className="space-y-4">
-        <button className="qs-back" onClick={() => setCat(null)}>← Разделы</button>
-        <Banner src={`/sponsored/${cat}.jpg`} />
-        <h2 className="qs-sponsor-title">Спонсорские квесты{c ? ` · ${c.title}` : ''}</h2>
-        {c && (c.prizeRub > 0 || c.premium) && (
-          <div className="qs-prize">
-            В этом разделе: {c.prizeRub > 0 ? `до ${ru(c.prizeRub)} ₽` : ''}{c.premium ? `${c.prizeRub > 0 ? ' и ' : ''}Telegram Premium` : ''}
-          </div>
-        )}
-        {list.length === 0
-          ? <div className="hm-empty"><b>Скоро здесь появятся новые задания</b></div>
-          : <div className="hm-quests">{list.map(q => <QuestTile key={q.id} quest={q} />)}</div>}
-      </div>
-    );
-  }
+  const hasDone = cats.length > 0 && cats.every(c => c.done != null);
+  const total = cats.reduce((n, c) => n + c.count, 0);
+  const doneAll = hasDone ? cats.reduce((n, c) => n + (c.done ?? 0), 0) : 0;
+  const current = cats.find(c => c.key === active);
 
   return (
-    <div className="space-y-4">
-      <Banner src="/sponsored/quests.jpg" />
-      <h2 className="qs-sponsor-title">Спонсорские квесты</h2>
-      {overview.prizeRub > 0 && (
-        <div className="qs-prize">
-          Выполни все квесты из этого раздела и получи суммарно более <b>{ru(overview.prizeRub)} ₽</b> на карту.
-          <div className="qs-prize-note">Каждый квест доступен один раз на аккаунт.</div>
+    <div className="space-y-5">
+      <div className="sp-top">
+        <div>
+          <small>Можно получить</small>
+          <div className="sp-top-sum">{overview.prizeRub > 0 ? `до ${ru(overview.prizeRub)} ₽` : 'Всё получено'}</div>
         </div>
-      )}
-      <div className="qs-intro">
-        Деньги спонсоров идут в фонд выплат, а от его размера зависит курс вывода для всех игроков.
-        <details>
-          <summary>Подробнее</summary>
-          <div>
-            Спонсоры — одна из причин, по которой проект работает и платит вам реальные деньги. Чем лояльнее вы относитесь к таким квестам, тем стабильнее проект может выплачивать вам дальше. Чаще заглядывайте сюда и выполняйте задания: чем больше спонсоров мы привлечём вместе, тем выгоднее будет курс.
-          </div>
-        </details>
+        <div className="sp-top-side">
+          <small>{hasDone ? 'выполнено' : 'квестов'}</small>
+          <b>{hasDone ? `${doneAll} из ${total}` : total}</b>
+        </div>
       </div>
-      <div className="qs-pick-title">Выбери тип задания:</div>
-      <div className="qs-cats">
-        {overview.categories.map(c => (
-          <button key={c.key} className="qs-cat-btn" onClick={() => setCat(c.key)}>{c.label} · {c.count}</button>
-        ))}
-        {overview.picks.length > 0 && <button className="qs-cat-btn" onClick={() => setCat('picks')}>Экси рекомендует</button>}
+
+      <div className="sp-layout">
+        <nav className="sp-side" aria-label="Разделы спонсорских квестов">
+          {cats.map(c => (
+            <button key={c.key} className={active === c.key ? 'on' : ''} onClick={() => setCat(c.key)}>
+              <span>{c.title}</span><i>{c.count}</i>
+            </button>
+          ))}
+          {overview.picks.length > 0 && (
+            <button className={active === 'picks' ? 'on' : ''} onClick={() => setCat('picks')}>
+              <span>Экси рекомендует</span><i>{overview.picks.length}</i>
+            </button>
+          )}
+        </nav>
+
+        <div>
+          {active === 'picks' ? (
+            <>
+              <div className="sp-head"><h2>Экси рекомендует</h2><span>{overview.picks.length}</span></div>
+              <p className="qs-prize-note" style={{ marginBottom: 14 }}>Это не квесты: EXC за такие переходы не начисляются. Экси просто показывает то, что нашёл за пределами игр клуба.</p>
+              <div className="sp-picks">
+                {overview.picks.map(p => (
+                  <div key={p.key} className="sp-card">
+                    <div className="sp-card-h"><div><b>{p.title}</b><p>{p.description}</p></div></div>
+                    {p.adLabel && <details className="qs-quote"><summary>Реклама</summary><div><i>{p.adLabel}</i></div></details>}
+                    <a className="sp-go" href={p.url} target="_blank" rel="noopener noreferrer">{p.buttonLabel}</a>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="sp-head"><h2>{current?.title ?? 'Спонсорские квесты'}</h2><span>{list.length} квестов</span></div>
+              {current && (current.prizeRub > 0 || current.premium) && (
+                <div className="sp-prize">
+                  В этом разделе: {current.prizeRub > 0 ? `до ${ru(current.prizeRub)} ₽` : ''}{current.premium ? `${current.prizeRub > 0 ? ', включая ' : ''}скины CS2` : ''}
+                </div>
+              )}
+              {active === 'games' && list.length > 1 && (
+                <div className="sp-sort">
+                  <button className={`hm-pill${sort === 'new' ? ' on' : ''}`} onClick={() => setSort('new')}>Сначала новые</button>
+                  <button className={`hm-pill${sort === 'desc' ? ' on' : ''}`} onClick={() => setSort('desc')}>Награда ↓</button>
+                  <button className={`hm-pill${sort === 'asc' ? ' on' : ''}`} onClick={() => setSort('asc')}>Награда ↑</button>
+                </div>
+              )}
+              {list.length === 0
+                ? <div className="hm-empty"><b>Скоро здесь появятся новые задания</b></div>
+                : <div className="sp-grid">{list.map(q => <SponsorCard key={q.id} q={q} cat={active ?? 'quests'} />)}</div>}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

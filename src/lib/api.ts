@@ -233,6 +233,8 @@ export interface Quest {
   submissionStatus?: string | null;
   /** Раздел спонсорского квеста: debit, games, credit, mobile, gigs. */
   sponsorCategory?: string | null;
+  /** Подпись награды у игровых партнёров («до 54 ₽»). */
+  gameOfferReward?: string | null;
 }
 
 export interface Cs2Case {
@@ -486,6 +488,8 @@ export interface SponsorCategory {
   count: number;
   prizeRub: number;
   premium: boolean;
+  /** Сколько квестов раздела игрок уже выполнил (есть не у всех версий бэкенда). */
+  done?: number | null;
 }
 
 export interface SponsorPick {
