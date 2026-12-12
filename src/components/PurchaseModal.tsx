@@ -1,21 +1,30 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { api, RewardItem } from '@/lib/api';
 import { money } from '@/lib/money';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
 
 /** Окно покупки: данные для выдачи, цена, баланс и оплата EXC или рублями с подтверждением вторым нажатием. */
-export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBought }: {
+export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBought, image, title, subtitle, dataField, warning, extra }: {
   item: RewardItem;
+  /** Картинка товара (скины, кейсы), название и подзаголовок вместо данных товара. */
+  image?: string | null;
+  title?: string;
+  subtitle?: string;
+  /** Своё поле данных (ссылка обмена Steam): подпись, подсказка, начальное значение и шаблон проверки. */
+  dataField?: { label: string; hint?: string; initial?: string; placeholder?: string; pattern?: RegExp; patternMessage?: string };
+  warning?: ReactNode;
+  extra?: ReactNode;
   coins: number | null;
   /** null - рублёвого баланса нет или он выключен. */
   rubleUnits: number | null;
   onClose: () => void;
   onBought: () => void;
 }) {
-  const [userData, setUserData] = useState('');
+  const [userData, setUserData] = useState(dataField?.initial ?? '');
   const [confirm, setConfirm] = useState<'exc' | 'rub' | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -26,7 +35,8 @@ export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBoug
     return () => window.removeEventListener('keydown', onKey);
   }, [busy, onClose]);
 
-  const needData = !!item.userDataPrompt && item.userDataPrompt.trim() !== '';
+  const needData = !!dataField || (!!item.userDataPrompt && item.userDataPrompt.trim() !== '');
+  const dataLabel = dataField?.label ?? item.userDataPrompt ?? '';
   const rubPrice = item.sponsorPrice ?? 0;
   const canRub = rubleUnits !== null && rubPrice > 0;
   const excShort = coins !== null && coins < item.effectivePrice ? item.effectivePrice - coins : 0;
@@ -35,7 +45,8 @@ export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBoug
 
   async function pay(kind: 'exc' | 'rub') {
     if (busy) return;
-    if (dataMissing) { setResult({ ok: false, text: `Укажи данные: ${item.userDataPrompt}` }); return; }
+    if (dataMissing) { setResult({ ok: false, text: `Укажи данные: ${dataLabel}` }); return; }
+    if (dataField?.pattern && !dataField.pattern.test(userData.trim())) { setResult({ ok: false, text: dataField.patternMessage ?? 'Проверь введённые данные.' }); return; }
     if (confirm !== kind) { setConfirm(kind); setResult(null); return; }
     setBusy(true);
     setResult(null);
@@ -52,19 +63,29 @@ export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBoug
   }
 
   const done = result?.ok === true;
-  return (
-    <div className="shop-overlay" role="dialog" aria-modal="true" aria-label={item.title} onClick={() => { if (!busy) onClose(); }}>
+  // Окно выносим в body: внутри страницы его перекрывал подвал сайта
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className="shop-overlay" role="dialog" aria-modal="true" aria-label={title ?? item.title} onClick={() => { if (!busy) onClose(); }}>
       <div className="shop-sheet" onClick={e => e.stopPropagation()}>
-        <h3 className="font-heading">{item.title}</h3>
-        {item.description && <p className="shop-desc">{item.description}</p>}
+        {image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="shop-art" src={image} alt="" onError={e => { e.currentTarget.style.display = 'none'; }} />
+        )}
+        <h3 className="font-heading">{title ?? item.title}</h3>
+        {subtitle && <p className="shop-desc">{subtitle}</p>}
+        {!subtitle && item.description && <p className="shop-desc">{item.description}</p>}
+        {extra}
         {item.statusNote && <p className="shop-desc">{item.statusNote}</p>}
 
         {!done && needData && (
           <label className="shop-field">
-            <span>{item.userDataPrompt}</span>
-            <input className="qs-input" type="text" value={userData} onChange={e => { setUserData(e.target.value); setConfirm(null); }} autoComplete="off" spellCheck={false} />
+            <span>{dataLabel}</span>
+            <input className="qs-input" type="text" value={userData} onChange={e => { setUserData(e.target.value); setConfirm(null); }} autoComplete="off" spellCheck={false} placeholder={dataField?.placeholder} />
+            {dataField?.hint && <small>{dataField.hint}</small>}
           </label>
         )}
+        {!done && warning}
 
         {!done && (
           <div className="shop-prices">
@@ -95,6 +116,7 @@ export default function PurchaseModal({ item, coins, rubleUnits, onClose, onBoug
         )}
         <button className="hm-btn hm-btn-ghost" disabled={busy} onClick={onClose}>{done ? 'Готово' : 'Закрыть'}</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

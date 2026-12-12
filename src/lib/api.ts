@@ -108,6 +108,7 @@ export const api = {
   purchaseItem: (itemId: number, userData: string | null, sponsor = false) =>
     post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData, sponsor }),
   cs2Cases: () => get<Cs2Case[]>('/api/shop/cs2-cases'),
+  cs2Skins: () => get<Cs2Skins>('/api/shop/cs2-skins', true),
   profile: () => get<UserProfile>('/api/profile', true),
   submissions: () => get<Submission[]>('/api/profile/submissions', true),
   rewards: () => get<RewardRequest[]>('/api/profile/rewards', true),
@@ -253,6 +254,9 @@ export interface Cs2Case {
   skins: string[];
   itemId: number | null;
 }
+
+export interface Cs2Skin { key: string; name: string; wear: string; type: string; priceExc: number; itemId: number | null }
+export interface Cs2Skins { types: Record<string, string>; skins: Cs2Skin[]; lastTradeUrl: string | null }
 
 export interface RewardItem {
   id: number;

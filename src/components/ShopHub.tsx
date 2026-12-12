@@ -7,11 +7,12 @@ import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
 import PurchaseModal from '@/components/PurchaseModal';
 import MyOrders from '@/components/MyOrders';
+import Cs2Shop from '@/components/Cs2Shop';
 import './shop.css';
 
 const STEAM = 'Пополнение Steam';
 /** Порядок плиток: как в мини-аппе и боте. Остальные категории идут следом. */
-const ORDER = [STEAM, 'PUBG Mobile', 'PUBG PC', 'Brawl Stars', 'Clash Royale', 'Clash of Clans'];
+const ORDER = ['CS2', STEAM, 'PUBG Mobile', 'PUBG PC', 'Brawl Stars', 'Clash Royale', 'Clash of Clans'];
 /** Эти разделы пока не на сайте: CS2 (скины, кейсы, капсулы), рамки и титулы. */
 const HIDDEN = new Set(['Кастомизация', 'CS2 кейсы', 'CS2 скины', 'CS2 капсулы']);
 
@@ -52,12 +53,14 @@ export default function ShopHub() {
   }, [items]);
   const games = useMemo(() => {
     const names = Object.keys(byGame);
-    return [...ORDER.filter(n => names.includes(n)), ...names.filter(n => !ORDER.includes(n))];
+    // CS2 (скины, кейсы, капсулы) идёт отдельным разделом и есть всегда: каталог подгружается сам
+    const all = ['CS2', ...names.filter(n => n !== 'CS2')];
+    return [...ORDER.filter(n => all.includes(n)), ...all.filter(n => !ORDER.includes(n))];
   }, [byGame]);
 
   const rubles = wallet?.sponsorBalanceEnabled && (wallet.sponsorApi ?? 0) >= 1;
   const shown = game === 'Все' ? games : games.filter(g => g === game);
-  const total = games.reduce((n, g) => n + byGame[g].length, 0);
+  const total = games.reduce((n, g) => n + (byGame[g]?.length ?? 0), 0);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
@@ -103,7 +106,17 @@ export default function ShopHub() {
 
           {shown.map(g => (
             <section key={g} className="space-y-4">
-              <div className="hm-subhead"><h2 className="font-heading">{g}</h2><span>{byGame[g].length}</span></div>
+              <div className="hm-subhead"><h2 className="font-heading">{g}</h2>{g !== 'CS2' && <span>{byGame[g].length}</span>}</div>
+              {g === 'CS2' ? (
+                game === 'CS2' ? (
+                  <Cs2Shop items={items ?? []} coins={wallet?.coins ?? null} rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null} onBought={load} />
+                ) : (
+                  <button type="button" className="hm-quest qs-tile shop-tile" onClick={() => setGame('CS2')}>
+                    <h3>Скины, кейсы и капсулы</h3>
+                    <p>Предметы CS2 приходят обменом Steam. Нажми, чтобы открыть раздел.</p>
+                  </button>
+                )
+              ) : (
               <div className="hm-quests">
                 {byGame[g].map(it => (
                   <button key={it.id} type="button" className={`hm-quest qs-tile shop-tile${it.locked ? ' taken' : ''}`} onClick={() => setBuying(it)}>
@@ -117,6 +130,7 @@ export default function ShopHub() {
                   </button>
                 ))}
               </div>
+              )}
             </section>
           ))}
 
