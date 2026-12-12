@@ -111,6 +111,7 @@ export const api = {
   profile: () => get<UserProfile>('/api/profile', true),
   submissions: () => get<Submission[]>('/api/profile/submissions', true),
   rewards: () => get<RewardRequest[]>('/api/profile/rewards', true),
+  cancelReward: (id: number) => post<ActionResponse>(`/api/profile/rewards/${id}/cancel`),
   referralFriends: () => get<ReferralFriend[]>('/api/profile/referrals/list', true),
   avatarBlob: async (): Promise<Blob | null> => {
     const r = await fetch(`${BASE}/api/profile/avatar`, { headers: authHeader() });

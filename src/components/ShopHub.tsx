@@ -6,6 +6,7 @@ import { money } from '@/lib/money';
 import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
 import PurchaseModal from '@/components/PurchaseModal';
+import MyOrders from '@/components/MyOrders';
 import './shop.css';
 
 const STEAM = 'Пополнение Steam';
@@ -23,6 +24,15 @@ export default function ShopHub() {
   const [failed, setFailed] = useState(false);
   const [game, setGame] = useState<string>('Все');
   const [buying, setBuying] = useState<RewardItem | null>(null);
+  const [tab, setTab] = useState<'items' | 'mine'>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'mine' ? 'mine' : 'items');
+
+  function switchTab(t: 'items' | 'mine') {
+    setTab(t);
+    const url = new URL(window.location.href);
+    if (t === 'items') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
+    window.history.replaceState(null, '', url);
+  }
 
   const load = useCallback(() => {
     api.shopItemsFor().then(i => { setItems(i); setFailed(false); }).catch(() => setFailed(true));
@@ -62,7 +72,18 @@ export default function ShopHub() {
         </>}
       />
 
-      {items === null && !failed ? (
+      <div className="flex flex-wrap gap-1 p-1.5 rounded-2xl w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+        {([['items', 'Товары'], ['mine', 'Мои заявки']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => switchTab(id)} className="px-3 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
+            style={tab === id ? { background: 'var(--bg3)', color: 'var(--accent2)' } : { color: '#fff' }}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'mine' ? (
+        <MyOrders onChanged={load} />
+      ) : items === null && !failed ? (
         <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
       ) : failed ? (
         <div className="hm-empty"><b>Не удалось загрузить магазин</b><p>Обнови страницу или попробуй чуть позже</p></div>
