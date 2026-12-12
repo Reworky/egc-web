@@ -1,0 +1,20 @@
+/* Два баланса: равные по весу, разные по цвету. EXC сиреневый, рубли золотые. */
+.bal-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; }
+.bal-cards.one { grid-template-columns: 1fr; max-width: 260px; }
+.bal-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 18px; border: 1px solid; }
+.bal-card b { font-size: 26px; line-height: 1.15; font-weight: 800; color: #fff; }
+.bal-card b small { font-size: 13px; font-weight: 700; opacity: .75; }
+.bal-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.bal-card.exc { background: rgba(124, 108, 242, .12); border-color: rgba(169, 158, 248, .4); }
+.bal-card.exc .bal-label { color: #b9aefc; }
+.bal-card.rub { background: rgba(245, 195, 90, .1); border-color: rgba(245, 195, 90, .4); }
+.bal-card.rub .bal-label { color: #f5c35a; }
+.bal-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bal-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid; font-size: 13px; white-space: nowrap; }
+.bal-pill i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+.bal-pill b { color: #fff; font-weight: 800; }
+.bal-pill.exc { background: rgba(124, 108, 242, .12); border-color: rgba(169, 158, 248, .4); }
+.bal-pill.exc i { color: #b9aefc; }
+.bal-pill.rub { background: rgba(245, 195, 90, .1); border-color: rgba(245, 195, 90, .4); }
+.bal-pill.rub i { color: #f5c35a; }
+@media (max-width: 420px) { .bal-card b { font-size: 21px; } .bal-card { padding: 12px 14px; } }

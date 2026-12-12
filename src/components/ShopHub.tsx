@@ -7,6 +7,7 @@ import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
 import PurchaseModal from '@/components/PurchaseModal';
 import MyOrders from '@/components/MyOrders';
+import Balances from '@/components/Balances';
 import Cs2Shop from '@/components/Cs2Shop';
 import './shop.css';
 
@@ -68,12 +69,9 @@ export default function ShopHub() {
         kicker="Награды"
         title="Магазин"
         text="Выбери игру и товар: цена видна до покупки. Оплата EXC или рублями, если они есть на балансе."
-        chips={<>
-          {wallet && <span className="pg-chip gold">На балансе: <b>{ru(wallet.coins)} EXC</b></span>}
-          {wallet && rubles && <span className="pg-chip gold"><b>{money(wallet.sponsorCoins ?? 0)}</b></span>}
-          <span className="pg-chip"><b>{total}</b> товаров</span>
-        </>}
+        chips={<span className="pg-chip"><b>{total}</b> товаров</span>}
       />
+      {wallet && <Balances coins={wallet.coins} rubleUnits={rubles ? (wallet.sponsorCoins ?? 0) : null} />}
 
       <div className="flex flex-wrap gap-1 p-1.5 rounded-2xl w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {([['items', 'Товары'], ['mine', 'Мои заявки']] as const).map(([id, label]) => (

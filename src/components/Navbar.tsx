@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
+import Balances from '@/components/Balances';
 
 // Гостю: презентация клуба. Игроку: рабочие разделы кабинета.
 const guestLinks = [
@@ -96,6 +97,9 @@ export default function Navbar() {
           <div className="hidden md:flex shrink-0 items-center gap-3">
             {user ? (
               <>
+                <span className="hidden lg:inline-flex">
+                  <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
+                </span>
                 <div className="flex items-center gap-2">
                   <div
                     className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"

@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
 import TelegramLoginButton from '@/components/TelegramLoginButton';
 import PageHead from '@/components/PageHead';
+import Balances from '@/components/Balances';
 import { money } from '@/lib/money';
 
 function plural(n: number, one: string, few: string, many: string) {
@@ -162,11 +163,8 @@ export default function ProfilePage() {
                 {joinedDays !== null
                   ? (joinedDays === 0 ? 'С нами с сегодняшнего дня' : `С нами ${joinedDays} ${plural(joinedDays, 'день', 'дня', 'дней')}`)
                   : user.country}
-                {' · '}<span className="gradient-text-gold font-bold">{user.coins.toLocaleString('ru')} EXC</span>
-                {(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined && (
-                  <>{' · '}<span className="gradient-text-gold font-bold">{money(user.sponsorCoins)}</span></>
-                )}
               </p>
+              <div className="mt-3"><Balances coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} /></div>
             </div>
             <div className="space-y-1.5">
               <div className="flex justify-between gap-3 text-sm">

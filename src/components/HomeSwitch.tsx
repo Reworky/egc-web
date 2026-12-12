@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import PageHead from '@/components/PageHead';
+import Balances from '@/components/Balances';
 
 /** Главная в двух видах: гостю презентация клуба, вошедшему игроку кабинет. Оба куска приходят с сервера готовыми, здесь только выбор. */
 export default function HomeSwitch({ guest, member }: { guest: ReactNode; member: ReactNode }) {
@@ -17,7 +18,7 @@ export default function HomeSwitch({ guest, member }: { guest: ReactNode; member
         kicker="Личный кабинет"
         title={`Привет, ${user.nickname}`}
         chips={<>
-          <span className="pg-chip gold"><b>{user.coins.toLocaleString('ru')}</b> EXC · ≈ {Math.floor(user.coins / 100).toLocaleString('ru')} ₽</span>
+          <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
           <span className="pg-chip">{user.levelName} · ур. <b>{user.level}</b></span>
           <span className="pg-chip"><b>{user.completedQuests}</b> квестов</span>
           {user.streakDays > 0 && <span className="pg-chip green">Серия: <b>{user.streakDays}</b> дн.</span>}
