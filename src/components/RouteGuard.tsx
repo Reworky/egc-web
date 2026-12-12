@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import TelegramLoginButton from '@/components/TelegramLoginButton';
 import PageHead from '@/components/PageHead';
@@ -13,8 +13,7 @@ export default function RouteGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { user, loading, login, error } = useAuth();
   // Есть сохранённый вход: страницу рисуем и начинаем грузить её данные сразу, не ждём ответа про профиль (раньше запросы шли друг за другом). Колесо ждёт профиль (ему нужен игрок). Если вход недействителен, любой запрос ответит 401 и покажется экран входа.
-  const [hasToken, setHasToken] = useState(false);
-  useEffect(() => { setHasToken(!!localStorage.getItem('egc_token')); }, []);
+  const hasToken = useSyncExternalStore(() => () => {}, () => !!localStorage.getItem('egc_token'), () => false);
 
   const closed = MEMBER_ONLY.some(p => pathname === p || pathname.startsWith(p + '/'));
   if (!closed || user || (loading && hasToken && !pathname.startsWith('/wheel'))) return <>{children}</>;
