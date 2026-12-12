@@ -1,0 +1,119 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api, RewardItem, Wallet } from '@/lib/api';
+import { money } from '@/lib/money';
+import PageHead from '@/components/PageHead';
+import GameBanner from '@/components/GameBanner';
+import PurchaseModal from '@/components/PurchaseModal';
+import './shop.css';
+
+const STEAM = 'Пополнение Steam';
+/** Порядок плиток: как в мини-аппе и боте. Остальные категории идут следом. */
+const ORDER = [STEAM, 'PUBG Mobile', 'PUBG PC', 'Brawl Stars', 'Clash Royale', 'Clash of Clans'];
+/** Эти разделы пока не на сайте: CS2 (скины, кейсы, капсулы), рамки и титулы. */
+const HIDDEN = new Set(['Кастомизация', 'CS2 кейсы', 'CS2 скины', 'CS2 капсулы']);
+
+const ru = (n: number) => n.toLocaleString('ru-RU');
+
+/** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Оплата звёздами Telegram остаётся только в боте и мини-аппе. */
+export default function ShopHub() {
+  const [items, setItems] = useState<RewardItem[] | null>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [game, setGame] = useState<string>('Все');
+  const [buying, setBuying] = useState<RewardItem | null>(null);
+
+  const load = useCallback(() => {
+    api.shopItemsFor().then(i => { setItems(i); setFailed(false); }).catch(() => setFailed(true));
+    api.wallet().then(setWallet).catch(() => {});
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  // Раздел «CS2» в данных - это пополнение Steam: у него своя плитка, как в мини-аппе
+  const byGame = useMemo(() => {
+    const acc: Record<string, RewardItem[]> = {};
+    for (const it of items ?? []) {
+      if (HIDDEN.has(it.category)) continue;
+      const cat = !it.category || it.category === 'CS2' ? STEAM : it.category;
+      (acc[cat] ??= []).push(it);
+    }
+    return acc;
+  }, [items]);
+  const games = useMemo(() => {
+    const names = Object.keys(byGame);
+    return [...ORDER.filter(n => names.includes(n)), ...names.filter(n => !ORDER.includes(n))];
+  }, [byGame]);
+
+  const rubles = wallet?.sponsorBalanceEnabled && (wallet.sponsorApi ?? 0) >= 1;
+  const shown = game === 'Все' ? games : games.filter(g => g === game);
+  const total = games.reduce((n, g) => n + byGame[g].length, 0);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+      <PageHead
+        kicker="Награды"
+        title="Магазин"
+        text="Выбери игру и товар: цена видна до покупки. Оплата EXC или рублями, если они есть на балансе."
+        chips={<>
+          {wallet && <span className="pg-chip gold">На балансе: <b>{ru(wallet.coins)} EXC</b></span>}
+          {wallet && rubles && <span className="pg-chip gold"><b>{money(wallet.sponsorCoins ?? 0)}</b></span>}
+          <span className="pg-chip"><b>{total}</b> товаров</span>
+        </>}
+      />
+
+      {items === null && !failed ? (
+        <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
+      ) : failed ? (
+        <div className="hm-empty"><b>Не удалось загрузить магазин</b><p>Обнови страницу или попробуй чуть позже</p></div>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <div className="hm-filter-label">Игра</div>
+            <div className="gm-grid">
+              {games.map(g => (
+                <GameBanner key={g} name={g} active={game === g} onClick={() => setGame(game === g ? 'Все' : g)} />
+              ))}
+              <button type="button" onClick={() => setGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
+                <span className="gm-name">Все игры</span>
+              </button>
+            </div>
+          </div>
+
+          {shown.map(g => (
+            <section key={g} className="space-y-4">
+              <div className="hm-subhead"><h2 className="font-heading">{g}</h2><span>{byGame[g].length}</span></div>
+              <div className="hm-quests">
+                {byGame[g].map(it => (
+                  <button key={it.id} type="button" className={`hm-quest qs-tile shop-tile${it.locked ? ' taken' : ''}`} onClick={() => setBuying(it)}>
+                    <h3>{it.title}</h3>
+                    {it.description && <p>{it.description}</p>}
+                    <div className="qs-reward">
+                      <span className="qs-rw exc">{ru(it.effectivePrice)} EXC</span>
+                      {rubles && (it.sponsorPrice ?? 0) > 0 && <span className="qs-rw bank">{money(it.sponsorPrice!)}</span>}
+                    </div>
+                    {it.locked && <div className="qs-meta"><span>{it.statusNote || 'Недоступно'}</span></div>}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          {total === 0 && (
+            <div className="hm-empty"><b>Товары не найдены</b><p>Загляни чуть позже: ассортимент обновляется.</p></div>
+          )}
+        </>
+      )}
+
+      {buying && (
+        <PurchaseModal
+          item={buying}
+          coins={wallet?.coins ?? null}
+          rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null}
+          onClose={() => setBuying(null)}
+          onBought={load}
+        />
+      )}
+    </div>
+  );
+}

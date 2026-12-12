@@ -45,6 +45,7 @@ const LOCAL_GAME_COVERS: Record<string, string> = {
   'CS2': '/games/cs2.jpg',
   'PUBG Mobile': '/games/pubg-mobile.jpg',
   'PUBG PC': '/games/pubg-pc.jpg',
+  'Пополнение Steam': '/games/steam.jpg',
 };
 
 /** Обложка игры (баннер): своя из public/games, если есть, иначе фото, загруженное админом через бота (бэкенд отдаёт без авторизации; 404, если у игры её нет). */
@@ -103,6 +104,9 @@ export const api = {
   },
   games: () => get<string[]>('/api/quests/games'),
   shopItems: () => get<RewardItem[]>('/api/shop/items'),
+  shopItemsFor: () => get<RewardItem[]>('/api/shop/items', true),
+  purchaseItem: (itemId: number, userData: string | null, sponsor = false) =>
+    post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData, sponsor }),
   cs2Cases: () => get<Cs2Case[]>('/api/shop/cs2-cases'),
   profile: () => get<UserProfile>('/api/profile', true),
   submissions: () => get<Submission[]>('/api/profile/submissions', true),
@@ -257,6 +261,11 @@ export interface RewardItem {
   priceCoins: number;
   effectivePrice: number;
   locked?: boolean;
+  /** Цена в рублях (единицы 100 = 1 ₽); 0 или нет - платить рублями нельзя. */
+  sponsorPrice?: number;
+  /** Что игрок должен указать для выдачи («Тег игрока», «Логин Steam»). */
+  userDataPrompt?: string | null;
+  statusNote?: string | null;
 }
 
 export interface UserProfile {
