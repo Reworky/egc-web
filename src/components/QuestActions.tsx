@@ -5,6 +5,8 @@ import { api, QuestDetail } from '@/lib/api';
 import { Icon } from '@/components/Icons';
 import { GAME_LINK, GameLink, lastStepAt, stepHint } from '@/lib/quests';
 import GameLinkForm from '@/components/GameLinkForm';
+import ChannelGate from '@/components/ChannelGate';
+import PartnerPicker from '@/components/PartnerPicker';
 
 function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto?: boolean; ugc?: boolean; sponsored?: boolean }) {
   // У контент-квестов и спонсорских заданий игры нет: подсказка «заходи в игру» тут была бы неверной
@@ -39,6 +41,8 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [gameLink, setGameLink] = useState<GameLink | null>(null);
+  const [needsChannel, setNeedsChannel] = useState(false);
+  const [needsPartner, setNeedsPartner] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [externalLink, setExternalLink] = useState('');
   const [comment, setComment] = useState('');
@@ -48,11 +52,17 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     setBusy(true);
     setMessage(null);
     setGameLink(null);
+    setNeedsChannel(false);
+    setNeedsPartner(false);
     try {
       const res = await fn();
       const link = GAME_LINK[res.status] ?? null;
       setGameLink(link);
-      setMessage(link ? null : res.message);
+      const channel = res.status === 'NEEDS_CHANNEL_SUBSCRIPTION';
+      const partner = res.status === 'NEEDS_BRAWL_PARTNER';
+      setNeedsChannel(channel);
+      setNeedsPartner(partner);
+      setMessage(link || channel || (partner && !res.message.startsWith('Партнёр не найден')) ? null : res.message);
       if (res.success) { onOk?.(); onChanged(); }
     } catch {
       setMessage('Не получилось. Попробуй ещё раз чуть позже.');
@@ -62,6 +72,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   }
 
   const take = () => run(() => api.takeQuest(detail.id));
+  const takeWithPartner = (partner: number) => run(() => api.takeQuest(detail.id, partner));
   const channelCheck = () => run(() => api.questChannelCheck(detail.id));
   const submit = () => {
     if (!photo && !externalLink.trim()) { setMessage('Прикрепи скриншот или ссылку на подтверждение.'); return; }
@@ -146,6 +157,8 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
         <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>{busy ? 'Секунду...' : 'Пройти ещё раз'}</button>
         {msg}
         {gameLink && <GameLinkForm link={gameLink} onLinked={take} />}
+      {needsChannel && <ChannelGate onDone={take} />}
+      {needsPartner && <PartnerPicker questId={detail.id} onPick={takeWithPartner} busy={busy} />}
       </div>
     );
   }
@@ -217,6 +230,8 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
       </button>
       {msg}
       {gameLink && <GameLinkForm link={gameLink} onLinked={take} />}
+      {needsChannel && <ChannelGate onDone={take} />}
+      {needsPartner && <PartnerPicker questId={detail.id} onPick={takeWithPartner} busy={busy} />}
     </div>
   );
 }
