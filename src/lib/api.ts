@@ -27,6 +27,11 @@ function fail(status: number, authorized: boolean): never {
   throw new ApiError(status);
 }
 
+/** Последние ответы для игрока в памяти вкладки: при переходе между разделами страница рисуется сразу из них, а свежие данные догружаются следом. */
+const lastGood = new Map<string, unknown>();
+export const peekGet = <T,>(path: string): T | null => (lastGood.get(path) as T | undefined) ?? null;
+if (typeof window !== 'undefined') window.addEventListener('egc:unauthorized', () => lastGood.clear());
+
 async function get<T>(path: string, auth = false): Promise<T> {
   const isServer = typeof window === 'undefined';
   const res = await fetch(`${BASE}${path}`, {
@@ -34,7 +39,9 @@ async function get<T>(path: string, auth = false): Promise<T> {
     ...(isServer ? { next: { revalidate: 60 } } : {}),
   });
   if (!res.ok) fail(res.status, auth);
-  return cleanDeep(await res.json());
+  const data = cleanDeep(await res.json()) as T;
+  if (auth && !isServer) lastGood.set(path, data);
+  return data;
 }
 
 /** Обложки 16:9 (1280×720), лежащие в самом сайте (public/games): ровно встают в карточки и не зависят от фото, загруженного в бота. */

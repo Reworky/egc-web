@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, RewardItem, Wallet } from '@/lib/api';
+import { api, RewardItem, Wallet, peekGet } from '@/lib/api';
 import { money } from '@/lib/money';
 import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
@@ -20,8 +20,8 @@ const ru = (n: number) => n.toLocaleString('ru-RU');
 
 /** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Оплата звёздами Telegram остаётся только в боте и мини-аппе. */
 export default function ShopHub() {
-  const [items, setItems] = useState<RewardItem[] | null>(null);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [items, setItems] = useState<RewardItem[] | null>(() => peekGet<RewardItem[]>('/api/shop/items'));
+  const [wallet, setWallet] = useState<Wallet | null>(() => peekGet<Wallet>('/api/wallet'));
   const [failed, setFailed] = useState(false);
   const [game, setGame] = useState<string>('Все');
   const [buying, setBuying] = useState<RewardItem | null>(null);

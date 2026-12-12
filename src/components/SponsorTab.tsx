@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, Quest, SponsorOverview } from '@/lib/api';
+import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
 import { GAME_BANNERS } from '@/lib/gameBanners';
 import { STATUS_LABELS } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
@@ -89,9 +89,9 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
 
 /** Вкладка «Спонсоры»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
 export default function SponsorTab() {
-  const [overview, setOverview] = useState<SponsorOverview | null>(null);
-  const [overviewDone, setOverviewDone] = useState(false);
-  const [quests, setQuests] = useState<Quest[] | null>(null);
+  const [overview, setOverview] = useState<SponsorOverview | null>(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview'));
+  const [overviewDone, setOverviewDone] = useState(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview') !== null);
+  const [quests, setQuests] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests/sponsored'));
   const [cat, setCat] = useState<string | null>(null);
   const [sort, setSort] = useState<'new' | 'desc' | 'asc'>('new');
 

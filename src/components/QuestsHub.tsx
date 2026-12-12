@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api, MyQuest, Quest } from '@/lib/api';
+import { api, MyQuest, Quest, peekGet } from '@/lib/api';
 import PageHead from '@/components/PageHead';
 import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
@@ -21,9 +21,9 @@ function tabFromUrl(): Tab {
 /** Страница «Квесты» для вошедшего игрока: каталог игр и квестов + «Мои квесты». Взять и сдать квест можно прямо на сайте. */
 export default function QuestsHub() {
   const [tab, setTab] = useState<Tab>(tabFromUrl);
-  const [quests, setQuests] = useState<Quest[] | null>(null);
-  const [games, setGames] = useState<string[]>([]);
-  const [mine, setMine] = useState<MyQuest[] | null>(null);
+  const [quests, setQuests] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests'));
+  const [games, setGames] = useState<string[]>(() => peekGet<string[]>('/api/quests/games') ?? []);
+  const [mine, setMine] = useState<MyQuest[] | null>(() => peekGet<MyQuest[]>('/api/quests/mine'));
   const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(() => {
