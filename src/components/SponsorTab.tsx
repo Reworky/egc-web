@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, Quest, SponsorOverview } from '@/lib/api';
 import { GAME_BANNERS } from '@/lib/gameBanners';
 import { STATUS_LABELS } from '@/lib/quests';
+import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
 import './sponsor.css';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
@@ -34,9 +35,43 @@ function rewardText(q: Quest): { main: string; note?: string } {
 
 function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
   const st = q.submissionStatus;
+  const skin = q.bonusItem?.includes('скин ') && q.partnerKey ? SKIN_CARDS[q.partnerKey] : null;
+  const href = `/quests/${q.id}`;
+  const status = (
+    <div className="sp-meta">
+      {!skin && <span>Срок {q.durationDays === 1 ? '24 ч' : `${q.durationDays} дн`}</span>}
+      {q.channelCheck && q.seatsLeft != null && <span>Осталось мест: {q.seatsLeft}</span>}
+      {st && <span>{STATUS_LABELS[st] ?? st}</span>}
+    </div>
+  );
+  const go = <span className="sp-go">{st === 'APPROVED' ? 'Открыть' : st ? 'Продолжить' : 'Начать квест'}</span>;
+
+  // Банковский квест со скином: картинка скина, «скин до N ₽», название скина и условия
+  if (skin) {
+    const withMoney = q.bonusItem!.includes('или скин');
+    const rub = q.sponsorReward ? Math.round(q.rewardCoins / 100) : 0;
+    return (
+      <Link href={href} className={`sp-card${st ? ' taken' : ''}`}>
+        <div className="sp-card-h">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="sp-skin" src={`/sponsored/skins/${q.partnerKey}.webp`} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+          <div><b>{skin.bank}</b><p className="sp-skin-name">{skinNameOf(q.bonusItem!, skin)}</p></div>
+        </div>
+        <div className="sp-reward">
+          {withMoney ? `${ru(skin.price)} ₽ или скин` : `Скин до ${ru(skin.price)} ₽`}
+          {(q.bankRewardRub ?? 0) > 0 && <small>+ {ru(q.bankRewardRub!)} ₽ от банка</small>}
+          {rub > 0 && <small>+ {ru(rub)} ₽ на баланс</small>}
+        </div>
+        <div className="sp-terms">{skin.terms.map(t => <span key={t}>{t}</span>)}</div>
+        {status}
+        {go}
+      </Link>
+    );
+  }
+
   const r = rewardText(q);
   return (
-    <Link href={`/quests/${q.id}`} className={`sp-card${st ? ' taken' : ''}`}>
+    <Link href={href} className={`sp-card${st ? ' taken' : ''}`}>
       <div className="sp-card-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cardImage(q, cat)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
@@ -46,12 +81,8 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
         </div>
       </div>
       <div className="sp-reward">{r.main}{r.note && <small>{r.note}</small>}</div>
-      <div className="sp-meta">
-        <span>Срок {q.durationDays === 1 ? '24 ч' : `${q.durationDays} дн`}</span>
-        {q.channelCheck && q.seatsLeft != null && <span>Осталось мест: {q.seatsLeft}</span>}
-        {st && <span>{STATUS_LABELS[st] ?? st}</span>}
-      </div>
-      <span className="sp-go">{st === 'APPROVED' ? 'Открыть' : st ? 'Продолжить' : 'Начать квест'}</span>
+      {status}
+      {go}
     </Link>
   );
 }

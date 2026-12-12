@@ -36,3 +36,9 @@
   .sp-side button.on { background: #2a2160; }
   .sp-top-sum { font-size: 22px; }
 }
+
+.sp-card-h img.sp-skin { object-fit: contain; background: radial-gradient(circle at 50% 60%, #3a2c7a, #17142e 70%); padding: 6px; }
+.sp-skin-name { color: #a9a4d6; font-size: 13px; margin: 4px 0 0; }
+.sp-reward small + small { margin-top: 2px; }
+.sp-terms { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-terms span { font-size: 12px; color: #cfcaf5; background: #221e45; padding: 4px 10px; border-radius: 10px; }
