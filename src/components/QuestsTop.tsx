@@ -66,7 +66,17 @@ function Row({ title, action, children }: { title: string; action?: ReactNode; c
 const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
 
 /** Верх раздела «Квесты»: путь до вывода, «Лучшее для тебя» и «Продолжить». */
-export default function QuestsTop({ quests, platform, onPlatform, searching = false }: { quests: Quest[]; platform: Platform; onPlatform: (p: Platform) => void; searching?: boolean }) {
+export function PlatformFilter({ platform, onPlatform }: { platform: Platform; onPlatform: (p: Platform) => void }) {
+  return (
+    <div className="qt-filter" role="group" aria-label="Платформа">
+      {PLATFORMS.map(p => (
+        <button key={p.id} type="button" className={`hm-pill${platform === p.id ? ' on' : ''}`} onClick={() => onPlatform(p.id)}>{p.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export default function QuestsTop({ quests }: { quests: Quest[] }) {
   const taken = quests.filter(q => q.submissionStatus === 'DRAFT' || q.submissionStatus === 'NEEDS_INFO');
   const best = quests
     .filter(q => !q.submissionStatus && !q.campaignClosed && q.gameName !== 'UGC')
@@ -75,15 +85,9 @@ export default function QuestsTop({ quests, platform, onPlatform, searching = fa
 
   return (
     <div className="qt space-y-8">
-      <div className="qt-filter" role="group" aria-label="Платформа">
-        {PLATFORMS.map(p => (
-          <button key={p.id} type="button" className={`hm-pill${platform === p.id ? ' on' : ''}`} onClick={() => onPlatform(p.id)}>{p.label}</button>
-        ))}
-      </div>
+      {best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell wide"><BannerCard q={q} /></div>)}</Row>}
 
-      {!searching && best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell wide"><BannerCard q={q} /></div>)}</Row>}
-
-      {!searching && taken.length > 0 && (
+      {taken.length > 0 && (
         <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>
           {taken.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
         </Row>

@@ -8,7 +8,7 @@ import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
 import SponsorTab from '@/components/SponsorTab';
 import QuestModal from '@/components/QuestModal';
-import QuestsTop, { matchPlatform, type Platform } from '@/components/QuestsTop';
+import { matchPlatform, type Platform } from '@/components/QuestsTop';
 
 type Tab = 'catalog' | 'sponsored' | 'mine';
 const TABS: Tab[] = ['catalog', 'sponsored', 'mine'];
@@ -102,10 +102,7 @@ export default function QuestsHub() {
         ) : failed ? (
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
-          <>
-            <QuestsTop quests={list} platform={platform} onPlatform={setPlatform} searching={!!needle} />
-            <QuestFilter quests={list} games={gameList} />
-          </>
+          <QuestFilter quests={list} games={gameList} platform={platform} onPlatform={setPlatform} searching={!!needle} />
         )
       ) : (
         <MyQuests items={mine} onChanged={refresh} />

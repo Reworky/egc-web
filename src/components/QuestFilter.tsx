@@ -4,7 +4,8 @@ import { useState, useMemo, useRef } from 'react';
 import { Quest } from '@/lib/api';
 import QuestTile from './QuestTile';
 import { CATEGORY_COLORS, CATEGORY_ORDER } from '@/lib/quests';
-import GameBanner from './GameBanner';
+import QuestsTop, { PlatformFilter, type Platform } from './QuestsTop';
+import './sponsor.css';
 
 type Sort = 'reward' | 'short' | 'default';
 
@@ -33,9 +34,10 @@ function QuestList({ list }: { list: Quest[] }) {
   );
 }
 
-export default function QuestFilter({ quests, games: apiGames, search = '' }: { quests: Quest[]; games: string[]; search?: string }) {
+export default function QuestFilter({ quests, games: apiGames, platform, onPlatform, searching }: {
+  quests: Quest[]; games: string[]; platform: Platform; onPlatform: (p: Platform) => void; searching: boolean;
+}) {
   const games = apiGames.length > 0 ? apiGames : STATIC_GAMES;
-  // Переход с главной: /quests?game=Название сразу открывает нужную игру
   const [game, setGame] = useState(() => {
     if (typeof window === 'undefined') return 'Все';
     const g = new URLSearchParams(window.location.search).get('game');
@@ -44,80 +46,75 @@ export default function QuestFilter({ quests, games: apiGames, search = '' }: { 
   const [sort, setSort] = useState<Sort>('default');
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Выбрали игру: прокручиваем к началу списка её квестов
   function pickGame(g: string) {
     setGame(g);
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
-  const filtered = useMemo(() => {
-    const list = quests.filter(q => {
-      if (game !== 'Все' && q.gameName !== game) return false;
-      if (search && !q.title.toLowerCase().includes(search.toLowerCase())) return false;
-      return true;
-    });
+  const counts = useMemo(() => {
+    const m: Record<string, number> = {};
+    quests.forEach(q => { m[q.gameName] = (m[q.gameName] ?? 0) + 1; });
+    return m;
+  }, [quests]);
+  // В столбике только игры, где что-то осталось после поиска и фильтра платформы (выбранная остаётся всегда)
+  const sideGames = games.filter(g => (counts[g] ?? 0) > 0 || g === game);
+
+  const shown = useMemo(() => {
+    const list = quests.filter(q => game === 'Все' || q.gameName === game);
     if (sort === 'reward') list.sort((a, b) => b.rewardCoins - a.rewardCoins);
     if (sort === 'short') list.sort((a, b) => (a.durationDays || 999) - (b.durationDays || 999));
     return list;
-  }, [quests, game, search, sort]);
+  }, [quests, game, sort]);
 
-  const byGame = useMemo(() => {
-    const activeGames = game === 'Все' ? games : [game];
-    return activeGames.reduce<Record<string, Quest[]>>((acc, g) => {
-      const list = filtered.filter(q => q.gameName === g);
-      if (list.length) acc[g] = list;
-      return acc;
-    }, {});
-  }, [filtered, games, game]);
+  const byGame = useMemo(() => games.reduce<Record<string, Quest[]>>((acc, g) => {
+    const list = shown.filter(q => q.gameName === g);
+    if (list.length) acc[g] = list;
+    return acc;
+  }, {}), [shown, games]);
 
   return (
-    <div className="space-y-6">
-      {/* Фильтры */}
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <div className="hm-filter-label">Игра</div>
-          <div className="gm-grid">
-            {games.map(g => (
-              <GameBanner key={g} name={g} active={game === g} onClick={() => pickGame(game === g ? 'Все' : g)} />
-            ))}
-            <button type="button" onClick={() => pickGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
-              <span className="gm-name">Все игры</span>
-            </button>
-          </div>
-        </div>
+    <div className="sp-layout">
+      <nav className="sp-side" aria-label="Игры">
+        <button className={game === 'Все' ? 'on' : ''} onClick={() => pickGame('Все')}><span>Все игры</span><i>{quests.length}</i></button>
+        {sideGames.map(g => (
+          <button key={g} className={game === g ? 'on' : ''} onClick={() => pickGame(g)}><span>{g}</span><i>{counts[g] ?? 0}</i></button>
+        ))}
+      </nav>
 
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <div className="space-y-2">
-            <div className="hm-filter-label">Сортировка</div>
+      <div className="space-y-6" ref={resultsRef} style={{ scrollMarginTop: 80 }}>
+        <PlatformFilter platform={platform} onPlatform={onPlatform} />
+
+        {game === 'Все' && !searching && <QuestsTop quests={quests} />}
+
+        {game !== 'Все' && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="hm-subhead" style={{ margin: 0 }}><h2 className="font-heading">{game}</h2><span>{shown.length}</span></div>
             <div className="flex gap-2 flex-wrap">
               {SORTS.map(s => (
                 <button key={s.id} onClick={() => setSort(s.id)} className={`hm-pill${sort === s.id ? ' on' : ''}`}>{s.label}</button>
               ))}
             </div>
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* Счётчик */}
-      <div className="hm-count" ref={resultsRef} style={{ scrollMarginTop: 80 }}><span>{filtered.length} квестов</span></div>
+        {game === 'Все' && <div className="hm-count"><span>{shown.length} квестов</span></div>}
 
-      {/* Результаты */}
-      {Object.entries(byGame).map(([g, list]) => (
-        <section key={g} className="space-y-4">
-          <div className="hm-subhead">
-            <h2 className="font-heading">{g}</h2>
-            <span>{list.length}</span>
+        {game === 'Все'
+          ? Object.entries(byGame).map(([g, list]) => (
+            <section key={g} className="space-y-4">
+              <div className="hm-subhead"><h2 className="font-heading">{g}</h2><span>{list.length}</span></div>
+              <QuestList list={list} />
+            </section>
+          ))
+          : shown.length > 0 && <QuestList list={shown} />}
+
+        {shown.length === 0 && (
+          <div className="hm-empty">
+            <b>Ничего не найдено</b>
+            <p>Попробуй изменить фильтры или поисковый запрос</p>
           </div>
-          <QuestList list={list} />
-        </section>
-      ))}
-
-      {filtered.length === 0 && (
-        <div className="hm-empty">
-          <b>Ничего не найдено</b>
-          <p>Попробуй изменить фильтры или поисковый запрос</p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
