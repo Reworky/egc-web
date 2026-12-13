@@ -53,7 +53,6 @@ export default function QuestsHub() {
   // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
   const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform));
   const gameList = games.filter(g => g !== 'UGC');
-  const auto = list.filter(q => q.brawlAutoVerify).length;
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
   function switchTab(t: Tab) {
@@ -76,7 +75,6 @@ export default function QuestsHub() {
         chips={<>
           <span className="pg-chip"><b>{list.length}</b> квестов</span>
           <span className="pg-chip"><b>{gameList.length}</b> игр</span>
-          {auto > 0 && <span className="pg-chip green"><b>{auto}</b> с автопроверкой</span>}
         </>}
       />
 
