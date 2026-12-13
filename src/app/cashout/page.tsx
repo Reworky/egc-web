@@ -196,6 +196,85 @@ function WithdrawForm({ method, source, wallet, onDone }: { method: Method; sour
   );
 }
 
+/** Обмен EXC на рубли (вместо вывода EXC): все проверки делает сервер, причину отказа показываем после нажатия. */
+function ConvertForm({ wallet, onDone }: { wallet: Wallet; onDone: () => void }) {
+  const [amount, setAmount] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const ratio = wallet.withdrawalRatioPercent ?? wallet.healthRatioPercent;
+  const max = Math.max(0, Math.min(wallet.coins, wallet.remainingWithdrawalLimit));
+  const amt = parseInt(amount.trim().replace(/\s/g, ''), 10) || 0;
+  const rubles = Math.floor((amt * ratio) / 10000);
+  const showPartner = ratio < 100 && wallet.partnerCompare !== false;
+  const limitPct = wallet.monthlyWithdrawalLimit > 0 ? Math.min(100, Math.round((wallet.remainingWithdrawalLimit * 100) / wallet.monthlyWithdrawalLimit)) : 0;
+
+  async function submit() {
+    setResult(null);
+    const problem = !amt ? 'Введите сумму числом.'
+      : amt < MIN_WITHDRAWAL ? `Минимум для обмена: ${excText(MIN_WITHDRAWAL)}.`
+      : amt > wallet.coins ? `Недостаточно EXC. Баланс: ${excText(wallet.coins)}.`
+      : amt > wallet.remainingWithdrawalLimit ? `Превышен месячный лимит. Доступно: ${excText(wallet.remainingWithdrawalLimit)}.`
+      : null;
+    if (problem) { setResult({ ok: false, text: problem }); return; }
+    setBusy(true);
+    try {
+      const res = await api.convertExc(amt);
+      setResult({ ok: res.success, text: res.message.replace(/открыть вывод/, 'открыть обмен') });
+      if (res.success) { setAmount(''); onDone(); }
+    } catch {
+      setResult({ ok: false, text: 'Не получили ответ. Проверь баланс, прежде чем повторять.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
+        <div className="rounded-2xl py-3" style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>Отдаёшь</div>
+          <div className="text-xl font-bold text-white">{amt > 0 ? amt.toLocaleString('ru') : '0'}</div>
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>EXC</div>
+        </div>
+        <div className="text-2xl" style={{ color: 'var(--accent2)' }}>→</div>
+        <div className="rounded-2xl py-3" style={{ background: 'var(--bg3)', border: '1px solid var(--accent)' }}>
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>Получаешь</div>
+          <div className="text-xl font-bold gradient-text-gold">{amt > 0 ? `≈ ${rubles.toLocaleString('ru')}` : '0'}</div>
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>рублей</div>
+        </div>
+      </div>
+
+      <Field type="text" inputMode="numeric" placeholder="Сколько EXC обменять" value={amount} onChange={e => setAmount(e.target.value)} />
+      <div className="flex flex-wrap gap-2">
+        {[5000, 10000].filter(v => v <= max).map(v => (
+          <button key={v} type="button" className="rounded-full px-3 py-1 text-xs font-bold text-white"
+            style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }} onClick={() => setAmount(String(v))}>{v.toLocaleString('ru')}</button>
+        ))}
+        <button type="button" className="text-xs font-bold px-2" style={{ color: 'var(--accent2)' }} onClick={() => setAmount(String(max))}>
+          Всё доступное: {excText(max)}
+        </button>
+      </div>
+
+      <div className="rounded-2xl p-4 space-y-2 text-sm" style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
+        <div className="flex justify-between"><span style={{ color: 'var(--muted)' }}>Баланс</span><b className="text-white">{excText(wallet.coins)}</b></div>
+        <div className="flex justify-between"><span style={{ color: 'var(--muted)' }}>Курс</span><b className="text-white">{ratio}%</b></div>
+        <div className="flex justify-between"><span style={{ color: 'var(--muted)' }}>Доступно по рангу</span>
+          <b className="text-white">{wallet.remainingWithdrawalLimit.toLocaleString('ru')} из {wallet.monthlyWithdrawalLimit.toLocaleString('ru')}</b></div>
+        <div className="hm-xp"><i style={{ width: `${Math.max(2, limitPct)}%` }} /></div>
+      </div>
+      {showPartner && (
+        <p className="text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(168,85,247,.12)', border: '1px solid rgba(168,85,247,.3)', color: '#d8b4fe' }}>
+          С картой банка-партнёра курс 100%{amt > 0 ? ` → ≈ ${Math.floor(amt / 100).toLocaleString('ru')} ₽` : ''}
+        </p>
+      )}
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>Минимум {excText(MIN_WITHDRAWAL)}, 1 обмен в сутки. Рубли придут на рублёвый баланс, оттуда их можно вывести.</p>
+
+      <button type="button" className="hm-btn hm-btn-main" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Обменять'}</button>
+      {result && <Notice ok={result.ok}>{result.text}</Notice>}
+    </div>
+  );
+}
+
 function Modal({ title, onClose, children, center }: { title: string; onClose: () => void; children: ReactNode; center?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -250,6 +329,7 @@ export default function CashoutPage() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[] | null>(null);
   const [open, setOpen] = useState<Method | null>(null);
+  const [convertOpen, setConvertOpen] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [picked, setPicked] = useState<Source | null>(null);
 
@@ -278,6 +358,7 @@ export default function CashoutPage() {
   const codesLeft = Math.max(0, (wallet.withdrawalCodesNeed ?? 0) - (wallet.withdrawalCodesHave ?? 0));
   const waiting = wallet.withdrawalQuestsLeft > 0 || wallet.withdrawalDaysLeft > 0;
   // Рубли выводятся без телефона, ожидания по квестам/дням и кодов (как на сервере): только минимум; EXC - со всеми условиями
+  const convertMode = wallet.excConvert === true && source === 'exc';
   const enabled = source === 'rubles' ? !short : !waiting && !codesLeft && wallet.phoneConfirmed && !short;
 
   // Закрыт ли вывод — решаем по клику на карточку: вместо красных плашек игрок видит окно с причиной.
@@ -306,7 +387,7 @@ export default function CashoutPage() {
         </div>
         {source === 'exc' && short && (!rubOn || rubBalance < MIN_WITHDRAWAL) && (
           <div className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
-            Заработай ещё <span className="gradient-text-gold font-bold">{(MIN_WITHDRAWAL - wallet.coins).toLocaleString('ru')} EXC</span> для первого вывода
+            Заработай ещё <span className="gradient-text-gold font-bold">{(MIN_WITHDRAWAL - wallet.coins).toLocaleString('ru')} EXC</span> {convertMode ? 'для обмена' : 'для первого вывода'}
           </div>
         )}
       </div>
@@ -314,7 +395,7 @@ export default function CashoutPage() {
       {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} /> : (
         <>
           <div className="text-center space-y-1 py-4">
-            <div className="text-lg" style={{ color: 'var(--muted)' }}>Доступно к выводу</div>
+            <div className="text-lg" style={{ color: 'var(--muted)' }}>{convertMode ? 'Доступно к обмену' : 'Доступно к выводу'}</div>
             <div className="gradient-text-gold" style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: 'clamp(2.6rem, 9vw, 4.5rem)', lineHeight: 1.1 }}>
               {source === 'rubles' ? money(rubBalance) : <>{wallet.coins.toLocaleString('ru')} <span style={{ fontSize: '0.45em' }}>EXC</span></>}
             </div>
@@ -330,7 +411,7 @@ export default function CashoutPage() {
 
           {rubOn && (
             <div className="flex flex-col items-center gap-2">
-              <span className="text-sm" style={{ color: 'var(--muted)' }}>Откуда выводим</span>
+              <span className="text-sm" style={{ color: 'var(--muted)' }}>{wallet.excConvert ? 'Что показать' : 'Откуда выводим'}</span>
               <div className="grid grid-cols-2 gap-2 w-full max-w-md">
                 {([['exc', 'EXC', wallet.coins.toLocaleString('ru')], ['rubles', 'Рубли', money(rubBalance)]] as const).map(([id, title, sub]) => (
                   <button key={id} type="button" aria-pressed={source === id} onClick={() => setPicked(id)}
@@ -344,6 +425,17 @@ export default function CashoutPage() {
             </div>
           )}
 
+          {convertMode && (
+            <section className="space-y-4">
+              <button type="button" onClick={() => setConvertOpen(true)} className="w-full rounded-2xl p-6 text-center transition-transform hover:-translate-y-1"
+                style={{ background: 'var(--bg2)', border: '1px solid var(--accent)' }}>
+                <div className="font-heading text-white" style={{ fontSize: '1.5rem', textTransform: 'none' }}>Обменять EXC на рубли</div>
+                <div className="text-sm mt-2" style={{ color: 'var(--muted)' }}>Рубли приходят на рублёвый баланс, а оттуда выводятся по СБП, в Stars или GRAM</div>
+              </button>
+            </section>
+          )}
+
+          {!convertMode && (<>
           <section className="space-y-4">
             <h2 className="font-heading text-white" style={{ fontSize: '1.5rem', textTransform: 'none' }}>Популярные</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -358,6 +450,7 @@ export default function CashoutPage() {
               <MethodCard method="ton" source={source} balance={balance} enabled={enabled} onOpen={() => pick('ton')} />
             </div>
           </section>
+          </>)}
         </>
       )}
 
@@ -398,6 +491,12 @@ export default function CashoutPage() {
             )}
             <button type="button" className="hm-btn hm-btn-ghost" onClick={() => setBlocked(false)}>Понятно</button>
           </div>
+        </Modal>
+      )}
+
+      {convertOpen && (
+        <Modal title="Обмен EXC на рубли" onClose={() => setConvertOpen(false)}>
+          <ConvertForm wallet={wallet} onDone={reload} />
         </Modal>
       )}
 

@@ -130,6 +130,7 @@ export const api = {
   tonQuote: (amount: number, sponsor = false) => get<TonQuote>(`/api/wallet/ton-quote?amount=${amount}&sponsor=${sponsor}`, true),
   withdrawals: () => get<Withdrawal[]>('/api/wallet/withdrawals', true),
   starsItems: () => get<StarsItem[]>('/api/shop/withdraw/stars', true),
+  convertExc: (amount: number) => post<ActionResponse>('/api/wallet/convert', { amount }),
   withdrawRub: (amount: number, requisites: string, sponsor = false) =>
     post<ActionResponse>('/api/wallet/withdraw/rub', { amount, requisites, sponsor }),
   withdrawTon: (amount: number, walletAddress: string, sponsor = false) =>
@@ -375,6 +376,11 @@ export interface Wallet {
   /** Рублёвый баланс в единицах: 100 = 1 ₽. */
   sponsorCoins?: number;
   sponsorBalanceEnabled?: boolean;
+  /** true - вывод EXC заменён обменом на рубли (сервер от 13.12.2026); со старым сервером поля нет. */
+  excConvert?: boolean;
+  /** Курс вывода игрока (с уровнями); null/нет - курс = healthRatioPercent. */
+  withdrawalRatioPercent?: number | null;
+  partnerCompare?: boolean;
   /** Версия серверного API рублёвого баланса: без неё флаг sponsor будет проигнорирован и спишутся EXC. */
   sponsorApi?: number;
   /** Рубли, которые ждут подтверждения банка (в рублях * 100). */
