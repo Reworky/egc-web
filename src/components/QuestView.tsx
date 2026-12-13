@@ -136,6 +136,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
             {tickets > 0 && <div className="qm-row"><span>Билеты колеса</span><b>+{tickets}</b></div>}
             {detail.egcPassBonusCoins > 0 && <div className="qm-row"><span>EGC Pass сверху</span><b>+{detail.egcPassBonusCoins.toLocaleString('ru-RU')} EXC</b></div>}
             {detail.autoVerifyTarget ? <div className="qm-row"><span>Прогресс</span><b>{detail.autoVerifyProgress ?? 0} / {detail.autoVerifyTarget}</b></div> : null}
+            {detail.sponsored && <SponsorDescription part="rewards" text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />}
             {detail.durationDays > 0 && <div className="qm-row"><span>Срок на выполнение</span><b>{detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</b></div>}
           </div>
         )}
@@ -149,7 +150,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
             Прогресс засчитывается сам, ничего отправлять не нужно.
           </p>
         ) : detail.sponsored ? (
-          <SponsorDescription text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />
+          <SponsorDescription part={modal ? 'details' : 'all'} text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />
         ) : description && <p className="qs-text"><QuestText text={description} /></p>)}
 
         {isDetails && !auto && !detail.missionQuest && detail.instruction && (
