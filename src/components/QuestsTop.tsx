@@ -1,7 +1,11 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import { Quest } from '@/lib/api';
+import { useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { gamePhotoUrl, prefetchQuestDetail, Quest } from '@/lib/api';
+import { GAME_BANNERS } from '@/lib/gameBanners';
+import { openQuestFromClick } from '@/lib/questModal';
+import QuestReward from '@/components/QuestReward';
 import QuestTile from '@/components/QuestTile';
 import './quests-top.css';
 
@@ -19,6 +23,25 @@ export function matchPlatform(q: Quest, p: Platform): boolean {
   if (p === 'mobile') return /android|ios|mobile|моб/.test(v);
   if (p === 'pc') return v.startsWith('пк') || v.includes('pc');
   return /онлайн|браузер|online/.test(v);
+}
+
+/** Крупная карточка с баннером игры: картинка, название квеста и награда поверх. Без картинки остаётся фирменный фон. */
+function BannerCard({ q }: { q: Quest }) {
+  const [broken, setBroken] = useState(false);
+  const src = GAME_BANNERS[q.gameName] ?? gamePhotoUrl(q.gameName);
+  return (
+    <Link href={`/quests/${q.id}`} onClick={e => openQuestFromClick(e, q.id)} onPointerEnter={() => prefetchQuestDetail(q.id)} className="qt-banner">
+      {!broken && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      )}
+      <span className="qt-banner-game">{q.gameName}</span>
+      <div className="qt-banner-info">
+        <b>{q.title}</b>
+        <QuestReward q={q} />
+      </div>
+    </Link>
+  );
 }
 
 /** Ряд карточек с прокруткой стрелками. */
@@ -58,7 +81,7 @@ export default function QuestsTop({ quests, platform, onPlatform, searching = fa
         ))}
       </div>
 
-      {!searching && best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}</Row>}
+      {!searching && best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell wide"><BannerCard q={q} /></div>)}</Row>}
 
       {!searching && taken.length > 0 && (
         <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>

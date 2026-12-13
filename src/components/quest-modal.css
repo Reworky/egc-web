@@ -5,3 +5,7 @@
 .qm-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-size: 14px; font-weight: 700; color: #fff; background: none; border: 0; cursor: pointer; }
 .qm-tabs button.on { background: var(--bg2); color: var(--accent2); }
 @media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { max-height: 92vh; border-radius: 20px 20px 0 0; } }
+.qm-rows { display: flex; flex-direction: column; gap: 8px; }
+.qm-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+.qm-row b { color: #fff; font-size: 15px; text-align: right; }
+.qm-row.big b { font-size: 22px; color: #f5c35a; }

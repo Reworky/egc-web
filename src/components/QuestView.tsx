@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, cachedQuestDetail, QuestDetail } from '@/lib/api';
-import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText } from '@/lib/quests';
+import { CATEGORY_TICKETS, CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText } from '@/lib/quests';
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
@@ -88,6 +88,13 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   const auto = detail.brawlAutoVerify && !detail.externalAutoApprove;
   const description = detail.description || '';
 
+  const bank = detail.bankRewardRub ?? 0;
+  const ugcAll = detail.gameName === 'UGC' && !detail.sponsored;
+  const tickets = !detail.sponsored && detail.gameName !== 'UGC' ? (detail.ticketReward > 0 ? detail.ticketReward : CATEGORY_TICKETS[detail.category ?? ''] ?? 0) : 0;
+  const main = detail.rewardCoins === 0 && bank > 0 ? ''
+    : detail.sponsorReward ? `${(detail.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`
+    : ugcExcash ? 'до 1 500 ₽ за ролик'
+    : `${ugcAll ? 'до 25 000' : detail.rewardCoins.toLocaleString('ru-RU')} EXC`;
   const isDetails = !modal || tab === 'details';
   const isRewards = !modal || tab === 'rewards';
 
@@ -105,7 +112,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
             )}
           </div>
           <h1 className="font-heading" style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
-          <QuestReward q={{ ...detail, ugcExcash }} />
+          {!modal && <QuestReward q={{ ...detail, ugcExcash }} />}
           <div className="qs-meta">
             {detail.durationDays > 0 && <span>Срок {detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</span>}
             {detail.platform && <span>{detail.platform}</span>}
@@ -117,6 +124,19 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
           <div className="qm-tabs">
             <button type="button" className={tab === 'rewards' ? 'on' : ''} onClick={() => setTab('rewards')}>Награды</button>
             <button type="button" className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}>Детали</button>
+          </div>
+        )}
+
+        {modal && tab === 'rewards' && (
+          <div className="qm-rows">
+            {main && <div className="qm-row big"><span>Награда за квест</span><b>{main}</b></div>}
+            {bank > 0 && <div className="qm-row"><span>От банка</span><b>{bank.toLocaleString('ru-RU')} ₽</b></div>}
+            {detail.bonusItem && <div className="qm-row"><span>Бонус</span><b>{detail.bonusItem.replace(' на 1 месяц', '')}</b></div>}
+            {detail.rewardXp > 0 && <div className="qm-row"><span>Опыт</span><b>{detail.rewardXp} XP</b></div>}
+            {tickets > 0 && <div className="qm-row"><span>Билеты колеса</span><b>+{tickets}</b></div>}
+            {detail.egcPassBonusCoins > 0 && <div className="qm-row"><span>EGC Pass сверху</span><b>+{detail.egcPassBonusCoins.toLocaleString('ru-RU')} EXC</b></div>}
+            {detail.autoVerifyTarget ? <div className="qm-row"><span>Прогресс</span><b>{detail.autoVerifyProgress ?? 0} / {detail.autoVerifyTarget}</b></div> : null}
+            {detail.durationDays > 0 && <div className="qm-row"><span>Срок на выполнение</span><b>{detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</b></div>}
           </div>
         )}
 
