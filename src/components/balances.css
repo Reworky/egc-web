@@ -30,3 +30,4 @@
 body .hm-pill { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; background: transparent; border: 1px solid var(--border); box-shadow: none; transform: none; }
 body .hm-pill:hover { transform: none; background: var(--bg3); border-color: rgba(167, 139, 250, .45); }
 body .hm-pill.on { background: var(--bg3) !important; color: var(--accent2) !important; border-color: rgba(167, 139, 250, .55); box-shadow: none; }
+body .hm-search { border-radius: 999px; padding: 12px 20px; font-size: 14px; }

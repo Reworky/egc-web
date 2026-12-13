@@ -43,7 +43,7 @@ function Row({ title, action, children }: { title: string; action?: ReactNode; c
 const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
 
 /** Верх раздела «Квесты»: путь до вывода, «Лучшее для тебя» и «Продолжить». */
-export default function QuestsTop({ quests, platform, onPlatform }: { quests: Quest[]; platform: Platform; onPlatform: (p: Platform) => void }) {
+export default function QuestsTop({ quests, platform, onPlatform, searching = false }: { quests: Quest[]; platform: Platform; onPlatform: (p: Platform) => void; searching?: boolean }) {
   const taken = quests.filter(q => q.submissionStatus === 'DRAFT' || q.submissionStatus === 'NEEDS_INFO');
   const best = quests
     .filter(q => !q.submissionStatus && !q.campaignClosed && q.gameName !== 'UGC')
@@ -58,9 +58,9 @@ export default function QuestsTop({ quests, platform, onPlatform }: { quests: Qu
         ))}
       </div>
 
-      {best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}</Row>}
+      {!searching && best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}</Row>}
 
-      {taken.length > 0 && (
+      {!searching && taken.length > 0 && (
         <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>
           {taken.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
         </Row>

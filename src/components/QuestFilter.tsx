@@ -33,16 +33,14 @@ function QuestList({ list }: { list: Quest[] }) {
   );
 }
 
-export default function QuestFilter({ quests, games: apiGames }: { quests: Quest[]; games: string[] }) {
+export default function QuestFilter({ quests, games: apiGames, search = '' }: { quests: Quest[]; games: string[]; search?: string }) {
   const games = apiGames.length > 0 ? apiGames : STATIC_GAMES;
-  const [search, setSearch] = useState('');
   // Переход с главной: /quests?game=Название сразу открывает нужную игру
   const [game, setGame] = useState(() => {
     if (typeof window === 'undefined') return 'Все';
     const g = new URLSearchParams(window.location.search).get('game');
     return g && games.includes(g) ? g : 'Все';
   });
-  const [autoOnly, setAutoOnly] = useState(false);
   const [sort, setSort] = useState<Sort>('default');
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -55,14 +53,13 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
   const filtered = useMemo(() => {
     const list = quests.filter(q => {
       if (game !== 'Все' && q.gameName !== game) return false;
-      if (autoOnly && !q.brawlAutoVerify) return false;
       if (search && !q.title.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });
     if (sort === 'reward') list.sort((a, b) => b.rewardCoins - a.rewardCoins);
     if (sort === 'short') list.sort((a, b) => (a.durationDays || 999) - (b.durationDays || 999));
     return list;
-  }, [quests, game, autoOnly, search, sort]);
+  }, [quests, game, search, sort]);
 
   const byGame = useMemo(() => {
     const activeGames = game === 'Все' ? games : [game];
@@ -75,18 +72,6 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
 
   return (
     <div className="space-y-6">
-      {/* Поиск */}
-      <div className="relative">
-        <input
-          type="text"
-          placeholder="Поиск по названию квеста..."
-          aria-label="Поиск по названию квеста"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="hm-search"
-        />
-      </div>
-
       {/* Фильтры */}
       <div className="space-y-4">
         <div className="space-y-2">
@@ -102,13 +87,6 @@ export default function QuestFilter({ quests, games: apiGames }: { quests: Quest
         </div>
 
         <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <div className="space-y-2">
-            <div className="hm-filter-label">Проверка</div>
-            <div className="flex gap-2">
-              <button onClick={() => setAutoOnly(false)} className={`hm-pill${!autoOnly ? ' on' : ''}`}>Все</button>
-              <button onClick={() => setAutoOnly(true)} className={`hm-pill${autoOnly ? ' on' : ''}`}>Автопроверка</button>
-            </div>
-          </div>
           <div className="space-y-2">
             <div className="hm-filter-label">Сортировка</div>
             <div className="flex gap-2 flex-wrap">

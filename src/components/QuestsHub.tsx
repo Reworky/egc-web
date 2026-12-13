@@ -30,6 +30,7 @@ export default function QuestsHub() {
   const [mine, setMine] = useState<MyQuest[] | null>(() => peekGet<MyQuest[]>('/api/quests/mine'));
   const [failed, setFailed] = useState(false);
   const [platform, setPlatform] = useState<Platform>('all');
+  const [search, setSearch] = useState('');
 
   const refresh = useCallback(() => {
     api.questsFor().then(q => { setQuests(q); setFailed(false); }).catch(() => setFailed(true));
@@ -50,7 +51,8 @@ export default function QuestsHub() {
   }, [refresh]);
 
   // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
-  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform));
+  const needle = search.trim().toLowerCase();
+  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform) && (!needle || q.title.toLowerCase().includes(needle)));
   const gameList = games.filter(g => g !== 'UGC');
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
@@ -89,14 +91,19 @@ export default function QuestsHub() {
         ))}
       </div>
 
-      {tab === 'sponsored' ? <SponsorTab /> : tab === 'catalog' ? (
+      {tab !== 'mine' && (
+        <input type="text" value={search} onChange={e => setSearch(e.target.value)} className="hm-search"
+          placeholder="Поиск по названию квеста..." aria-label="Поиск по названию квеста" />
+      )}
+
+      {tab === 'sponsored' ? <SponsorTab search={search} /> : tab === 'catalog' ? (
         quests === null && !failed ? (
           <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
         ) : failed ? (
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
           <>
-            <QuestsTop quests={list} platform={platform} onPlatform={setPlatform} />
+            <QuestsTop quests={list} platform={platform} onPlatform={setPlatform} searching={!!needle} />
             <QuestFilter quests={list} games={gameList} />
           </>
         )

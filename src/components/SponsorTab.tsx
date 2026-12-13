@@ -89,7 +89,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
 }
 
 /** Вкладка «Спонсоры»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
-export default function SponsorTab() {
+export default function SponsorTab({ search = '' }: { search?: string }) {
   const [overview, setOverview] = useState<SponsorOverview | null>(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview'));
   const [overviewDone, setOverviewDone] = useState(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview') !== null);
   const [quests, setQuests] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests/sponsored'));
@@ -105,7 +105,9 @@ export default function SponsorTab() {
   const active = cat ?? cats[0]?.key ?? (overview?.picks.length ? 'picks' : null);
 
   const list = useMemo(() => {
-    let l = (quests ?? []).filter(q => q.sponsorCategory === active);
+    const needle = search.trim().toLowerCase();
+    // Есть запрос: ищем по всем разделам спонсоров сразу
+    let l = (quests ?? []).filter(q => needle ? `${q.title} ${q.gameName}`.toLowerCase().includes(needle) : q.sponsorCategory === active);
     if (active === 'games' && l.length > 1) {
       const dir = sort === 'asc' ? 1 : -1;
       l = sort === 'new'
@@ -113,7 +115,7 @@ export default function SponsorTab() {
         : [...l].sort((a, b) => dir * (rewardKey(a) - rewardKey(b)));
     }
     return l;
-  }, [quests, active, sort]);
+  }, [quests, active, sort, search]);
 
   if (!overviewDone || quests === null) {
     return <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>;
