@@ -4,16 +4,16 @@ import { useState, useEffect } from 'react';
 import { api, LeaderboardEntry } from '@/lib/api';
 import LeaderboardTable from './LeaderboardTable';
 
-export default function LeaderboardTabs({ initial, limit }: { initial: LeaderboardEntry[]; limit?: number }) {
+export default function LeaderboardTabs({ initial, limit }: { initial?: LeaderboardEntry[]; limit?: number }) {
   const [tab,     setTab    ] = useState<'overall' | 'weekly'>('overall');
-  const [data,    setData   ] = useState<Record<string, LeaderboardEntry[]>>({ overall: initial });
+  const [data,    setData   ] = useState<Record<string, LeaderboardEntry[]>>(initial ? { overall: initial } : {});
   // Данных вкладки ещё нет - идёт загрузка; при ошибке пишем пустой список, чтобы скелетон не висел вечно
   const loading = !data[tab];
   useEffect(() => {
     if (data[tab]) return;
     let alive = true;
     api.leaderboard(tab)
-      .then(r => { if (alive) setData(prev => ({ ...prev, [tab]: r.entries })); })
+      .then(r => { if (alive) setData(prev => ({ ...prev, [tab]: r.entries ?? [] })); })
       .catch(() => { if (alive) setData(prev => ({ ...prev, [tab]: [] })); });
     return () => { alive = false; };
   }, [tab, data]);

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { api, Quest, RewardItem, Cs2Case } from '@/lib/api';
 import { CHANNEL_URL, PAYOUTS_URL } from '@/lib/contacts';
-import LeaderboardTabs from '@/components/LeaderboardTabs';
 import PayoutFeed from '@/components/PayoutFeed';
 import Reviews from '@/components/Reviews';
 import HomeSwitch from '@/components/HomeSwitch';
@@ -39,17 +38,6 @@ const FAQ = [
 
 const STEPS = ['Берёшь квест', 'Выполняешь в игре', 'Получаешь EXC', 'Тратишь или выводишь'];
 
-/** До 6 квестов: по одному лучшему (по награде) на игру, чтобы блок не состоял из одной игры. Спонсорские, партнёрские (внешние офферы, часто с покупкой), закрытые и «только для совета» не берём. */
-function pickFeatured(quests: Quest[]): Quest[] {
-  const best = new Map<string, Quest>();
-  for (const q of quests) {
-    if (q.councilOnly || q.sponsored || q.externalAutoApprove || q.campaignClosed || !q.gameName || q.gameName.toUpperCase() === 'UGC') continue;
-    const cur = best.get(q.gameName);
-    if (!cur || q.rewardCoins > cur.rewardCoins) best.set(q.gameName, q);
-  }
-  return [...best.values()].sort((a, b) => b.rewardCoins - a.rewardCoins).slice(0, 6);
-}
-
 /** Типичная награда за квест (медиана по обычным квестам): на ней считаем «путь до первой выплаты». */
 function typicalReward(quests: Quest[]): number {
   const r = quests
@@ -77,15 +65,13 @@ const plural = (n: number, one: string, few: string, many: string) =>
   n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many;
 
 export default async function Home() {
-  const [stats, leaderboard, quests, games, shopItems, cs2Cases] = await Promise.all([
+  const [stats, quests, games, shopItems, cs2Cases] = await Promise.all([
     api.stats().catch(() => null),
-    api.leaderboard('overall').catch(() => ({ entries: [], me: null })),
     api.quests().catch(() => [] as Quest[]),
     api.games().catch(() => [] as string[]),
     api.shopItems().catch(() => [] as RewardItem[]),
     api.cs2Cases().catch(() => [] as Cs2Case[]),
   ]);
-  const featured = pickFeatured(quests);
   const typical = typicalReward(quests);
   const showcase = showcaseGames(quests, games);
   const questsToFirst = typical > 0 ? Math.ceil((FIRST_WITHDRAWAL_EXC - WELCOME_BONUS_EXC) / typical) : 0;
@@ -271,75 +257,5 @@ export default async function Home() {
     </div>
   );
 
-  const member = (
-    <>
-      {/* ── Последние выплаты ── */}
-      <PayoutFeed />
-
-
-      {/* ── Горячие квесты ── */}
-      {featured.length > 0 && (
-        <section className="hm-section reveal">
-          <div className="hm-head">
-            <div>
-              <div className="hm-kicker">Прямо сейчас</div>
-              <h2 className="section-title">Горячие квесты</h2>
-            </div>
-            <Link href="/quests" className="hm-link">Все квесты →</Link>
-          </div>
-          <div className="hm-quests">
-            {featured.map(q => (
-              <Link key={q.id} href="/quests" className="hm-quest">
-                <div className="hm-quest-top">
-                  <span className="hm-chip">{q.gameName}</span>
-                  {q.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
-                  {q.highlightNew && <span className="hm-chip new">NEW</span>}
-                </div>
-                <h3>{q.title}</h3>
-                <p>{q.description}</p>
-                <div className="hm-reward">
-                  <b>+{q.rewardCoins.toLocaleString('ru')} EXC</b>
-                  <span>+{q.rewardXp} XP{q.ticketReward ? ` · ${q.ticketReward} бил.` : ''}{q.durationDays ? ` · ${q.durationDays} дн.` : ''}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-
-      {/* ── Игры ── */}
-      {games.length > 0 && (
-        <section className="hm-section reveal">
-          <div className="hm-head">
-            <div>
-              <div className="hm-kicker">Во что играем</div>
-              <h2 className="section-title">Игры клуба</h2>
-            </div>
-          </div>
-          <div className="gm-grid">
-            {games.map(g => (
-              <GameBanner key={g} name={g} href={`/quests?game=${encodeURIComponent(g)}`} />
-            ))}
-          </div>
-        </section>
-      )}
-
-
-      {/* ── Рейтинг ── */}
-      <section className="hm-section reveal" style={{ position: 'relative', overflow: 'hidden' }}>
-        <div className="hm-head">
-          <div>
-            <div className="hm-kicker">Лучшие из лучших</div>
-            <h2 className="section-title">Рейтинг игроков</h2>
-          </div>
-        </div>
-        <LeaderboardTabs initial={leaderboard.entries} limit={10} />
-      </section>
-
-
-    </>
-  );
-
-  return <HomeSwitch guest={guest} member={member} />;
+  return <HomeSwitch guest={guest} />;
 }

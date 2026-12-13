@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, type ReactNode } from 'react';
-import { api, Submission, RewardRequest, ReferralFriend } from '@/lib/api';
+import { api, Submission, RewardRequest } from '@/lib/api';
 import { money } from '@/lib/money';
 
 const STATUS_LABEL: Record<string, { label: string; color: string }> = {
@@ -135,7 +135,6 @@ const MAIN_TABS = [
 const SUB_TABS = [
   { id: 'quests', label: 'Квесты' },
   { id: 'rewards', label: 'Награды' },
-  { id: 'referrals', label: 'Рефералы' },
 ] as const;
 
 type MainTab = typeof MAIN_TABS[number]['id'];
@@ -151,12 +150,10 @@ export default function ProfileTabs() {
 
   const [subs, setSubs] = useState<Submission[] | null>(null);
   const [rewards, setRewards] = useState<RewardRequest[] | null>(null);
-  const [friends, setFriends] = useState<ReferralFriend[] | null>(null);
 
   useEffect(() => {
     api.submissions().then(setSubs).catch(() => setSubs([]));
     api.rewards().then(setRewards).catch(() => setRewards([]));
-    api.referralFriends().then(setFriends).catch(() => setFriends([]));
   }, []);
 
   const questRows = useMemo(() => {
@@ -277,22 +274,6 @@ export default function ProfileTabs() {
           />
         )}
 
-        {!showQuests && sub === 'referrals' && (
-          <DataTable<ReferralFriend>
-            cols={[
-              { title: 'Друг', width: 'minmax(0,2.2fr)' },
-              { title: 'Квестов выполнено', width: 'minmax(0,1.6fr)' },
-              { title: 'Вступил', width: 'minmax(0,1.2fr)' },
-            ]}
-            rows={friends}
-            empty="Ты пока никого не приглашал"
-            render={f => [
-              <p key="n" className="font-medium text-white">{f.nickname}</p>,
-              <span key="q">{f.completedQuests}</span>,
-              <RelDate key="d" value={f.joinedAt} />,
-            ]}
-          />
-        )}
       </div>
     </div>
   );

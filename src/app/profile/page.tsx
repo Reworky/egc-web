@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
@@ -164,6 +165,10 @@ export default function ProfilePage() {
                   ? (joinedDays === 0 ? 'С нами с сегодняшнего дня' : `С нами ${joinedDays} ${plural(joinedDays, 'день', 'дня', 'дней')}`)
                   : user.country}
               </p>
+              <div className="mt-3 flex gap-2 flex-wrap">
+                <Link href="/cashout" className="hm-btn hm-btn-main">Вывод</Link>
+                <Link href="/rewards" className="hm-btn hm-btn-ghost">Награды</Link>
+              </div>
               <div className="mt-3"><Balances coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} /></div>
             </div>
             <div className="space-y-1.5">
