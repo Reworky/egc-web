@@ -9,7 +9,6 @@ import QuestBoostBanner from '@/components/QuestBoostBanner';
 import SponsorTab from '@/components/SponsorTab';
 import QuestModal from '@/components/QuestModal';
 import QuestsTop, { matchPlatform, type Platform } from '@/components/QuestsTop';
-import LeaderboardTabs from '@/components/LeaderboardTabs';
 
 type Tab = 'catalog' | 'sponsored' | 'mine';
 const TABS: Tab[] = ['catalog', 'sponsored', 'mine'];
@@ -104,13 +103,6 @@ export default function QuestsHub() {
         )
       ) : (
         <MyQuests items={mine} onChanged={refresh} />
-      )}
-
-      {tab === 'catalog' && (
-        <section className="space-y-4">
-          <h2 className="qt-h">Рейтинг игроков</h2>
-          <LeaderboardTabs limit={10} />
-        </section>
       )}
 
       <QuestModal onClosed={refresh} />

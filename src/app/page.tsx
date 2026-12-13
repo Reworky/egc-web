@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { api, Quest, RewardItem, Cs2Case } from '@/lib/api';
 import { CHANNEL_URL, PAYOUTS_URL } from '@/lib/contacts';
 import PayoutFeed from '@/components/PayoutFeed';
+import LeaderboardTabs from '@/components/LeaderboardTabs';
 import Reviews from '@/components/Reviews';
 import HomeSwitch from '@/components/HomeSwitch';
 import GameBanner from '@/components/GameBanner';
@@ -65,8 +66,9 @@ const plural = (n: number, one: string, few: string, many: string) =>
   n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many;
 
 export default async function Home() {
-  const [stats, quests, games, shopItems, cs2Cases] = await Promise.all([
+  const [stats, leaderboard, quests, games, shopItems, cs2Cases] = await Promise.all([
     api.stats().catch(() => null),
+    api.leaderboard('overall').catch(() => ({ entries: [], me: null })),
     api.quests().catch(() => [] as Quest[]),
     api.games().catch(() => [] as string[]),
     api.shopItems().catch(() => [] as RewardItem[]),
@@ -219,6 +221,17 @@ export default async function Home() {
         </div>
       </section>
 
+
+      {/* ── Рейтинг ── */}
+      <section className="hm-section reveal">
+        <div className="hm-head">
+          <div>
+            <div className="hm-kicker">Лучшие из лучших</div>
+            <h2 className="section-title">Рейтинг игроков</h2>
+          </div>
+        </div>
+        <LeaderboardTabs initial={leaderboard.entries} limit={10} />
+      </section>
 
       {/* ── Вопросы ── */}
       <section className="hm-section reveal">
