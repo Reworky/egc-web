@@ -72,7 +72,7 @@ export default function QuestsHub() {
       <PageHead
         kicker="Каталог"
         title="Квесты"
-        text="Выбери игру и квест: награда в EXC видна до старта. Для многих квестов прогресс считается сам по твоему игровому тегу, остальные подтверждаются скриншотом."
+        text="Выбери игру и квест: награда видна до старта, а прогресс считается сам по твоему игровому тегу."
         chips={<>
           <span className="pg-chip"><b>{list.length}</b> квестов</span>
           <span className="pg-chip"><b>{gameList.length}</b> игр</span>
