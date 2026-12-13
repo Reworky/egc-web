@@ -277,7 +277,8 @@ export default function CashoutPage() {
   const show = (n: number) => (source === 'rubles' ? money(n) : excText(n));
   const codesLeft = Math.max(0, (wallet.withdrawalCodesNeed ?? 0) - (wallet.withdrawalCodesHave ?? 0));
   const waiting = wallet.withdrawalQuestsLeft > 0 || wallet.withdrawalDaysLeft > 0;
-  const enabled = !waiting && !codesLeft && wallet.phoneConfirmed && !short;
+  // Рубли выводятся без телефона, ожидания по квестам/дням и кодов (как на сервере): только минимум; EXC - со всеми условиями
+  const enabled = source === 'rubles' ? !short : !waiting && !codesLeft && wallet.phoneConfirmed && !short;
 
   // Закрыт ли вывод — решаем по клику на карточку: вместо красных плашек игрок видит окно с причиной.
   const pick = (m: Method) => (enabled ? setOpen(m) : setBlocked(true));
@@ -379,18 +380,18 @@ export default function CashoutPage() {
                 </div>
               </>
             )}
-            {waiting && (
+            {source === 'exc' && waiting && (
               <p style={{ color: 'var(--muted)' }}>
                 Вывод откроется, когда пройдёт ещё: <b className="text-white">{waitParts.join(' и ')}</b>
                 <br />(нужно 3 дня с регистрации и 3 одобренных квеста).
               </p>
             )}
-            {codesLeft > 0 && (
+            {source === 'exc' && codesLeft > 0 && (
               <p style={{ color: 'var(--muted)' }}>
                 Коды дня за 30 дней: <b className="text-white">{wallet.withdrawalCodesHave} из {wallet.withdrawalCodesNeed}</b>. Код выходит в канале, вводится в боте кнопкой «Код дня».
               </p>
             )}
-            {!wallet.phoneConfirmed && (
+            {source === 'exc' && !wallet.phoneConfirmed && (
               <p style={{ color: 'var(--muted)' }}>
                 Один раз подтверди номер телефона в боте: открой «Вывод» и поделись контактом.
               </p>
