@@ -8,16 +8,17 @@ import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
 import Balances from '@/components/Balances';
 
 // Гостю: презентация клуба. Игроку: рабочие разделы кабинета.
-const guestLinks = [
+const guestLinks: NavLink[] = [
   { href: '/',         label: 'Главная'     },
   { href: '/cashout',  label: 'Вывод'       },
 ];
-const memberLinks = [
-  { href: '/',         label: 'Главная'     },
-  { href: '/quests',   label: 'Квесты'      },
-  { href: '/shop',     label: 'Магазин'     },
-  { href: '/cashout',  label: 'Вывод'       },
-  { href: '/profile',  label: 'Профиль'     },
+// Игроку: как в привычных сервисах заработка - Заработать, Мои задания, Вывод, Награды (выпадающий список). Главная - по логотипу, профиль - по нику.
+type NavLink = { href: string; label: string; tab?: string };
+const memberLinks: NavLink[] = [
+  { href: '/quests',            label: 'Квесты',      tab: 'catalog' },
+  { href: '/quests?tab=mine',   label: 'Мои квесты',  tab: 'mine' },
+  { href: '/cashout',           label: 'Вывод'        },
+  { href: '/rewards',           label: 'Награды'      },
 ];
 
 export default function Navbar() {
@@ -32,6 +33,26 @@ export default function Navbar() {
       return next ? pathname : null;
     });
   const links = user ? memberLinks : guestLinks;
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Уже на «Квестах»: вкладку переключаем без перехода, страница слушает это событие
+  const goTab = (e: React.MouseEvent, l: NavLink) => {
+    if (l.tab && pathname === '/quests') {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: l.tab }));
+      window.history.replaceState(null, '', l.href);
+    }
+  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    document.body.classList.toggle('egc-bottom-nav', !!user);
+    return () => document.body.classList.remove('egc-bottom-nav');
+  }, [user]);
 
   // Блокируем скролл body когда меню открыто
   useEffect(() => {
@@ -80,13 +101,14 @@ export default function Navbar() {
           </Link>
 
           {/* Десктоп-навигация */}
-          <div className="hidden md:flex gap-1 flex-1 justify-center">
+          <div className="hidden md:flex gap-1 flex-1 justify-center items-center">
             {links.map(l => (
               <Link
                 key={l.href}
                 href={l.href}
+                onClick={e => goTab(e, l)}
                 className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap"
-                style={pathname === l.href ? activeStyle : idleStyle}
+                style={pathname === l.href.split('?')[0] && (!l.tab || l.tab === 'catalog') ? activeStyle : idleStyle}
               >
                 {l.label}
               </Link>
@@ -100,22 +122,24 @@ export default function Navbar() {
                 <span className="hidden lg:inline-flex">
                   <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
                 </span>
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-                    style={{ background: 'linear-gradient(135deg, var(--accent), var(--pink))' }}
-                  >
-                    {user.nickname.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="text-sm font-medium" style={{ color: 'white' }}>{user.nickname}</span>
+                <div className="relative" onClick={e => e.stopPropagation()}>
+                  <button onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen}
+                    className="flex items-center gap-2 px-2 py-1 rounded-xl" style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.04)' }}>
+                    <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
+                      style={{ background: 'linear-gradient(135deg, var(--accent), var(--pink))' }}>
+                      {user.nickname.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="text-sm font-medium" style={{ color: 'white' }}>{user.nickname}</span>
+                    <span style={{ fontSize: 10, color: 'var(--muted)' }}>{menuOpen ? '▲' : '▼'}</span>
+                  </button>
+                  {menuOpen && (
+                    <div className="absolute right-0 mt-1 rounded-xl p-1 flex flex-col min-w-[160px]"
+                      style={{ background: 'rgba(28,29,48,0.99)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 12px 30px rgba(0,0,0,0.45)' }}>
+                      <Link href="/profile" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-lg text-sm font-medium" style={{ color: 'rgba(255,255,255,0.85)' }}>Профиль</Link>
+                      <button onClick={() => { setMenuOpen(false); logout(); }} className="px-3 py-2 rounded-lg text-sm font-medium text-left" style={{ color: 'var(--muted)' }}>Выйти</button>
+                    </div>
+                  )}
                 </div>
-                <button
-                  onClick={logout}
-                  className="text-xs px-3 py-1.5 rounded-lg transition-colors"
-                  style={{ color: 'var(--muted)', border: '1px solid var(--border)' }}
-                >
-                  Выйти
-                </button>
               </>
             ) : (
               <Link href="/profile" className="btn-primary px-4 py-1.5 text-sm inline-block">
@@ -127,20 +151,23 @@ export default function Navbar() {
           {/* Мобильный правый блок: Auth + бургер */}
           <div className="flex md:hidden items-center gap-2">
             {user ? (
-              <div
+              <>
+              <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
+              <Link href="/profile"
                 className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                 style={{ background: 'linear-gradient(135deg, var(--accent), var(--pink))' }}
               >
                 {user.nickname.charAt(0).toUpperCase()}
-              </div>
+              </Link>
+              </>
             ) : (
               <Link href="/profile" className="btn-primary px-3 py-1 text-xs inline-block">
                 Войти
               </Link>
             )}
 
-            {/* Бургер-кнопка */}
-            <button
+            {/* Бургер-кнопка (игроку не нужна: у него нижняя панель) */}
+            {!user && <button
               onClick={() => setOpen(v => !v)}
               aria-label="Меню"
               className="flex flex-col justify-center items-center rounded-lg gap-1.5"
@@ -177,7 +204,7 @@ export default function Navbar() {
                   transform: open ? 'translateY(-5px) rotate(-45deg)' : 'none',
                 }}
               />
-            </button>
+            </button>}
           </div>
 
         </div>
@@ -211,11 +238,11 @@ export default function Navbar() {
                 <span className="font-semibold" style={{ color: 'white' }}>{user.nickname}</span>
               </div>
             )}
-            {links.map(l => (
+            {[...links, ...(user ? [{ href: '/profile', label: 'Профиль' }] : [])].map(l => (
               <Link
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={e => { goTab(e, l as NavLink); setOpen(false); }}
                 className="px-4 py-3 rounded-xl text-base font-medium transition-all"
                 style={pathname === l.href ? {
                   ...activeStyle,
@@ -239,6 +266,23 @@ export default function Navbar() {
               </button>
             )}
           </div>
+        </div>
+      )}
+    
+      {/* Нижняя панель игрока на телефоне: те же четыре раздела */}
+      {user && (
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex"
+          style={{ background: 'rgba(20,21,35,0.99)', borderTop: '1px solid rgba(255,255,255,0.08)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          {links.map(l => {
+            const on = pathname === l.href.split('?')[0] && (!l.tab || l.tab === 'catalog');
+            return (
+              <Link key={l.href} href={l.href} onClick={e => goTab(e, l)}
+                className="flex-1 py-3 text-center text-xs font-medium"
+                style={{ color: on ? '#ddd6fe' : 'var(--muted)', borderTop: on ? '2px solid #a78bfa' : '2px solid transparent' }}>
+                {l.label}
+              </Link>
+            );
+          })}
         </div>
       )}
     </>

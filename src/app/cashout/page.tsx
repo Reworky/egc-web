@@ -296,7 +296,7 @@ export default function CashoutPage() {
     <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="inline-flex gap-1 p-1.5 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
-          {([['cashout', 'Вывод'], ['mine', 'Мои заявки']] as const).map(([id, label]) => (
+          {([['cashout', 'Вывод'], ['mine', 'Мои выводы']] as const).map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)} className="px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
               style={tab === id ? { background: 'var(--bg3)', color: 'var(--accent2)' } : { color: '#fff' }}>
               {label}

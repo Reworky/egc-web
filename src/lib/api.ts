@@ -120,6 +120,7 @@ export const api = {
   submissions: () => get<Submission[]>('/api/profile/submissions', true),
   rewards: () => get<RewardRequest[]>('/api/profile/rewards', true),
   cancelReward: (id: number) => post<ActionResponse>(`/api/profile/rewards/${id}/cancel`),
+  referral: () => get<ReferralInfo>('/api/profile/referrals', true),
   referralFriends: () => get<ReferralFriend[]>('/api/profile/referrals/list', true),
   avatarBlob: async (): Promise<Blob | null> => {
     const r = await fetch(`${BASE}/api/profile/avatar`, { headers: authHeader() });
@@ -307,6 +308,17 @@ export interface UserProfile {
   joinedAt?: string | null;
   totalEarnedExc?: number;
   earnedLast30DaysExc?: number;
+}
+
+export interface ReferralInfo {
+  referralLink: string;
+  shareUrl: string;
+  invitedFriends: number;
+  earnedExc: number;
+  nextMilestone: number;
+  progressPercent: number;
+  nextFriendMilestone: number | null;
+  friendProgressPercent: number;
 }
 
 export interface ReferralFriend {

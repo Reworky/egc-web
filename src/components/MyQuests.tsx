@@ -1,4 +1,5 @@
 'use client';
+import './quests-top.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -22,6 +23,17 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
 
   const f = FILTERS.find(x => x.id === filter) ?? FILTERS[0];
   const list = items.filter(m => f.match(m.status));
+
+  // Квесты одной игры собраны в одну группу: сверху игра и сколько по ней уже получено, ниже шаги
+  const byGame = new Map<string, MyQuest[]>();
+  list.forEach(m => byGame.set(m.gameName, [...(byGame.get(m.gameName) ?? []), m]));
+  const groups = [...byGame.entries()];
+  const earnedOf = (rows: MyQuest[]) => {
+    const done = rows.filter(m => m.status === 'APPROVED');
+    const exc = done.filter(m => !m.sponsorReward && !m.bankRewardRub).reduce((a, m) => a + m.rewardCoins, 0);
+    const rub = done.reduce((a, m) => a + (m.bankRewardRub > 0 ? m.bankRewardRub : m.sponsorReward ? m.rewardCoins / 100 : 0), 0);
+    return [exc > 0 ? `${exc.toLocaleString('ru-RU')} EXC` : '', rub > 0 ? `${rub.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽` : ''].filter(Boolean).join(' + ');
+  };
 
   async function cancel(m: MyQuest) {
     if (!window.confirm(`Отменить квест «${m.title}»?`)) return;
@@ -55,7 +67,13 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
         </div>
       ) : (
         <div className="qs-mine">
-          {list.map(m => {
+          {groups.map(([game, rows]) => (
+            <div key={game} className="qs-mine-group">
+              <div className="qs-mine-ghead">
+                <b>{game}</b>
+                <span>{rows.length} {rows.length === 1 ? 'квест' : 'квестов'}{earnedOf(rows) ? ` · получено ${earnedOf(rows)}` : ''}</span>
+              </div>
+          {rows.map(m => {
             const pct = m.autoVerifyTarget ? Math.min(100, Math.round(((m.autoVerifyProgress ?? 0) / m.autoVerifyTarget) * 100)) : null;
             return (
               <div key={m.submissionId} className="qs-mine-row">
@@ -88,6 +106,8 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
               </div>
             );
           })}
+            </div>
+          ))}
         </div>
       )}
     </div>

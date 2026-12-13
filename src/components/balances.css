@@ -18,3 +18,4 @@
 .bal-pill.rub { background: rgba(245, 195, 90, .1); border-color: rgba(245, 195, 90, .4); }
 .bal-pill.rub i { color: #f5c35a; }
 @media (max-width: 420px) { .bal-card b { font-size: 21px; } .bal-card { padding: 12px 14px; } }
+@media (max-width: 767px) { body.egc-bottom-nav main { padding-bottom: 64px; } }

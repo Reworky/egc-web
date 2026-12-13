@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
       { source: '/about', destination: '/', permanent: true },
       // «Рекламодателям» слито со страницей «Сотрудничество» (бывшая «Партнёрам»)
       { source: '/advertisers', destination: '/partners', permanent: true },
+      // Магазин и колесо теперь вкладки раздела «Награды»
+      { source: '/shop', destination: '/rewards', permanent: false },
+      { source: '/wheel', destination: '/rewards?tab=wheel', permanent: false },
     ];
   },
 };

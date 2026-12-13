@@ -7,6 +7,7 @@ import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
 import SponsorTab from '@/components/SponsorTab';
+import QuestsTop from '@/components/QuestsTop';
 
 type Tab = 'catalog' | 'sponsored' | 'mine';
 const TABS: Tab[] = ['catalog', 'sponsored', 'mine'];
@@ -33,6 +34,16 @@ export default function QuestsHub() {
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
+
+  // Меню сайта («Квесты» / «Мои квесты») переключает вкладку без перезагрузки страницы
+  useEffect(() => {
+    const on = (e: Event) => {
+      const t = (e as CustomEvent<string>).detail as Tab;
+      if (TABS.includes(t)) { setTab(t); if (t !== 'sponsored') refresh(); }
+    };
+    window.addEventListener('egc:quests-tab', on);
+    return () => window.removeEventListener('egc:quests-tab', on);
+  }, [refresh]);
 
   // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
   const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored);
@@ -82,7 +93,10 @@ export default function QuestsHub() {
         ) : failed ? (
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
-          <QuestFilter quests={list} games={gameList} />
+          <>
+            <QuestsTop quests={list} />
+            <QuestFilter quests={list} games={gameList} />
+          </>
         )
       ) : (
         <MyQuests items={mine} onChanged={refresh} />
