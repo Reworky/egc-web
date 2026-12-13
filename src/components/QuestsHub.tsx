@@ -52,7 +52,7 @@ export default function QuestsHub() {
 
   // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
   const needle = search.trim().toLowerCase();
-  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform) && (!needle || q.title.toLowerCase().includes(needle)));
+  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform) && (!needle || `${q.title} ${q.gameName}`.toLowerCase().includes(needle)));
   const gameList = games.filter(g => g !== 'UGC');
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 

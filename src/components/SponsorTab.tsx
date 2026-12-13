@@ -101,6 +101,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
     api.sponsoredQuests().then(setQuests).catch(() => setQuests([]));
   }, []);
 
+  const searching = search.trim().length > 0;
   const cats = useMemo(() => (overview?.categories ?? []).filter(c => c.count > 0), [overview]);
   const active = cat ?? cats[0]?.key ?? (overview?.picks.length ? 'picks' : null);
 
@@ -123,9 +124,10 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
 
   // Запасной вид, пока у бэкенда нет разделов: плоский список
   if (!overview) {
-    return quests.length === 0
-      ? <div className="hm-empty"><b>Спонсорские квесты появятся скоро</b></div>
-      : <div className="sp-grid">{quests.map(q => <SponsorCard key={q.id} q={q} cat="quests" />)}</div>;
+    const flat = searching ? quests.filter(q => `${q.title} ${q.gameName}`.toLowerCase().includes(search.trim().toLowerCase())) : quests;
+    return flat.length === 0
+      ? <div className="hm-empty"><b>{searching ? 'Ничего не найдено' : 'Спонсорские квесты появятся скоро'}</b></div>
+      : <div className="sp-grid">{flat.map(q => <SponsorCard key={q.id} q={q} cat="quests" />)}</div>;
   }
 
   const hasDone = cats.length > 0 && cats.every(c => c.done != null);
@@ -161,7 +163,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
         </nav>
 
         <div>
-          {active === 'picks' ? (
+          {active === 'picks' && !searching ? (
             <>
               <div className="sp-head"><h2>Экси рекомендует</h2><span>{overview.picks.length}</span></div>
               <p className="qs-prize-note" style={{ marginBottom: 14 }}>Это не квесты: EXC за такие переходы не начисляются. Экси просто показывает то, что нашёл за пределами игр клуба.</p>
@@ -177,13 +179,13 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
             </>
           ) : (
             <>
-              <div className="sp-head"><h2>{current?.title ?? 'Спонсорские квесты'}</h2><span>{list.length} квестов</span></div>
-              {current && (current.prizeRub > 0 || current.premium) && (
+              <div className="sp-head"><h2>{searching ? 'Результаты поиска' : current?.title ?? 'Спонсорские квесты'}</h2><span>{list.length} квестов</span></div>
+              {!searching && current && (current.prizeRub > 0 || current.premium) && (
                 <div className="sp-prize">
                   В этом разделе: {current.prizeRub > 0 ? `до ${ru(current.prizeRub)} ₽` : ''}{current.premium ? `${current.prizeRub > 0 ? ', включая ' : ''}скины CS2` : ''}
                 </div>
               )}
-              {active === 'games' && list.length > 1 && (
+              {!searching && active === 'games' && list.length > 1 && (
                 <div className="sp-sort">
                   <button className={`hm-pill${sort === 'new' ? ' on' : ''}`} onClick={() => setSort('new')}>Сначала новые</button>
                   <button className={`hm-pill${sort === 'desc' ? ' on' : ''}`} onClick={() => setSort('desc')}>Награда ↓</button>
@@ -191,8 +193,8 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
                 </div>
               )}
               {list.length === 0
-                ? <div className="hm-empty"><b>Скоро здесь появятся новые задания</b></div>
-                : <div className="sp-grid">{list.map(q => <SponsorCard key={q.id} q={q} cat={active ?? 'quests'} />)}</div>}
+                ? <div className="hm-empty"><b>{searching ? 'Ничего не найдено' : 'Скоро здесь появятся новые задания'}</b></div>
+                : <div className="sp-grid">{list.map(q => <SponsorCard key={q.id} q={q} cat={searching ? q.sponsorCategory ?? 'quests' : active ?? 'quests'} />)}</div>}
             </>
           )}
         </div>
