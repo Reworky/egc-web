@@ -1,14 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, peekGet, Quest } from '@/lib/api';
-import { useAuth } from '@/lib/useAuth';
-import { money } from '@/lib/money';
 import QuestTile from '@/components/QuestTile';
 import './quests-top.css';
-
-const MIN_WITHDRAWAL = 5000;
 
 export type Platform = 'all' | 'mobile' | 'pc' | 'online';
 export const PLATFORMS: { id: Platform; label: string }[] = [
@@ -46,11 +41,9 @@ function Row({ title, action, children }: { title: string; action?: ReactNode; c
 }
 
 const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
-const ru = (n: number) => n.toLocaleString('ru-RU');
 
 /** Верх раздела «Квесты»: путь до вывода, «Лучшее для тебя» и «Продолжить». */
 export default function QuestsTop({ quests, platform, onPlatform }: { quests: Quest[]; platform: Platform; onPlatform: (p: Platform) => void }) {
-  const { user } = useAuth();
   const [sponsored, setSponsored] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests/sponsored'));
   useEffect(() => { api.sponsoredQuests().then(setSponsored).catch(() => {}); }, []);
   const spons = (sponsored ?? []).filter(q => !q.submissionStatus && !q.campaignClosed).slice(0, 10);
@@ -60,31 +53,8 @@ export default function QuestsTop({ quests, platform, onPlatform }: { quests: Qu
     .sort((a, b) => b.rewardCoins - a.rewardCoins)
     .slice(0, 10);
 
-  const rubOn = !!user && (user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined;
-  const bars = user ? [
-    { id: 'exc', label: 'EXC', value: user.coins, text: `${ru(Math.min(user.coins, MIN_WITHDRAWAL))} / ${ru(MIN_WITHDRAWAL)} EXC` },
-    ...(rubOn ? [{ id: 'rub', label: 'Рубли', value: user.sponsorCoins ?? 0, text: `${money(Math.min(user.sponsorCoins ?? 0, MIN_WITHDRAWAL))} / ${money(MIN_WITHDRAWAL)}` }] : []),
-  ] : [];
-  const ready = bars.some(b => b.value >= MIN_WITHDRAWAL);
-
   return (
     <div className="qt space-y-8">
-      {user && (
-        <Link href="/cashout" className="qt-plate">
-          <div className="qt-plate-head">
-            <b>{ready ? 'Можно выводить' : 'До вывода'}</b>
-            <span>Вывод →</span>
-          </div>
-          {bars.map(b => (
-            <div key={b.id} className={`qt-bar ${b.id}`}>
-              <span className="qt-bar-label">{b.label}</span>
-              <div className="hm-xp"><i style={{ width: `${Math.max(3, Math.min(100, Math.round((b.value * 100) / MIN_WITHDRAWAL)))}%` }} /></div>
-              <span className="qt-bar-text">{b.text}</span>
-            </div>
-          ))}
-        </Link>
-      )}
-
       <div className="qt-filter" role="group" aria-label="Платформа">
         {PLATFORMS.map(p => (
           <button key={p.id} type="button" className={`hm-pill${platform === p.id ? ' on' : ''}`} onClick={() => onPlatform(p.id)}>{p.label}</button>
