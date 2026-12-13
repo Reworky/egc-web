@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
 import Balances from '@/components/Balances';
@@ -33,13 +33,20 @@ export default function Navbar() {
       return next ? pathname : null;
     });
   const links = user ? memberLinks : guestLinks;
+  // Адресная строка (?tab=...) нужна, чтобы в шапке светился «Мои квесты», а не «Квесты»
+  const search = useSyncExternalStore(
+    cb => { window.addEventListener('egc:quests-tab', cb); window.addEventListener('popstate', cb); return () => { window.removeEventListener('egc:quests-tab', cb); window.removeEventListener('popstate', cb); }; },
+    () => window.location.search,
+    () => '',
+  );
+  const isOn = (l: NavLink) => pathname === l.href.split('?')[0] && (!l.tab || (new URLSearchParams(search).get('tab') ?? 'catalog') === l.tab);
   const [menuOpen, setMenuOpen] = useState(false);
   // Уже на «Квестах»: вкладку переключаем без перехода, страница слушает это событие
   const goTab = (e: React.MouseEvent, l: NavLink) => {
     if (l.tab && pathname === '/quests') {
       e.preventDefault();
-      window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: l.tab }));
       window.history.replaceState(null, '', l.href);
+      window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: l.tab }));
     }
   };
   useEffect(() => {
@@ -108,7 +115,7 @@ export default function Navbar() {
                 href={l.href}
                 onClick={e => goTab(e, l)}
                 className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap"
-                style={pathname === l.href.split('?')[0] && (!l.tab || l.tab === 'catalog') ? activeStyle : idleStyle}
+                style={isOn(l) ? activeStyle : idleStyle}
               >
                 {l.label}
               </Link>
@@ -274,7 +281,7 @@ export default function Navbar() {
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex"
           style={{ background: 'rgba(20,21,35,0.99)', borderTop: '1px solid rgba(255,255,255,0.08)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {links.map(l => {
-            const on = pathname === l.href.split('?')[0] && (!l.tab || l.tab === 'catalog');
+            const on = isOn(l);
             return (
               <Link key={l.href} href={l.href} onClick={e => goTab(e, l)}
                 className="flex-1 py-3 text-center text-xs font-medium"

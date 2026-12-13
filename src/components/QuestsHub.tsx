@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, MyQuest, Quest, peekGet } from '@/lib/api';
 import PageHead from '@/components/PageHead';
 import QuestFilter from '@/components/QuestFilter';
@@ -22,6 +22,8 @@ function tabFromUrl(): Tab {
 /** Страница «Квесты» для вошедшего игрока: каталог игр и квестов + «Мои квесты». Взять и сдать квест можно прямо на сайте. */
 export default function QuestsHub() {
   const [tab, setTab] = useState<Tab>(tabFromUrl);
+  const tabRef = useRef(tab);
+  useEffect(() => { tabRef.current = tab; }, [tab]);
   const [quests, setQuests] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests'));
   const [games, setGames] = useState<string[]>(() => peekGet<string[]>('/api/quests/games') ?? []);
   const [mine, setMine] = useState<MyQuest[] | null>(() => peekGet<MyQuest[]>('/api/quests/mine'));
@@ -39,7 +41,7 @@ export default function QuestsHub() {
   useEffect(() => {
     const on = (e: Event) => {
       const t = (e as CustomEvent<string>).detail as Tab;
-      if (TABS.includes(t)) { setTab(t); if (t !== 'sponsored') refresh(); }
+      if (TABS.includes(t) && t !== tabRef.current) { setTab(t); if (t !== 'sponsored') refresh(); }
     };
     window.addEventListener('egc:quests-tab', on);
     return () => window.removeEventListener('egc:quests-tab', on);
@@ -59,6 +61,7 @@ export default function QuestsHub() {
     const url = new URL(window.location.href);
     if (t === 'catalog') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
     window.history.replaceState(null, '', url);
+    window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
   }
 
   return (
