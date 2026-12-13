@@ -73,7 +73,7 @@ export default function ShopHub() {
       />
       {wallet && <Balances coins={wallet.coins} rubleUnits={rubles ? (wallet.sponsorCoins ?? 0) : null} />}
 
-      <div className="flex flex-wrap gap-1 p-1.5 rounded-2xl w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+      <div className="seg flex flex-wrap gap-1 w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {([['items', 'Товары'], ['mine', 'Мои заявки']] as const).map(([id, label]) => (
           <button key={id} onClick={() => switchTab(id)} className="px-3 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
             style={tab === id ? { background: 'var(--bg3)', color: 'var(--accent2)' } : { color: '#fff' }}>

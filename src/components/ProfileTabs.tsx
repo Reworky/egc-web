@@ -185,7 +185,7 @@ export default function ProfileTabs() {
   return (
     <div className="space-y-5">
       {/* Основные вкладки */}
-      <div className="inline-flex gap-1 p-1.5 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+      <div className="seg inline-flex gap-1" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {MAIN_TABS.map(t => (
           <button key={t.id} onClick={() => { setMain(t.id); setFilter(''); }}
             className="px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
