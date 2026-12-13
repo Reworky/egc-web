@@ -18,7 +18,6 @@ export default function QuestTile({ quest }: { quest: Quest }) {
           : quest.gameName === 'UGC'
             ? <span className="hm-chip">Контент</span>
             : quest.category && <span className="hm-chip">{quest.category}</span>}
-        {quest.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
         {st && (
           <span className="qs-state" style={{ color: STATUS_COLORS[st] }}>
             ● {st === 'DRAFT' && (quest.brawlAutoVerify || quest.externalAutoApprove) ? 'Авто-отслеживание' : STATUS_LABELS[st] ?? st}

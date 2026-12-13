@@ -98,7 +98,6 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
             {detail.sponsored && <span className="hm-chip">Спонсорский</span>}
             {detail.gameName === 'UGC' && <span className="hm-chip">Контент</span>}
             {detail.category && !detail.sponsored && detail.gameName !== 'UGC' && <span className="hm-chip">{detail.category}</span>}
-            {detail.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
             {status && (
               <span className="qs-state" style={{ color: STATUS_COLORS[status] }}>
                 ● {status === 'DRAFT' && (detail.brawlAutoVerify || detail.externalAutoApprove) ? 'Авто-отслеживание' : STATUS_LABELS[status] ?? status}

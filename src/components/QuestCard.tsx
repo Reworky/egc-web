@@ -6,7 +6,6 @@ export default function QuestCard({ quest }: { quest: Quest }) {
     <div className="hm-quest">
       <div className="hm-quest-top">
         {quest.category && <span className="hm-chip">{quest.category}</span>}
-        {quest.brawlAutoVerify && <span className="hm-chip auto">автопроверка</span>}
         {quest.highlightNew && <span className="hm-chip new">NEW</span>}
       </div>
       <h3>{quest.title}</h3>
