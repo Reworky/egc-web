@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { api, peekGet, Quest } from '@/lib/api';
+import { useRef, type ReactNode } from 'react';
+import { Quest } from '@/lib/api';
 import QuestTile from '@/components/QuestTile';
 import './quests-top.css';
 
@@ -44,9 +44,6 @@ const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quest
 
 /** Верх раздела «Квесты»: путь до вывода, «Лучшее для тебя» и «Продолжить». */
 export default function QuestsTop({ quests, platform, onPlatform }: { quests: Quest[]; platform: Platform; onPlatform: (p: Platform) => void }) {
-  const [sponsored, setSponsored] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests/sponsored'));
-  useEffect(() => { api.sponsoredQuests().then(setSponsored).catch(() => {}); }, []);
-  const spons = (sponsored ?? []).filter(q => !q.submissionStatus && !q.campaignClosed).slice(0, 10);
   const taken = quests.filter(q => q.submissionStatus === 'DRAFT' || q.submissionStatus === 'NEEDS_INFO');
   const best = quests
     .filter(q => !q.submissionStatus && !q.campaignClosed && q.gameName !== 'UGC')
@@ -66,12 +63,6 @@ export default function QuestsTop({ quests, platform, onPlatform }: { quests: Qu
       {taken.length > 0 && (
         <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>
           {taken.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
-        </Row>
-      )}
-
-      {spons.length > 0 && (
-        <Row title="Спонсоры и банки" action={<button type="button" className="qt-all" onClick={() => switchTab('sponsored')}>Смотреть все</button>}>
-          {spons.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
         </Row>
       )}
     </div>
