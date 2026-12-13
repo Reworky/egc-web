@@ -18,6 +18,14 @@ function QuestBanner({ src }: { src: string }) {
   return <img className="qs-banner" src={src} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />;
 }
 
+/** Шаги спонсорского квеста: пронумерованные строки из «Как получить» (требования), иначе из инструкции. */
+function parseSteps(requirements: string | null, instruction: string | null): string[] {
+  const numbered = (t: string | null) => (t ?? '').split('\n').map(l => l.trim()).map(l => l.match(/^(\d+)[.)]\s+(.+)$/)).filter((m): m is RegExpMatchArray => !!m).map(m => m[2]);
+  const fromReq = numbered(requirements);
+  if (fromReq.length > 0) return fromReq;
+  return numbered(instruction);
+}
+
 /** Содержимое квеста. Целой страницей (/quests/ID) или окном поверх списка (modal). */
 export default function QuestView({ id, modal = false, onClose }: { id: string; modal?: boolean; onClose?: () => void }) {
   const [tab, setTab] = useState<'rewards' | 'details'>('rewards');
@@ -95,6 +103,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
     : detail.sponsorReward ? `${(detail.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`
     : ugcExcash ? 'до 1 500 ₽ за ролик'
     : `${ugcAll ? 'до 25 000' : detail.rewardCoins.toLocaleString('ru-RU')} EXC`;
+  const steps = detail.sponsored ? parseSteps(detail.requirements, detail.instruction) : [];
   const isDetails = !modal || tab === 'details';
   const isRewards = !modal || tab === 'rewards';
 
@@ -136,6 +145,14 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
             {tickets > 0 && <div className="qm-row"><span>Билеты колеса</span><b>+{tickets}</b></div>}
             {detail.egcPassBonusCoins > 0 && <div className="qm-row"><span>EGC Pass сверху</span><b>+{detail.egcPassBonusCoins.toLocaleString('ru-RU')} EXC</b></div>}
             {detail.autoVerifyTarget ? <div className="qm-row"><span>Прогресс</span><b>{detail.autoVerifyProgress ?? 0} / {detail.autoVerifyTarget}</b></div> : null}
+            {steps.length > 0 && (
+              <div className="qm-steps">
+                <h2 className="qs-h">Шаги</h2>
+                {steps.map((t, i) => (
+                  <div key={i} className="qm-step"><i>{i + 1}</i><span><QuestText text={t} /></span></div>
+                ))}
+              </div>
+            )}
             {detail.sponsored && <SponsorDescription part="rewards" text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />}
             {detail.durationDays > 0 && <div className="qm-row"><span>Срок на выполнение</span><b>{detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</b></div>}
           </div>
