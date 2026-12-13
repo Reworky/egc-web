@@ -40,7 +40,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
   const href = `/quests/${q.id}`;
   const status = (
     <div className="sp-meta">
-      {!skin && <span>Срок {q.durationDays === 1 ? '24 ч' : `${q.durationDays} дн`}</span>}
+      {!skin && q.durationDays > 0 && <span>Срок {q.durationDays === 1 ? '24 ч' : `${q.durationDays} дн`}</span>}
       {q.channelCheck && q.seatsLeft != null && <span>Осталось мест: {q.seatsLeft}</span>}
       {st && <span>{STATUS_LABELS[st] ?? st}</span>}
     </div>

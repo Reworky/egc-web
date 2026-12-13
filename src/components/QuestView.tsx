@@ -107,7 +107,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
           <h1 className="font-heading" style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
           <QuestReward q={{ ...detail, ugcExcash }} />
           <div className="qs-meta">
-            <span>Срок {detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</span>
+            {detail.durationDays > 0 && <span>Срок {detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</span>}
             {detail.platform && <span>{detail.platform}</span>}
             {detail.expiresAt && status === 'DRAFT' && <span>Действует до {formatQuestTime(detail.expiresAt)}</span>}
           </div>

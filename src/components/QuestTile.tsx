@@ -28,7 +28,7 @@ export default function QuestTile({ quest }: { quest: Quest }) {
       {quest.description && <p>{quest.description}</p>}
       <QuestReward q={quest} />
       <div className="qs-meta">
-        <span>Срок {quest.durationDays === 1 ? '24 ч' : `${quest.durationDays} дн`}</span>
+        {quest.durationDays > 0 && <span>Срок {quest.durationDays === 1 ? '24 ч' : `${quest.durationDays} дн`}</span>}
         {quest.platform && <span>{quest.platform}</span>}
       </div>
     </Link>
