@@ -19,3 +19,7 @@
 .bal-pill.rub i { color: #f5c35a; }
 @media (max-width: 420px) { .bal-card b { font-size: 21px; } .bal-card { padding: 12px 14px; } }
 @media (max-width: 767px) { body.egc-bottom-nav main { padding-bottom: 64px; } }
+.bal-pop { position: absolute; right: 0; top: calc(100% + 8px); width: 300px; z-index: 60; padding: 14px 16px; border-radius: 16px; background: rgba(28,29,48,.99); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.bal-pop-title { display: block; color: #fff; font-size: 15px; margin-bottom: 4px; }
+.bal-pop-note { font-size: 12px; color: var(--muted); margin: 10px 0; }
+@media (max-width: 767px) { .bal-pop { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; } }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
+import { openQuestFromClick } from '@/lib/questModal';
 import { GAME_BANNERS } from '@/lib/gameBanners';
 import { STATUS_LABELS } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
@@ -51,7 +52,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
     const withMoney = q.bonusItem!.includes('или скин');
     const rub = q.sponsorReward ? Math.round(q.rewardCoins / 100) : 0;
     return (
-      <Link href={href} className={`sp-card${st ? ' taken' : ''}`}>
+      <Link href={href} onClick={e => openQuestFromClick(e, q.id)} className={`sp-card${st ? ' taken' : ''}`}>
         <div className="sp-card-h">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="sp-skin" src={`/sponsored/skins/${q.partnerKey}.webp`} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
@@ -71,7 +72,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
 
   const r = rewardText(q);
   return (
-    <Link href={href} className={`sp-card${st ? ' taken' : ''}`}>
+    <Link href={href} onClick={e => openQuestFromClick(e, q.id)} className={`sp-card${st ? ' taken' : ''}`}>
       <div className="sp-card-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cardImage(q, cat)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />

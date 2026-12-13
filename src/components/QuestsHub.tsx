@@ -7,7 +7,8 @@ import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
 import SponsorTab from '@/components/SponsorTab';
-import QuestsTop from '@/components/QuestsTop';
+import QuestModal from '@/components/QuestModal';
+import QuestsTop, { matchPlatform, type Platform } from '@/components/QuestsTop';
 import LeaderboardTabs from '@/components/LeaderboardTabs';
 
 type Tab = 'catalog' | 'sponsored' | 'mine';
@@ -29,6 +30,7 @@ export default function QuestsHub() {
   const [games, setGames] = useState<string[]>(() => peekGet<string[]>('/api/quests/games') ?? []);
   const [mine, setMine] = useState<MyQuest[] | null>(() => peekGet<MyQuest[]>('/api/quests/mine'));
   const [failed, setFailed] = useState(false);
+  const [platform, setPlatform] = useState<Platform>('all');
 
   const refresh = useCallback(() => {
     api.questsFor().then(q => { setQuests(q); setFailed(false); }).catch(() => setFailed(true));
@@ -49,7 +51,7 @@ export default function QuestsHub() {
   }, [refresh]);
 
   // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
-  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored);
+  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform));
   const gameList = games.filter(g => g !== 'UGC');
   const auto = list.filter(q => q.brawlAutoVerify).length;
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
@@ -98,7 +100,7 @@ export default function QuestsHub() {
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
           <>
-            <QuestsTop quests={list} />
+            <QuestsTop quests={list} platform={platform} onPlatform={setPlatform} />
             <QuestFilter quests={list} games={gameList} />
           </>
         )
@@ -113,6 +115,7 @@ export default function QuestsHub() {
         </section>
       )}
 
+      <QuestModal onClosed={refresh} />
     </div>
   );
 }

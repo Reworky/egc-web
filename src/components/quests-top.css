@@ -12,3 +12,13 @@
 .qs-mine-ghead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; color: #fff; }
 .qs-mine-ghead b { font-size: 17px; }
 .qs-mine-ghead span { font-size: 12px; color: var(--muted); }
+.qt-rowhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+.qt-rowhead .qt-h { margin: 0; }
+.qt-arrows { display: flex; gap: 6px; align-items: center; }
+.qt-arrows button { width: 32px; height: 32px; border-radius: 50%; background: var(--bg3); color: #fff; border: 1px solid var(--border); font-size: 18px; line-height: 1; cursor: pointer; }
+.qt-arrows .qt-all { width: auto; height: auto; border-radius: 0; background: none; border: 0; font-size: 13px; color: var(--accent2); margin-right: 8px; }
+.qt-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: none; }
+.qt-row::-webkit-scrollbar { display: none; }
+.qt-cell { flex: 0 0 min(280px, 78vw); scroll-snap-align: start; display: flex; }
+.qt-cell > * { width: 100%; }
+.qt-filter { display: flex; gap: 8px; flex-wrap: wrap; }

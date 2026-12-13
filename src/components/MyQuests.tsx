@@ -4,6 +4,7 @@ import './quests-top.css';
 import { useState } from 'react';
 import Link from 'next/link';
 import { api, MyQuest } from '@/lib/api';
+import { openQuestFromClick } from '@/lib/questModal';
 import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime } from '@/lib/quests';
 
 const FILTERS = [
@@ -78,7 +79,7 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
             return (
               <div key={m.submissionId} className="qs-mine-row">
                 <div className="qs-mine-main">
-                  <Link href={`/quests/${m.questId}`} className="qs-mine-title">{m.title}</Link>
+                  <Link href={`/quests/${m.questId}`} onClick={e => openQuestFromClick(e, m.questId)} className="qs-mine-title">{m.title}</Link>
                   <div className="qs-meta">
                     <span>{m.gameName}</span>
                     {m.category && <span>{m.category}</span>}
@@ -99,7 +100,7 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
                     {m.ugcExcash ? 'до 1 500 ₽' : m.bankRewardRub > 0 ? `${m.bankRewardRub.toLocaleString('ru-RU')} ₽` : m.sponsorReward ? `${(m.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽` : `${m.rewardCoins.toLocaleString('ru-RU')} EXC`}
                   </span>
                   <div className="qs-mine-btns">
-                    <Link href={`/quests/${m.questId}`} className="hm-pill">Открыть</Link>
+                    <Link href={`/quests/${m.questId}`} onClick={e => openQuestFromClick(e, m.questId)} className="hm-pill">Открыть</Link>
                     {CANCELABLE_STATUSES.includes(m.status) && <button type="button" className="qs-cancel-btn" onClick={() => cancel(m)}>Отменить</button>}
                   </div>
                 </div>

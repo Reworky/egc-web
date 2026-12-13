@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
-import Balances from '@/components/Balances';
+import BalancePopover from '@/components/BalancePopover';
 
 // Гостю: презентация клуба. Игроку: рабочие разделы кабинета.
 const guestLinks: NavLink[] = [
@@ -127,7 +127,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <span className="hidden lg:inline-flex">
-                  <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
+                  <BalancePopover />
                 </span>
                 <div className="relative" onClick={e => e.stopPropagation()}>
                   <button onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen}
@@ -159,7 +159,7 @@ export default function Navbar() {
           <div className="flex md:hidden items-center gap-2">
             {user ? (
               <>
-              <Balances variant="pills" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
+              <BalancePopover />
               <Link href="/profile"
                 className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                 style={{ background: 'linear-gradient(135deg, var(--accent), var(--pink))' }}

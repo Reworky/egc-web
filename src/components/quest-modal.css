@@ -1,0 +1,7 @@
+.qm-back { position: fixed; inset: 0; z-index: 80; background: rgba(8, 9, 18, .78); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.qm-box { position: relative; width: 100%; max-width: 640px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+.qm-x { position: absolute; top: 10px; right: 14px; font-size: 26px; line-height: 1; color: var(--muted); background: none; border: 0; cursor: pointer; z-index: 2; }
+.qm-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg3); }
+.qm-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-size: 14px; font-weight: 700; color: #fff; background: none; border: 0; cursor: pointer; }
+.qm-tabs button.on { background: var(--bg2); color: var(--accent2); }
+@media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { max-height: 92vh; border-radius: 20px 20px 0 0; } }
