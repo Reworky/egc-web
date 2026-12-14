@@ -10,6 +10,7 @@ import ScrollRevealInit from '@/components/ScrollRevealInit';
 import RouteGuard from '@/components/RouteGuard';
 import SiteFooter from '@/components/SiteFooter';
 import { AuthProvider } from '@/lib/useAuth';
+import YandexMetrika from '@/components/YandexMetrika';
 
 const SITE_URL = 'https://egc-club.online';
 const SITE_TITLE = 'EXPERIENCE GAMING CLUB';
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script src="https://yandex.ru/ads/system/context.js" strategy="lazyOnload" async />
       </head>
       <body className="min-h-full flex flex-col">
+        <YandexMetrika />
         <AuthProvider>
           <Navbar />
           <ScrollRevealInit />

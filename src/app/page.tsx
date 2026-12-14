@@ -7,12 +7,11 @@ import GameBanner from '@/components/GameBanner';
 import ShopShowcase from '@/components/ShopShowcase';
 import TrustStats from '@/components/TrustStats';
 import HeroArt from '@/components/HeroArt';
+import TgLink from '@/components/TgLink';
 
 export const revalidate = 60;
 
-const BOT_URL = 'https://t.me/invitetogamebot';
 // Метки источника трафика: бот (handleStart) считает клики и регистрации по src_<код>, коды заводятся в «Трафик»
-const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 const FAQ = [
   { q: 'Это правда бесплатно?', a: 'Да. Вступить и играть в клубе бесплатно, регистрация проходит через Telegram. За регистрацию бот сразу начисляет 200 EXC стартового капитала.' },
   { q: 'Что такое EXC?', a: 'Внутренняя валюта клуба. EXC начисляются за выполненные квесты сразу после засчёта. Их можно потратить в магазине клуба на донат и награды. Условия обмена описаны в правилах клуба.' },
@@ -69,7 +68,7 @@ export default async function Home() {
               Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> — внутреннюю валюту клуба. Трать её в магазине наград. Бесплатно
             </p>
             <div className="hm-cta-row">
-              <a href={botLink('site_hero')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
+              <TgLink src="site_hero" className="hm-btn hm-btn-main">Открыть в Telegram</TgLink>
               <Link href="/profile" className="hm-btn hm-btn-ghost">Войти на сайт</Link>
             </div>
           </div>
@@ -205,7 +204,7 @@ export default async function Home() {
         <h2 className="font-heading">Готов начать?</h2>
         <p>Открой бота, пройди регистрацию и забери первый квест: награда видна до старта. Если ты уже в клубе, войди на сайт через Telegram.</p>
         <div className="hm-cta-row">
-          <a href={botLink('site_final')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
+          <TgLink src="site_final" className="hm-btn hm-btn-main">Открыть в Telegram</TgLink>
           <Link href="/profile" className="hm-btn hm-btn-ghost">Войти на сайт</Link>
         </div>
       </section>

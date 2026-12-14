@@ -18,7 +18,7 @@ export default function SiteFooter() {
       <nav className="ft-links max-w-6xl mx-auto px-4" aria-label="Документы">
         <Link href="/contacts">Контакты</Link>
         <Link href="/terms">Пользовательское соглашение</Link>
-        <Link href="/rules">Правила выплат</Link>
+        <Link href="/rules">Правила клуба</Link>
         <Link href="/privacy">Политика конфиденциальности</Link>
       </nav>
       <nav className="ft-partners max-w-6xl mx-auto px-4" aria-label="Партнёрам">
