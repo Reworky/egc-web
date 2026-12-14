@@ -77,7 +77,7 @@ export default async function Home() {
       </section>
 
       {/* ── Три цифры доверия ── */}
-      {stats && <TrustStats players={stats.totalPlayers} />}
+      {stats && <TrustStats players={stats.totalPlayers} games={showcase.length} quests={quests.length} shop={shopItems.length + cs2Cases.length} />}
 
 
       {/* ── Как это работает ── */}

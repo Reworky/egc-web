@@ -16,6 +16,7 @@ const BANNERS: Record<string, string> = {
   'PUBG Mobile|UC': '/shop/pubg-mobile-uc.jpg',
   'CS2|Пополнение Steam': '/shop/steam-balance.jpg?v=2',
   'CS2|Кейсы': '/shop/cs2-cases.jpg?v=2',
+  'CS2|Скины': '/shop/cs2-skins.jpg?v=2',
   'Brawl Stars|Brawl Pass': '/shop/brawl-pass.jpg?v=2',
   'Clash Royale|Пропуски': '/shop/cr-pass.jpg?v=2',
   'Clash of Clans|Gold Pass': '/shop/coc-gold.jpg?v=2',
@@ -53,6 +54,12 @@ function buildCards(items: RewardItem[], cases: Cs2Case[]): Card[] {
   if (cases.length) {
     const kinds = map.get('CS2') ?? new Map<string, boolean>();
     kinds.set('Кейсы', false);
+    map.set('CS2', kinds);
+  }
+  // Скины CS2 продаются отдельным разделом (категория «CS2 скины» в каталоге наград)
+  if (items.some(it => it.category === 'CS2 скины')) {
+    const kinds = map.get('CS2') ?? new Map<string, boolean>();
+    kinds.set('Скины', false);
     map.set('CS2', kinds);
   }
   for (const [name, extra] of Object.entries(EXTRA_KINDS)) {
