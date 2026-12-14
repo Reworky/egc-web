@@ -30,9 +30,9 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: SITE_TITLE,
     description: SITE_DESC,
-    images: [{ url: '/hero-exi.webp', width: 1300, height: 1114, alt: 'Экси, маскот клуба EGC' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Экси, маскот клуба EGC' }],
   },
-  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESC, images: ['/hero-exi.webp'] },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESC, images: ['/og.png'] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
