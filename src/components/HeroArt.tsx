@@ -2,47 +2,30 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-interface FeedItem { amountText?: string; rub: number; method: string; minutesAgo: number }
-type Kind = 'sbp' | 'stars' | 'gems' | 'ton';
+type Kind = 'gems' | 'pass' | 'gold' | 'case';
 interface Variant { amount: string; note: string }
 
 const TICK_MS = 2800;
 
-/** Четыре способа получить деньги или награду: по одному уведомлению на способ, чтобы на картинке были видны все варианты вывода. */
+/** Четыре уведомления «получено из магазина клуба»: гемы, пропуск, игровой набор и кейс. Названия только того, что реально есть в магазине. */
 const KINDS: { kind: Kind; label: string; tone: 'green' | 'gold' | 'cyan' | 'blue'; fallback: Variant[] }[] = [
-  { kind: 'gems', label: 'гемы в игру из магазина', tone: 'cyan', fallback: [{ amount: '+30 гемов', note: 'за EXC' }, { amount: '+80 гемов', note: 'за EXC' }] },
+  { kind: 'gems', label: 'гемы в игру из магазина', tone: 'cyan', fallback: [{ amount: '+30 гемов', note: 'за EXC' }, { amount: '+80 гемов', note: 'за EXC' }, { amount: '+170 гемов', note: 'за EXC' }] },
+  { kind: 'pass', label: 'пропуск получен', tone: 'gold', fallback: [{ amount: 'Brawl Pass', note: 'Brawl Stars' }, { amount: 'Mini Pass', note: 'Clash Royale' }, { amount: 'Brawl Pass +Plus', note: 'Brawl Stars' }] },
+  { kind: 'gold', label: 'игровой набор получен', tone: 'blue', fallback: [{ amount: 'Gold Pass', note: 'Clash of Clans' }, { amount: '+60 UC', note: 'PUBG Mobile' }] },
+  { kind: 'case', label: 'кейс из магазина', tone: 'green', fallback: [{ amount: 'Кейс CS2', note: 'за EXC' }, { amount: 'Кейс CS2', note: 'получен' }] },
 ];
 
-function ago(m: number): string {
-  if (m < 1) return 'только что';
-  if (m < 60) return `${m} мин назад`;
-  if (m < 1440) return `${Math.floor(m / 60)} ч назад`;
-  return `${Math.floor(m / 1440)} д назад`;
-}
-
-/** Варианты по способу: сначала настоящие суммы из публичной ленты выплат (без повторов), потом запасной пример, чтобы уведомление было всегда. */
-function variantsFor(kind: Kind, feed: FeedItem[]): Variant[] {
-  const spec = KINDS.find(k => k.kind === kind)!;
-  const seen = new Set<string>();
-  const real: Variant[] = [];
-  for (const p of feed) {
-    if (p.method !== kind) continue;
-    const raw = (p.amountText ?? `${p.rub} ₽`).replace('~', '');
-    if (seen.has(raw)) continue;
-    seen.add(raw);
-    real.push({ amount: `+${raw}`, note: ago(p.minutesAgo) });
-  }
-  const extra = spec.fallback.filter(f => !seen.has(f.amount.replace('+', '')));
-  return [...real.slice(0, 3), ...extra].slice(0, 3);
+function variantsFor(kind: Kind): Variant[] {
+  return KINDS.find(k => k.kind === kind)!.fallback;
 }
 
 function KindIcon({ kind }: { kind: Kind }) {
   const p = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   const icons: Record<Kind, ReactNode> = {
-    sbp: <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18" />,
-    stars: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />,
     gems: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18" /></>,
-    ton: <><path d="M12 3l8 4v6c0 4-3.4 6.6-8 8-4.6-1.4-8-4-8-8V7z" /><path d="M12 8v8M9 11l3-3 3 3" /></>,
+    pass: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />,
+    gold: <><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 14h16M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0" /></>,
+    case: <><path d="M3 8l9-5 9 5v8l-9 5-9-5z" /><path d="M3 8l9 5 9-5M12 13v8" /></>,
   };
   return <svg {...p}>{icons[kind]}</svg>;
 }
@@ -70,7 +53,7 @@ export default function HeroArt() {
   const slots = KINDS.map((spec, s) => {
     // тик, на котором этот слот обновлялся в последний раз: слоты обновляются по очереди, каждый раз с новой суммой
     const last = still ? s : Math.max(tick - ((((tick - s) % n) + n) % n), s);
-    const variants = variantsFor(spec.kind, []);
+    const variants = variantsFor(spec.kind);
     const round = Math.floor(last / n);
     return { spec, v: variants[round % variants.length], key: `${s}-${last}` };
   });
