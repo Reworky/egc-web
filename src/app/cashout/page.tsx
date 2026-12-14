@@ -413,12 +413,11 @@ export default function CashoutPage() {
             <div className="flex flex-col items-center gap-2">
               <span className="text-sm" style={{ color: 'var(--muted)' }}>{wallet.excConvert ? 'Что показать' : 'Откуда выводим'}</span>
               <div className="grid grid-cols-2 gap-2 w-full max-w-md">
-                {([['exc', 'EXC', wallet.coins.toLocaleString('ru')], ['rubles', 'Рубли', money(rubBalance)]] as const).map(([id, title, sub]) => (
+                {([['exc', 'EXC'], ['rubles', 'Рубли']] as const).map(([id, title]) => (
                   <button key={id} type="button" aria-pressed={source === id} onClick={() => setPicked(id)}
                     className="rounded-2xl px-4 py-3 text-center transition-colors"
                     style={{ background: source === id ? 'var(--bg3)' : 'var(--bg2)', border: `1px solid ${source === id ? 'var(--accent)' : 'var(--border)'}` }}>
                     <div className="font-bold text-white">{title}</div>
-                    <div className="text-sm" style={{ color: 'var(--muted)' }}>{sub}</div>
                   </button>
                 ))}
               </div>
