@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { api, Wallet, Withdrawal, StarsItem, TonQuote } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import { DataTable, RelDate, StatusBadge } from '@/components/ProfileTabs';
@@ -281,8 +282,9 @@ function Modal({ title, onClose, children, center }: { title: string; onClose: (
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+  // Через портал: блок страницы имеет свой слой (z-index), и подвал иначе рисуется поверх окна
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"
       style={{ background: 'rgba(5,5,12,0.82)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
       <div className="hm-panel w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4" style={{ background: '#12122a', backdropFilter: 'none' }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-4">
@@ -291,7 +293,8 @@ function Modal({ title, onClose, children, center }: { title: string; onClose: (
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
