@@ -1,52 +1,32 @@
 import Link from 'next/link';
 import { api, Quest, RewardItem, Cs2Case } from '@/lib/api';
-import { CHANNEL_URL, PAYOUTS_URL } from '@/lib/contacts';
-import PayoutFeed from '@/components/PayoutFeed';
+import { CHANNEL_URL } from '@/lib/contacts';
 import LeaderboardTabs from '@/components/LeaderboardTabs';
-import Reviews from '@/components/Reviews';
 import HomeSwitch from '@/components/HomeSwitch';
 import GameBanner from '@/components/GameBanner';
 import ShopShowcase from '@/components/ShopShowcase';
 import TrustStats from '@/components/TrustStats';
 import HeroArt from '@/components/HeroArt';
-import ClubEarnings from '@/components/ClubEarnings';
 
 export const revalidate = 60;
 
 const BOT_URL = 'https://t.me/invitetogamebot';
 // Метки источника трафика: бот (handleStart) считает клики и регистрации по src_<код>, коды заводятся в «Трафик»
 const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
-const REVIEWS_URL = 'https://t.me/egc_payouts';
-// Цель первого вывода и стартовый бонус: те же числа, что в боте (WalletController.MIN_WITHDRAWAL, WELCOME_BONUS_EXC)
-const FIRST_WITHDRAWAL_EXC = 5000;
-const WELCOME_BONUS_EXC = 200;
-
 const FAQ = [
   { q: 'Это правда бесплатно?', a: 'Да. Вступить и играть в клубе бесплатно, регистрация проходит через Telegram. За регистрацию бот сразу начисляет 200 EXC стартового капитала.' },
-  { q: 'Что такое EXC?', a: 'Внутренняя валюта клуба. EXC начисляются за выполненные квесты сразу после засчёта. Их можно потратить в магазине на донат и награды или вывести деньгами: по номиналу 100 EXC = 1 ₽, итоговая сумма зависит от курса фонда, он виден в боте перед заявкой.' },
-  { q: 'Где платят рублями?', a: 'За часть спонсорских квестов, например банковские. Награда в рублях указана в карточке квеста.\n\nРубли лежат на отдельном балансе. Вывод по курсу 100%, без месячного лимита, от 50 ₽, только целыми рублями. Рубли и EXC выводятся раздельно.' },
-  { q: 'Как выводятся деньги?', a: 'EXC можно вывести на карту по СБП, в Telegram Stars или в GRAM. Актуальные лимиты и курс всегда показывает бот, а последние выплаты видны выше на этой странице.' },
+  { q: 'Что такое EXC?', a: 'Внутренняя валюта клуба. EXC начисляются за выполненные квесты сразу после засчёта. Их можно потратить в магазине клуба на донат и награды. Условия обмена описаны в правилах клуба.' },
   { q: 'Нужен ли пароль от игрового аккаунта?', a: 'Нет. Достаточно игрового тега или скриншота. Никому не передавай вход в аккаунт: ни клубу, ни «помощникам».' },
-  { q: 'Как быстро приходят деньги?', a: 'После заявки на вывод её проверяет администратор, затем выплата уходит выбранным способом. Статус заявки виден в боте, а готовые выплаты появляются в ленте выше.' },
   { q: 'Безопасны ли мои данные?', a: 'Мы работаем только с твоим Telegram-аккаунтом и игровым тегом. Пароли, коды подтверждения и вход в игровой аккаунт нам не нужны, и мы их никогда не просим.' },
   { q: 'Есть ли реферальная программа?', a: 'Да. Приглашай друзей по своей ссылке из раздела «Рефералы» в боте. Когда друг выполнит 3 квеста и проведёт 3 дня в клубе, ты получишь 2 500 EXC, а друг 3 000 EXC. Дальше ты получаешь 10% от EXC с его квестов, пока он активен (12% с EGC Pass).' },
-  { q: 'Что такое мини-апп?', a: 'Это клуб внутри Telegram: квесты и отчёты, профиль и рейтинг, магазин, вывод и рефералы в одном окне. Открывается кнопкой в боте после регистрации.' },
+  { q: 'Что такое мини-апп?', a: 'Это клуб внутри Telegram: квесты и отчёты, профиль и рейтинг, магазин и рефералы в одном окне. Открывается кнопкой в боте после регистрации.' },
   { q: 'Как связаться с поддержкой?', a: 'Напиши в раздел поддержки в боте: ответим там же. Если вопрос про сотрудничество, смотри страницу «Сотрудничество».' },
   { q: 'Квест не засчитался, что делать?', a: 'Подожди немного: автоматическая проверка идёт с небольшой задержкой, обычно несколько минут, а отчёты по скриншотам модератор смотрит до 24 часов. Если баланс не обновился дольше, напиши в поддержку в боте («Помощь» → «Поддержка») и укажи название квеста и время отправки.' },
   { q: 'Почему аккаунт могут заблокировать?', a: 'Чаще всего за мультиаккаунты: один человек — один аккаунт в клубе, один игровой аккаунт — одна привязка. Такие аккаунты блокируются, а EXC на них конфискуются. Если считаешь, что блокировка ошибочна, напиши в поддержку в боте.' },
   { q: 'Как проверяются квесты?', a: 'Часть квестов проверяется автоматически по игровому тегу, остальные подтверждаются скриншотом, который смотрит модератор.' },
 ];
 
-const STEPS = ['Берёшь квест', 'Выполняешь в игре', 'Получаешь EXC', 'Тратишь или выводишь'];
-
-/** Типичная награда за квест (медиана по обычным квестам): на ней считаем «путь до первой выплаты». */
-function typicalReward(quests: Quest[]): number {
-  const r = quests
-    .filter(q => !q.councilOnly && !q.sponsored && !q.externalAutoApprove && !q.campaignClosed && q.rewardCoins > 0)
-    .map(q => q.rewardCoins)
-    .sort((a, b) => a - b);
-  return r.length ? r[Math.floor(r.length / 2)] : 0;
-}
+const STEPS = ['Берёшь квест', 'Выполняешь в игре', 'Получаешь EXC', 'Тратишь в магазине клуба'];
 
 type GameShowcase = { name: string };
 
@@ -62,9 +42,6 @@ function showcaseGames(quests: Quest[], games: string[]): GameShowcase[] {
     .map(g => ({ name: g }));
 }
 
-const plural = (n: number, one: string, few: string, many: string) =>
-  n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many;
-
 export default async function Home() {
   const [stats, leaderboard, quests, games, shopItems, cs2Cases] = await Promise.all([
     api.stats().catch(() => null),
@@ -74,9 +51,7 @@ export default async function Home() {
     api.shopItems().catch(() => [] as RewardItem[]),
     api.cs2Cases().catch(() => [] as Cs2Case[]),
   ]);
-  const typical = typicalReward(quests);
   const showcase = showcaseGames(quests, games);
-  const questsToFirst = typical > 0 ? Math.ceil((FIRST_WITHDRAWAL_EXC - WELCOME_BONUS_EXC) / typical) : 0;
 
   const guest = (
     <div className="home-guest max-w-6xl mx-auto px-4 py-10">
@@ -86,12 +61,12 @@ export default async function Home() {
         <div className="hm-hero-glow" />
         <div className="hm-hero-grid relative">
           <div className="space-y-5">
-            <span className="hm-eyebrow"><i />Experience Gaming Club · вывод на карту, в Stars и GRAM</span>
+            <span className="hm-eyebrow"><i />Experience Gaming Club · квесты, рейтинг, награды</span>
             <h1 className="font-gaming">
-              Играй в <em>свои игры</em>.<br />Клуб <em>платит</em> за квесты.
+              Играй в <em>свои игры</em>.<br />Проходи <em>квесты</em> клуба.
             </h1>
             <p className="text-lg sm:text-xl max-w-xl mx-auto" style={{ color: 'var(--muted)' }}>
-              Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong>, а за часть спонсорских квестов — <strong className="gradient-text-gold">рубли</strong>. Трать в магазине или выводи деньгами. Бесплатно
+              Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> — внутреннюю валюту клуба. Трать её в магазине наград. Бесплатно
             </p>
             <div className="hm-cta-row">
               <a href={botLink('site_hero')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
@@ -104,10 +79,6 @@ export default async function Home() {
 
       {/* ── Три цифры доверия ── */}
       {stats && <TrustStats players={stats.totalPlayers} />}
-
-
-      {/* ── Сколько зарабатывают ── */}
-      {stats && <ClubEarnings stats={stats} botUrl={botLink('site_earnings')} />}
 
 
       {/* ── Как это работает ── */}
@@ -126,20 +97,6 @@ export default async function Home() {
             </div>
           ))}
         </div>
-        {questsToFirst > 0 && (
-          <div className="hm-path">
-            <div className="hm-path-top">
-              <b>Путь до первой выплаты</b>
-              <span>≈ {questsToFirst} {plural(questsToFirst, 'квест', 'квеста', 'квестов')} по {typical.toLocaleString('ru')} EXC</span>
-            </div>
-            <div className="hm-path-bar" aria-hidden="true"><i /></div>
-            <div className="hm-path-scale">
-              <span>{WELCOME_BONUS_EXC} EXC в подарок</span>
-              <span>{FIRST_WITHDRAWAL_EXC.toLocaleString('ru')} EXC — можно выводить</span>
-            </div>
-            <p>Расчёт по типичной награде за квест сейчас. Реальный путь зависит от выбранных квестов и твоей активности.</p>
-          </div>
-        )}
       </section>
 
 
@@ -169,10 +126,6 @@ export default async function Home() {
       )}
 
 
-      {/* ── Выплаты ── */}
-      <PayoutFeed />
-
-
       {/* ── Магазин и награды ── */}
       {(shopItems.length > 0 || cs2Cases.length > 0) && (
         <section className="hm-section reveal">
@@ -187,20 +140,15 @@ export default async function Home() {
       )}
 
 
-      {/* ── Отзывы ── */}
-      <Reviews channelUrl={REVIEWS_URL} />
-
-
       {/* ── Сообщество ── */}
       <section className="hm-section reveal">
         <div className="hm-partner hm-community">
           <div>
             <h2 className="section-title">Мы в Telegram</h2>
-            <p>Новости и анонсы квестов в канале клуба, реальные выплаты и отзывы игроков в канале выплат.</p>
+            <p>Новости и анонсы квестов в канале клуба.</p>
           </div>
           <div className="hm-partner-btns">
             <a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Канал клуба</a>
-            <a href={PAYOUTS_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-ghost">Канал выплат</a>
           </div>
         </div>
       </section>
@@ -264,7 +212,7 @@ export default async function Home() {
 
 
       <p className="hm-disclaimer">
-        Награды и выплаты зависят от выполнения квестов и проверки результата, они не гарантируются. Суммы в рублях ориентировочные: курс вывода зависит от состояния фонда клуба. Цифры на странице обновляются автоматически.
+        Награды зависят от выполнения квестов и проверки результата и не гарантируются. Размер наград и условия могут меняться.
       </p>
 
     </div>

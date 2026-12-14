@@ -3,12 +3,10 @@
 import { useState } from 'react';
 import ShopHub from '@/components/ShopHub';
 import Friends from '@/components/Friends';
-import WheelPage from '@/app/wheel/page';
 
-type Tab = 'shop' | 'wheel' | 'friends';
+type Tab = 'shop' | 'friends';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'shop', label: 'Магазин' },
-  { id: 'wheel', label: 'Колесо' },
   { id: 'friends', label: 'Друзья' },
 ];
 
@@ -42,7 +40,6 @@ export default function RewardsHub() {
         </div>
       </div>
       {tab === 'shop' && <ShopHub />}
-      {tab === 'wheel' && <WheelPage />}
       {tab === 'friends' && <Friends />}
     </div>
   );

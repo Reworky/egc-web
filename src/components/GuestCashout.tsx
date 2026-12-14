@@ -10,7 +10,6 @@ const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 const METHODS = [
   { title: 'Рубли по СБП', sub: 'на карту любого банка', img: '/cashout/sbp.png', bg: '#ffffff', cover: false },
   { title: 'Telegram Stars', sub: 'по юзернейму в Telegram', img: '/cashout/stars.png', bg: '#ffffff', cover: false },
-  { title: 'GRAM (TON)', sub: 'на адрес кошелька', img: '/cashout/ton.png', bg: '#ffffff', cover: false },
 ];
 
 const GAMES = [
@@ -37,10 +36,9 @@ export default function GuestCashout() {
       <section className="gc-hero">
         <div className="gc-mosaic" aria-hidden="true" />
         <div className="gc-hero-inner">
-          <h1 className="font-gaming">Зарегистрируйся и выводи <em>заработанное</em></h1>
+          <h1 className="font-gaming">Как получить и использовать <em>награды</em></h1>
           <p>
-            Выполняй квесты, получай <b>EXC</b> и <b>рубли</b> и выводи на карту по СБП, в Telegram Stars или GRAM.
-            Ещё их можно потратить в магазине.
+            Выполняй квесты и получай <b>EXC</b>. Их можно потратить в магазине клуба или обменять по условиям правил.
           </p>
           <div className="hm-cta-row">
             <a href={botLink('site_cashout')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>

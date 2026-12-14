@@ -10,7 +10,6 @@ import BalancePopover from '@/components/BalancePopover';
 // Гостю: презентация клуба. Игроку: рабочие разделы кабинета.
 const guestLinks: NavLink[] = [
   { href: '/',         label: 'Главная'     },
-  { href: '/cashout',  label: 'Вывод'       },
 ];
 // Игроку: как в привычных сервисах заработка - Заработать, Мои задания, Вывод, Награды (выпадающий список). Главная - по логотипу, профиль - по нику.
 type NavLink = { href: string; label: string; tab?: string };

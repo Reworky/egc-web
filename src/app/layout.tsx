@@ -13,7 +13,7 @@ import { AuthProvider } from '@/lib/useAuth';
 
 const SITE_URL = 'https://egc-club.online';
 const SITE_TITLE = 'EXPERIENCE GAMING CLUB';
-const SITE_DESC = 'Получай реальные деньги за игры: выполняй квесты, зарабатывай EXC, выводи деньги. Бесплатно';
+const SITE_DESC = 'Игровой клуб в Telegram: квесты по любимым играм, рейтинг игроков и магазин наград. Бесплатно';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

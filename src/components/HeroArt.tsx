@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { fetchPayoutsFeed } from '@/lib/payoutsFeed';
 
 interface FeedItem { amountText?: string; rub: number; method: string; minutesAgo: number }
 type Kind = 'sbp' | 'stars' | 'gems' | 'ton';
@@ -11,10 +10,7 @@ const TICK_MS = 2800;
 
 /** Четыре способа получить деньги или награду: по одному уведомлению на способ, чтобы на картинке были видны все варианты вывода. */
 const KINDS: { kind: Kind; label: string; tone: 'green' | 'gold' | 'cyan' | 'blue'; fallback: Variant[] }[] = [
-  { kind: 'sbp', label: 'выплата по СБП', tone: 'green', fallback: [{ amount: '+106 ₽', note: 'на карту' }] },
-  { kind: 'stars', label: 'вывод в Telegram Stars', tone: 'gold', fallback: [{ amount: '+50 Stars', note: 'на аккаунт Telegram' }] },
   { kind: 'gems', label: 'гемы в игру из магазина', tone: 'cyan', fallback: [{ amount: '+30 гемов', note: 'за EXC' }, { amount: '+80 гемов', note: 'за EXC' }] },
-  { kind: 'ton', label: 'вывод в GRAM (TON)', tone: 'blue', fallback: [{ amount: '+1.2 GRAM', note: 'на кошелёк' }] },
 ];
 
 function ago(m: number): string {
@@ -53,7 +49,6 @@ function KindIcon({ kind }: { kind: Kind }) {
 
 /** Арт первого экрана: Экси играет в телефон, вокруг по очереди вылетают четыре уведомления (СБП, звёзды, гемы, GRAM). Числа берутся из публичной ленты выплат, если способ в ней есть, иначе показывается пример. */
 export default function HeroArt() {
-  const [feed, setFeed] = useState<FeedItem[]>([]);
   const [tick, setTick] = useState(0);
   const still = useSyncExternalStore(
     cb => {
@@ -66,13 +61,6 @@ export default function HeroArt() {
   );
 
   useEffect(() => {
-    let alive = true;
-    fetchPayoutsFeed<{ items?: FeedItem[] }>()
-      .then(d => { if (alive && d?.items?.length) setFeed(d.items); });
-    return () => { alive = false; };
-  }, []);
-
-  useEffect(() => {
     if (still) return;
     const t = window.setInterval(() => setTick(v => v + 1), TICK_MS);
     return () => window.clearInterval(t);
@@ -82,7 +70,7 @@ export default function HeroArt() {
   const slots = KINDS.map((spec, s) => {
     // тик, на котором этот слот обновлялся в последний раз: слоты обновляются по очереди, каждый раз с новой суммой
     const last = still ? s : Math.max(tick - ((((tick - s) % n) + n) % n), s);
-    const variants = variantsFor(spec.kind, feed);
+    const variants = variantsFor(spec.kind, []);
     const round = Math.floor(last / n);
     return { spec, v: variants[round % variants.length], key: `${s}-${last}` };
   });
