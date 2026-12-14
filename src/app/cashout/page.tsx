@@ -283,8 +283,8 @@ function Modal({ title, onClose, children, center }: { title: string; onClose: (
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-      style={{ background: 'rgba(8,8,18,0.75)' }} onClick={onClose}>
-      <div className="hm-panel w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4" onClick={e => e.stopPropagation()}>
+      style={{ background: 'rgba(5,5,12,0.82)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
+      <div className="hm-panel w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4" style={{ background: '#12122a', backdropFilter: 'none' }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-4">
           <h2 className={`font-heading text-white${center ? ' flex-1 text-center pl-8' : ''}`} style={{ fontSize: '1.4rem', textTransform: 'none' }}>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Закрыть" className="text-2xl leading-none" style={{ color: 'var(--muted)' }}>×</button>
