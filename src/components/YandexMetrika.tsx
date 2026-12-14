@@ -1,8 +1,8 @@
 import Script from 'next/script';
 
-/** Яндекс Метрика: включается, когда в окружении задан NEXT_PUBLIC_YM_ID (номер счётчика). Без номера ничего не грузит. */
+/** Яндекс Метрика, счётчик 115069063 (номер публичный; NEXT_PUBLIC_YM_ID его переопределяет). */
 export default function YandexMetrika() {
-  const id = process.env.NEXT_PUBLIC_YM_ID;
+  const id = process.env.NEXT_PUBLIC_YM_ID || '115069063';
   if (!id || !/^\d+$/.test(id)) return null;
   return (
     <Script id="yandex-metrika" strategy="afterInteractive">{`

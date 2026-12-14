@@ -31,7 +31,7 @@ export default function TgLink({ src, className, children }: { src: string; clas
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     const code = campaignCode();
     if (code) e.currentTarget.href = `${BOT_URL}?start=src_yd_${code}`;
-    const id = Number(process.env.NEXT_PUBLIC_YM_ID);
+    const id = Number(process.env.NEXT_PUBLIC_YM_ID || '115069063');
     if (id && typeof window.ym === 'function') window.ym(id, 'reachGoal', 'tg_click');
   };
   return (
