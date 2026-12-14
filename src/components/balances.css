@@ -31,3 +31,11 @@ body .hm-pill { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-w
 body .hm-pill:hover { transform: none; background: var(--bg3); border-color: rgba(167, 139, 250, .45); }
 body .hm-pill.on { background: var(--bg3) !important; color: var(--accent2) !important; border-color: rgba(167, 139, 250, .55); box-shadow: none; }
 body .hm-search { border-radius: 999px; padding: 12px 20px; font-size: 14px; }
+
+.bal-rows { display: flex; flex-direction: column; gap: 8px; }
+.bal-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; background: rgba(124, 108, 242, .12); }
+.bal-row span { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #a99bff; }
+.bal-row b { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 1.4rem; color: #fff; }
+.bal-row.rub { background: rgba(217, 185, 119, .12); }
+.bal-row.rub span { color: #d9b977; }
+.bal-row.rub b { color: #f2d28a; }

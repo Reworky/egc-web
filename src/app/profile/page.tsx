@@ -29,21 +29,31 @@ const ICONS: Record<string, ReactNode> = {
   gear: <path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" />,
 };
 
-function Icon({ name }: { name: string }) {
-  return <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">{ICONS[name]}</svg>;
+function Icon({ name, size = 26 }: { name: string; size?: number }) {
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">{ICONS[name]}</svg>;
 }
 
-function StatTile({ icon, value, label }: { icon: string; value: ReactNode; label: string }) {
+function StatTile({ icon, label, value, lines }: { icon: string; label: string; value?: ReactNode; lines?: [string, string][] }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
-      <div className="shrink-0 flex items-center justify-center rounded-xl"
-        style={{ width: 48, height: 48, background: 'var(--bg3)', color: 'var(--accent2)' }}>
-        <Icon name={icon} />
+    <div className="hm-panel flex flex-col gap-3 min-w-0" style={{ padding: 16 }}>
+      <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--muted)' }}>
+        <span className="shrink-0 flex items-center justify-center rounded-lg" style={{ width: 30, height: 30, background: 'var(--bg3)', color: 'var(--accent2)' }}>
+          <Icon name={icon} size={18} />
+        </span>
+        {label}
       </div>
-      <div className="min-w-0">
+      {lines ? (
+        <div className="space-y-1">
+          {lines.map(([name, v], i) => (
+            <div key={name} className="flex items-baseline justify-between gap-3">
+              <span className="text-xs" style={{ color: 'var(--muted)' }}>{name}</span>
+              <span className={i === 0 ? 'gradient-text-gold' : ''} style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: '1.25rem', color: i === 0 ? undefined : '#f2d28a' }}>{v}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
         <div className="gradient-text-gold" style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.1 }}>{value}</div>
-        <div className="text-sm" style={{ color: 'var(--muted)' }}>{label}</div>
-      </div>
+      )}
     </div>
   );
 }
@@ -154,10 +164,10 @@ export default function ProfilePage() {
 
       {/* Карточки: профиль + статистика */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="hm-panel flex items-center gap-4 sm:gap-6">
-          <Avatar nickname={user.nickname} hasAvatar={!!user.hasAvatar} frameColor={user.avatarFrameColor || '#7c3aed'} />
-          <div className="min-w-0 flex-1 space-y-3">
-            <div>
+        <div className="hm-panel space-y-4">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <Avatar nickname={user.nickname} hasAvatar={!!user.hasAvatar} frameColor={user.avatarFrameColor || '#7c3aed'} />
+            <div className="min-w-0 flex-1">
               <h2 className="font-heading truncate" style={{ fontSize: '1.7rem', color: '#fff', textTransform: 'none' }}>{user.nickname}</h2>
               {user.profileTitle && <p className="text-sm" style={{ color: 'var(--accent2)' }}>{user.profileTitle}</p>}
               <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
@@ -165,29 +175,32 @@ export default function ProfilePage() {
                   ? (joinedDays === 0 ? 'С нами с сегодняшнего дня' : `С нами ${joinedDays} ${plural(joinedDays, 'день', 'дня', 'дней')}`)
                   : user.country}
               </p>
-              <div className="mt-3 flex gap-2 flex-wrap">
-                <Link href="/cashout" className="hm-btn hm-btn-main">Вывод</Link>
-                <Link href="/rewards" className="hm-btn hm-btn-ghost">Награды</Link>
-              </div>
-              <div className="mt-3"><Balances coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} /></div>
             </div>
-            <div className="space-y-1.5">
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="font-bold" style={{ color: 'var(--accent2)' }}>Уровень {user.level} · {user.levelName}</span>
-                <span className="text-xs self-center" style={{ color: 'var(--muted)' }}>
-                  {nextXp ? `${(nextXp - user.xp).toLocaleString('ru')} XP до уровня` : 'Максимальный уровень'}
-                </span>
-              </div>
-              <div className="hm-xp"><i style={{ width: `${xpPercent}%` }} /></div>
+          </div>
+
+          <Balances variant="rows" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
+
+          <div className="flex gap-2">
+            <Link href="/cashout" className="hm-btn hm-btn-main flex-1 text-center">Вывод</Link>
+            <Link href="/rewards" className="hm-btn hm-btn-ghost flex-1 text-center">Награды</Link>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="font-bold" style={{ color: 'var(--accent2)' }}>Уровень {user.level} · {user.levelName}</span>
+              <span className="text-xs self-center" style={{ color: 'var(--muted)' }}>
+                {nextXp ? `${(nextXp - user.xp).toLocaleString('ru')} XP до уровня` : 'Максимальный уровень'}
+              </span>
             </div>
+            <div className="hm-xp"><i style={{ width: `${xpPercent}%` }} /></div>
           </div>
         </div>
 
-        <div className="hm-panel grid grid-cols-2 gap-x-4 gap-y-6 content-center">
-          <StatTile icon="wallet" value={<>{exc(user.totalEarnedExc)} <span style={{ fontSize: '1rem' }}>EXC</span>{(user.totalEarnedSponsor ?? 0) > 0 && <div style={{ fontSize: '1.1rem' }}>+ {money(user.totalEarnedSponsor!)}</div>}</>} label="Всего заработано" />
-          <StatTile icon="check" value={user.completedQuests} label="Выполнено квестов" />
-          <StatTile icon="users" value={user.invitedFriends ?? 0} label="Приглашено друзей" />
-          <StatTile icon="clock" value={<>{exc(user.earnedLast30DaysExc)} <span style={{ fontSize: '1rem' }}>EXC</span>{(user.earnedLast30DaysSponsor ?? 0) > 0 && <div style={{ fontSize: '1.1rem' }}>+ {money(user.earnedLast30DaysSponsor!)}</div>}</>} label="Заработано за 30 дней" />
+        <div className="grid grid-cols-2 gap-3 content-stretch">
+          <StatTile icon="wallet" label="Всего заработано" lines={[['EXC', exc(user.totalEarnedExc)], ...((user.totalEarnedSponsor ?? 0) > 0 ? [['Рубли', money(user.totalEarnedSponsor!)] as [string, string]] : [])]} />
+          <StatTile icon="clock" label="За 30 дней" lines={[['EXC', exc(user.earnedLast30DaysExc)], ...((user.earnedLast30DaysSponsor ?? 0) > 0 ? [['Рубли', money(user.earnedLast30DaysSponsor!)] as [string, string]] : [])]} />
+          <StatTile icon="check" label="Выполнено квестов" value={user.completedQuests} />
+          <StatTile icon="users" label="Приглашено друзей" value={user.invitedFriends ?? 0} />
         </div>
       </div>
 

@@ -48,7 +48,10 @@ export function RelDate({ value }: { value: string | null }) {
 type Col = { title: string; width: string };
 
 /** Таблица как в референсе: шапка + строки, на телефоне строки превращаются в карточки. */
-export function DataTable<T>({ cols, rows, render, empty }: {
+export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, emptyAction }: {
+  emptyHint?: string;
+  emptyHref?: string;
+  emptyAction?: string;
   cols: Col[];
   rows: T[] | null;
   render: (row: T) => ReactNode[];
@@ -60,7 +63,15 @@ export function DataTable<T>({ cols, rows, render, empty }: {
   const setPage = (n: number) => setPageState({ rows, page: n });
 
   if (!rows) return <div className="py-10 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>;
-  if (!rows.length) return <div className="py-10 text-center" style={{ color: 'var(--muted)' }}>{empty}</div>;
+  if (!rows.length) {
+    return (
+      <div className="py-10 text-center space-y-1">
+        <div className="font-bold text-white">{empty}</div>
+        {emptyHint && <p className="text-sm" style={{ color: 'var(--muted)' }}>{emptyHint}</p>}
+        {emptyHref && <div className="pt-3"><a href={emptyHref} className="hm-btn hm-btn-main">{emptyAction ?? 'Выбрать квест'}</a></div>}
+      </div>
+    );
+  }
 
   const pages = Math.ceil(rows.length / PAGE_SIZE);
   const slice = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -233,6 +244,8 @@ export default function ProfileTabs() {
             ]}
             rows={questRows}
             empty={main === 'started' ? 'Начатых квестов нет' : 'Квестов ещё не было'}
+            emptyHint="Возьми квест в каталоге, и он появится здесь"
+            emptyHref="/quests"
             render={s => [
               <div key="t">
                 <p className="font-medium text-white">{s.questTitle}</p>
