@@ -1,36 +1,20 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-type Kind = 'gems' | 'pass' | 'gold' | 'case';
-interface Variant { amount: string; note: string }
+interface Pic { src: string; alt: string }
 
 const TICK_MS = 2800;
 
-/** Четыре уведомления «получено из магазина клуба»: гемы, пропуск, игровой набор и кейс. Названия только того, что реально есть в магазине. */
-const KINDS: { kind: Kind; label: string; tone: 'green' | 'gold' | 'cyan' | 'blue'; fallback: Variant[] }[] = [
-  { kind: 'gems', label: 'гемы в игру из магазина', tone: 'cyan', fallback: [{ amount: '+30 гемов', note: 'за EXC' }, { amount: '+80 гемов', note: 'за EXC' }, { amount: '+170 гемов', note: 'за EXC' }] },
-  { kind: 'pass', label: 'пропуск получен', tone: 'gold', fallback: [{ amount: 'Brawl Pass', note: 'Brawl Stars' }, { amount: 'Mini Pass', note: 'Clash Royale' }, { amount: 'Brawl Pass +Plus', note: 'Brawl Stars' }] },
-  { kind: 'gold', label: 'игровой набор получен', tone: 'blue', fallback: [{ amount: 'Gold Pass', note: 'Clash of Clans' }, { amount: '+60 UC', note: 'PUBG Mobile' }] },
-  { kind: 'case', label: 'кейс из магазина', tone: 'green', fallback: [{ amount: 'Кейс CS2', note: 'за EXC' }, { amount: 'Кейс CS2', note: 'получен' }] },
+/** Четыре «вылетающих» карточки с картинками того, что игрок получает из магазина клуба: скины CS2, кейсы, UC и G-Coin PUBG. Только то, что есть в магазине. */
+const CS2 = (f: string, alt: string): Pic => ({ src: `/cs2/skins/${f}.jpg`, alt });
+const SLOTS: { tone: 'green' | 'gold' | 'cyan' | 'blue'; pics: Pic[] }[] = [
+  { tone: 'gold', pics: [CS2('fever_dream', 'Скин CS2'), CS2('moonrise', 'Скин CS2'), CS2('pit_viper', 'Скин CS2'), CS2('ticket_to_hell', 'Скин CS2')] },
+  { tone: 'blue', pics: [{ src: '/cs2/cases/fracture.jpg', alt: 'Кейс CS2' }, { src: '/cs2/cases/clutch.jpg', alt: 'Кейс CS2' }, { src: '/cs2/cases/gamma.jpg', alt: 'Кейс CS2' }, { src: '/cs2/cases/kilowatt.jpg', alt: 'Кейс CS2' }] },
+  { tone: 'gold', pics: [{ src: '/shop/pubg-mobile-uc.jpg', alt: 'UC для PUBG Mobile' }, { src: '/shop/pubg-pc-gcoin.jpg', alt: 'G-Coin для PUBG' }] },
+  { tone: 'green', pics: [CS2('tooth_fairy', 'Скин CS2'), CS2('alpine_camo', 'Скин CS2'), CS2('wintergreen', 'Скин CS2'), CS2('solitude', 'Скин CS2')] },
 ];
 
-function variantsFor(kind: Kind): Variant[] {
-  return KINDS.find(k => k.kind === kind)!.fallback;
-}
-
-function KindIcon({ kind }: { kind: Kind }) {
-  const p = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-  const icons: Record<Kind, ReactNode> = {
-    gems: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18" /></>,
-    pass: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />,
-    gold: <><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 14h16M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0" /></>,
-    case: <><path d="M3 8l9-5 9 5v8l-9 5-9-5z" /><path d="M3 8l9 5 9-5M12 13v8" /></>,
-  };
-  return <svg {...p}>{icons[kind]}</svg>;
-}
-
-/** Арт первого экрана: Экси играет в телефон, вокруг по очереди вылетают четыре уведомления (СБП, звёзды, гемы, GRAM). Числа берутся из публичной ленты выплат, если способ в ней есть, иначе показывается пример. */
 export default function HeroArt() {
   const [tick, setTick] = useState(0);
   const still = useSyncExternalStore(
@@ -49,13 +33,12 @@ export default function HeroArt() {
     return () => window.clearInterval(t);
   }, [still]);
 
-  const n = KINDS.length;
-  const slots = KINDS.map((spec, s) => {
-    // тик, на котором этот слот обновлялся в последний раз: слоты обновляются по очереди, каждый раз с новой суммой
+  const n = SLOTS.length;
+  const slots = SLOTS.map((spec, s) => {
+    // тик, на котором этот слот обновлялся в последний раз: слоты обновляются по очереди, каждый раз с новой картинкой
     const last = still ? s : Math.max(tick - ((((tick - s) % n) + n) % n), s);
-    const variants = variantsFor(spec.kind);
     const round = Math.floor(last / n);
-    return { spec, v: variants[round % variants.length], key: `${s}-${last}` };
+    return { spec, pic: spec.pics[round % spec.pics.length], key: `${s}-${last}` };
   });
 
   return (
@@ -64,10 +47,10 @@ export default function HeroArt() {
       <img src="/hero-exi.webp" alt="Экси, маскот клуба EGC, играет в телефон на кресле-мешке" width={1300} height={1114} fetchPriority="high" />
       <div className="hn-layer" aria-hidden="true">
         {slots.map((s, i) => (
-          <div key={s.key} className={`hn-chip hn-s${i} ${s.spec.tone}`}>
-            <i className="hn-ic"><KindIcon kind={s.spec.kind} /></i>
-            <b>{s.v.amount}</b>
-            <span>{s.spec.label}<small>{s.v.note}</small></span>
+          <div key={s.key} className={`hn-chip hn-pic hn-s${i} ${s.spec.tone}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.pic.src} alt="" width={480} height={360} loading="eager" />
+            <em>Получено</em>
           </div>
         ))}
       </div>
