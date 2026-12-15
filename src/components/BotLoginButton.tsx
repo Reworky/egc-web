@@ -83,9 +83,7 @@ export default function BotLoginButton() {
         <p style={{ color: 'var(--muted)' }}>
           Открой бота и нажми «Войти на сайт». Эта страница откроется сама, коды вводить не нужно.
         </p>
-      ) : (
-        <p style={{ color: 'var(--muted)' }}>Бот спросит подтверждение. Номер телефона и коды не нужны.</p>
-      )}
+      ) : null}
       {waiting && href && (
         <a href={href} target="_blank" rel="noopener noreferrer" className="hm-link">Открыть бота ещё раз</a>
       )}
