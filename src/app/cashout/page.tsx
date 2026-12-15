@@ -280,13 +280,20 @@ function Modal({ title, onClose, children, center }: { title: string; onClose: (
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Страница под окном не прокручивается: окно закреплено, нижняя панель не наезжает на него
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
   }, [onClose]);
   // Через портал: блок страницы имеет свой слой (z-index), и подвал иначе рисуется поверх окна
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 overscroll-contain"
       style={{ background: 'rgba(5,5,12,0.82)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
-      <div className="hm-panel w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4" style={{ background: '#12122a', backdropFilter: 'none' }} onClick={e => e.stopPropagation()}>
+      <div className="hm-panel w-full max-w-lg max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain space-y-4" style={{ background: '#12122a', backdropFilter: 'none', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-4">
           <h2 className={`font-heading text-white${center ? ' flex-1 text-center pl-8' : ''}`} style={{ fontSize: '1.4rem', textTransform: 'none' }}>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Закрыть" className="text-2xl leading-none" style={{ color: 'var(--muted)' }}>×</button>
