@@ -182,7 +182,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     return (
       <div className="qs-form">
         {detail.sponsored && <GoLink detail={detail} />}
-        <Status tone="wait">Ждём подтверждения от партнёра: отчёт отправлять не нужно</Status>
+        <Status tone="wait">Ждём подтверждения от партнёра</Status>
       </div>
     );
   }
