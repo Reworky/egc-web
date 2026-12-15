@@ -141,21 +141,15 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 const MAIN_TABS = [
   { id: 'earnings', label: 'Заработок' },
   { id: 'started', label: 'Начатые квесты' },
-] as const;
-
-const SUB_TABS = [
-  { id: 'quests', label: 'Квесты' },
-  { id: 'rewards', label: 'Награды' },
+  { id: 'purchases', label: 'Покупки' },
 ] as const;
 
 type MainTab = typeof MAIN_TABS[number]['id'];
-type SubTab = typeof SUB_TABS[number]['id'];
 
 const STARTED = new Set(['DRAFT', 'NEEDS_INFO', 'PENDING']);
 
 export default function ProfileTabs() {
   const [main, setMain] = useState<MainTab>('earnings');
-  const [sub, setSub] = useState<SubTab>('quests');
   const [pendingOnly, setPendingOnly] = useState(false);
   const [filter, setFilter] = useState('');
 
@@ -186,19 +180,18 @@ export default function ProfileTabs() {
   }, [rewards, pendingOnly, filter]);
 
   const filterOptions = useMemo(() => {
-    if (main === 'started' || sub === 'quests') return Array.from(new Set((subs ?? []).map(s => s.gameName))).sort();
-    if (sub === 'rewards') return Array.from(new Set((rewards ?? []).map(r => r.category))).sort();
-    return [];
-  }, [subs, rewards, main, sub]);
+    if (main !== 'purchases') return Array.from(new Set((subs ?? []).map(s => s.gameName))).sort();
+    return Array.from(new Set((rewards ?? []).map(r => r.category))).sort();
+  }, [subs, rewards, main]);
 
-  const showQuests = main === 'started' || sub === 'quests';
+  const showQuests = main !== 'purchases';
 
   return (
     <div className="space-y-5">
       {/* Основные вкладки */}
       <div className="seg inline-flex gap-1" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {MAIN_TABS.map(t => (
-          <button key={t.id} onClick={() => { setMain(t.id); setFilter(''); }}
+          <button key={t.id} onClick={() => { setMain(t.id); setFilter(''); setPendingOnly(false); }}
             className="px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
             style={main === t.id
               ? { background: 'var(--bg3)', color: 'var(--accent2)' }
@@ -208,28 +201,15 @@ export default function ProfileTabs() {
         ))}
       </div>
 
-      {/* Подвкладки и фильтры */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {main === 'earnings' ? (
-          <div className="flex gap-2 flex-wrap">
-            {SUB_TABS.map(t => (
-              <button key={t.id} onClick={() => { setSub(t.id); setFilter(''); }} className={`hm-pill${sub === t.id ? ' on' : ''}`}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-        ) : <div />}
-        {(showQuests || sub === 'rewards') && (
-          <div className="flex flex-wrap items-center gap-4">
-            {main === 'earnings' && <Toggle on={pendingOnly} onChange={setPendingOnly} label="Только на проверке" />}
-            <select value={filter} onChange={e => setFilter(e.target.value)}
-              className="rounded-xl px-4 py-2.5 text-sm"
-              style={{ background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--muted)' }}>
-              <option value="">{showQuests ? 'Все игры' : 'Все категории'}</option>
-              {filterOptions.map(o => <option key={o} value={o}>{o}</option>)}
-            </select>
-          </div>
-        )}
+      {/* Фильтры */}
+      <div className="flex flex-wrap items-center justify-end gap-4">
+        {main === 'earnings' && <Toggle on={pendingOnly} onChange={setPendingOnly} label="Только на проверке" />}
+        <select value={filter} onChange={e => setFilter(e.target.value)}
+          className="rounded-xl px-4 py-2.5 text-sm"
+          style={{ background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--muted)' }}>
+          <option value="">{showQuests ? 'Все игры' : 'Все категории'}</option>
+          {filterOptions.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
       </div>
 
       <div className="hm-panel" style={{ padding: 0, overflow: 'hidden' }}>
@@ -261,7 +241,7 @@ export default function ProfileTabs() {
           />
         )}
 
-        {!showQuests && sub === 'rewards' && (
+        {!showQuests && (
           <DataTable<RewardRequest>
             cols={[
               { title: 'Награда', width: 'minmax(0,2.2fr)' },
