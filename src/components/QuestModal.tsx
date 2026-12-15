@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import QuestView from '@/components/QuestView';
 import './quest-modal.css';
 
@@ -47,12 +48,14 @@ export default function QuestModal({ onClosed }: { onClosed: () => void }) {
   }, [id]);
 
   if (!id) return null;
-  return (
+  // Через портал в body: блок страницы имеет свой слой, и подвал иначе рисуется поверх окна
+  return createPortal(
     <div className="qm-back" onClick={close}>
       <div className="qm-box" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
         <button type="button" className="qm-x" aria-label="Закрыть" onClick={close}>×</button>
         <div className="qm-scroll"><QuestView key={id} id={id} modal onClose={close} /></div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
