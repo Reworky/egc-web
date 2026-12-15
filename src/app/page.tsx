@@ -62,7 +62,7 @@ export default async function Home() {
           <div className="space-y-5">
             <span className="hm-eyebrow"><i />Experience Gaming Club · квесты, рейтинг, награды</span>
             <h1 className="font-gaming">
-              Играй в <em>свои игры</em>.<br />Проходи <em>квесты</em> клуба.
+              Играй в <em>свои игры</em>.<br />Мы <em>наградим</em> тебя за это.
             </h1>
             <p className="text-lg sm:text-xl max-w-xl mx-auto" style={{ color: 'var(--muted)' }}>
               Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> — внутреннюю валюту клуба. Трать её в магазине наград. Бесплатно
