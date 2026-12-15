@@ -7,6 +7,8 @@ interface AuthState {
   user: UserProfile | null;
   loading: boolean;
   login: (tgData: Record<string, unknown>) => Promise<void>;
+  /** Вход по токену, полученному через бота (без виджета Telegram и кодов подтверждения). */
+  loginWithToken: (token: string) => Promise<void>;
   logout: () => void;
   error: string | null;
 }
@@ -73,13 +75,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const loginWithToken = useCallback(async (token: string) => {
+    try {
+      setError(null);
+      localStorage.setItem('egc_token', token);
+      setUser(await api.profile());
+      warmUp();
+    } catch (e: unknown) {
+      localStorage.removeItem('egc_token');
+      setError(e instanceof ApiError && e.status >= 500
+        ? 'Сервер временно недоступен (идёт обновление). Попробуй через минуту.'
+        : 'Не удалось войти. Попробуй ещё раз.');
+    }
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('egc_token');
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, error }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout, error }}>
       {children}
     </AuthContext.Provider>
   );

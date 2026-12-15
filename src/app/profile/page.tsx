@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
-import TelegramLoginButton from '@/components/TelegramLoginButton';
+import BotLoginButton from '@/components/BotLoginButton';
 import PageHead from '@/components/PageHead';
 import Balances from '@/components/Balances';
 import { money } from '@/lib/money';
@@ -80,7 +80,7 @@ function Avatar({ nickname, hasAvatar, frameColor }: { nickname: string; hasAvat
 }
 
 export default function ProfilePage() {
-  const { user, loading, login, logout, error } = useAuth();
+  const { user, loading, logout, error } = useAuth();
   const router = useRouter();
   // Гость вошёл на этой странице (user появился после того, как мы видели форму входа) - открываем «Квесты».
   // Уже вошедший игрок, зашедший в профиль сам, остаётся в профиле.
@@ -109,7 +109,7 @@ export default function ProfilePage() {
           text="Войди через Telegram, чтобы видеть баланс, историю квестов и заявки на награды. Аккаунт создаётся автоматически через бота."
         />
         <div className="hm-panel space-y-4 text-center">
-          <TelegramLoginButton botUsername="invitetogamebot" onAuth={login} />
+          <BotLoginButton />
           {error && (
             <div className="text-xs rounded-lg px-3 py-2 text-left break-all" style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444444' }}>
               {error}

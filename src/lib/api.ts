@@ -189,6 +189,9 @@ export const api = {
     if (!r.ok) fail(r.status, true);
     return cleanDeep(await r.json());
   },
+  /** Вход через бота без кодов подтверждения: одноразовый код → ссылка в бота → опрос, пока человек не подтвердит вход там. */
+  webLoginStart: () => post<{ code: string }>('/api/auth/web-login/start'),
+  webLoginPoll: (code: string) => get<{ status: 'pending' | 'ok' | 'expired'; token?: string; registered?: boolean }>(`/api/auth/web-login/${encodeURIComponent(code)}`),
   authTelegram: async (data: Record<string, unknown>): Promise<{ token: string; registered: boolean }> => {
     const r = await fetch(`${BASE}/api/auth/telegram`, {
       method: 'POST',

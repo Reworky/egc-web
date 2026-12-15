@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { useAuth } from '@/lib/useAuth';
-import TelegramLoginButton from '@/components/TelegramLoginButton';
+import BotLoginButton from '@/components/BotLoginButton';
 import PageHead from '@/components/PageHead';
 
 /** Разделы, которые видны только после входа. Гость вместо них получает экран входа (/cashout исключён: у него своя гостевая страница). */
@@ -11,7 +11,7 @@ const MEMBER_ONLY = ['/quests', '/shop', '/wheel', '/rewards'];
 
 export default function RouteGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, loading, login, error } = useAuth();
+  const { user, loading, error } = useAuth();
   // Есть сохранённый вход: страницу рисуем и начинаем грузить её данные сразу, не ждём ответа про профиль (раньше запросы шли друг за другом). Колесо ждёт профиль (ему нужен игрок). Если вход недействителен, любой запрос ответит 401 и покажется экран входа.
   const hasToken = useSyncExternalStore(() => () => {}, () => !!localStorage.getItem('egc_token'), () => false);
 
@@ -31,13 +31,10 @@ export default function RouteGuard({ children }: { children: ReactNode }) {
       <PageHead
         kicker="Только для игроков"
         title="Войди, чтобы продолжить"
-        text="Квесты и магазин доступны после входа через Telegram. Если ты ещё не в клубе, сначала открой бота и пройди регистрацию."
+        text="Квесты и магазин доступны после входа через Telegram. Если ты ещё не в клубе, бот сначала предложит пройти регистрацию."
       />
       <div className="hm-panel space-y-4 text-center">
-        <TelegramLoginButton botUsername="invitetogamebot" onAuth={login} />
-        <a href="https://t.me/invitetogamebot?start=src_site_login" target="_blank" rel="noopener noreferrer" className="hm-ghost-btn inline-block">
-          Открыть бота
-        </a>
+        <BotLoginButton />
         {error && (
           <div className="text-xs rounded-lg px-3 py-2 text-left break-all" style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444444' }}>
             {error}
