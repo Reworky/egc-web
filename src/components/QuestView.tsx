@@ -95,7 +95,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
   const auto = detail.brawlAutoVerify && !detail.externalAutoApprove;
   // Спонсорский квест: ссылка на выполнение открывается только после взятия, до этого в тексте её нет
-  const lockUrls = detail.sponsored && !detail.submissionStatus;
+  const lockUrls = (detail.sponsored || detail.externalAutoApprove) && !detail.submissionStatus;
   const cut = (t: string | null | undefined) => (lockUrls ? stripUrls(t) : (t ?? ''));
   const description = cut(detail.description);
   const instructionText = cut(detail.instruction);

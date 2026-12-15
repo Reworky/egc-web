@@ -181,7 +181,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   if (detail.externalAutoApprove && status === 'DRAFT') {
     return (
       <div className="qs-form">
-        {detail.sponsored && <GoLink detail={detail} />}
+        {(detail.sponsored || detail.externalAutoApprove) && <GoLink detail={detail} />}
         <Status tone="wait">Ждём подтверждения от партнёра</Status>
       </div>
     );
@@ -223,7 +223,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   if (status === 'DRAFT' || status === 'REJECTED' || status === 'NEEDS_INFO') {
     return (
       <div className="qs-form">
-        {status === 'DRAFT' && detail.sponsored && <GoLink detail={detail} />}
+        {status === 'DRAFT' && (detail.sponsored || detail.externalAutoApprove) && <GoLink detail={detail} />}
         {status === 'DRAFT' && <GoPlayHint gameName={detail.gameName} ugc={detail.gameName === 'UGC' && !detail.sponsored} sponsored={detail.sponsored} />}
         {(status === 'REJECTED' || status === 'NEEDS_INFO') && detail.moderatorComment && (
           <div className="qs-mod"><b>Комментарий модератора</b><p>{detail.moderatorComment}</p></div>
