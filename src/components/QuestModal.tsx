@@ -40,8 +40,9 @@ export default function QuestModal({ onClosed }: { onClosed: () => void }) {
     if (!id) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', key);
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; };
+    return () => { window.removeEventListener('keydown', key); document.documentElement.style.overflow = ''; document.body.style.overflow = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -50,7 +51,7 @@ export default function QuestModal({ onClosed }: { onClosed: () => void }) {
     <div className="qm-back" onClick={close}>
       <div className="qm-box" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
         <button type="button" className="qm-x" aria-label="Закрыть" onClick={close}>×</button>
-        <QuestView key={id} id={id} modal onClose={close} />
+        <div className="qm-scroll"><QuestView key={id} id={id} modal onClose={close} /></div>
       </div>
     </div>
   );

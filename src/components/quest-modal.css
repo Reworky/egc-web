@@ -1,10 +1,11 @@
-.qm-back { position: fixed; inset: 0; z-index: 80; background: rgba(8, 9, 18, .78); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.qm-box { position: relative; width: 100%; max-width: 640px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+.qm-back { position: fixed; inset: 0; z-index: 80; overscroll-behavior: contain; background: rgba(8, 9, 18, .78); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.qm-box { position: relative; width: 100%; max-width: 640px; height: min(780px, calc(100dvh - 32px)); overflow: hidden; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; }
+.qm-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px; }
 .qm-x { position: absolute; top: 10px; right: 14px; font-size: 26px; line-height: 1; color: var(--muted); background: none; border: 0; cursor: pointer; z-index: 2; }
 .qm-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg3); }
 .qm-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-size: 14px; font-weight: 700; color: #fff; background: none; border: 0; cursor: pointer; }
 .qm-tabs button.on { background: var(--bg2); color: var(--accent2); }
-@media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { max-height: 92vh; border-radius: 20px 20px 0 0; } }
+@media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { height: 92dvh; border-radius: 20px 20px 0 0; } }
 .qm-rows { display: flex; flex-direction: column; gap: 8px; }
 .qm-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 .qm-row b { color: #fff; font-size: 15px; text-align: right; }
