@@ -112,3 +112,15 @@
 .qs-quote summary::after { content: '+'; float: right; color: var(--accent2); }
 .qs-quote[open] summary::after { content: '−'; }
 .qs-quote > div { padding: 0 14px 14px; white-space: pre-line; font-size: 14px; line-height: 1.6; color: #e2e8f0; overflow-wrap: anywhere; }
+
+/* Простая карточка до взятия: название, награда, что сделать, кому доступно */
+.qs-simple { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+.qs-simple-game { margin: 0; font-size: 13px; color: var(--muted); }
+.qs-simple-reward { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--bg3); border: 1px solid var(--border); }
+.qs-simple-reward span { font-size: 12px; color: var(--muted); }
+.qs-simple-reward b { font-size: 28px; line-height: 1.1; color: #f5c35a; }
+.qs-simple-row { display: flex; gap: 12px; align-items: flex-start; }
+.qs-simple-row > svg { flex: 0 0 20px; color: var(--muted); margin-top: 1px; }
+.qs-simple-row span { display: block; font-size: 12px; color: var(--muted); }
+.qs-simple-row p { margin: 1px 0 0; font-size: 15px; line-height: 1.4; color: #fff; }
+.qs-simple-hint { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }

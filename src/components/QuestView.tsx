@@ -26,6 +26,22 @@ function parseSteps(requirements: string | null, instruction: string | null): st
   return numbered(instruction);
 }
 
+/** Одна строка «что сделать» для простой карточки до взятия: первая строка инструкции без нумерации и ссылок, иначе первое предложение описания. */
+function shortTask(instruction: string, description: string): string {
+  const clean = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '').replace(/^\d+[.)]\s*/, '').replace(/[:;,\s]+$/, '').replace(/\.$/, '').trim();
+  const firstLine = (t: string) => t.split('\n').map(clean).find(l => l.length > 3) ?? '';
+  let t = firstLine(instruction);
+  if (!t) t = clean((description.split(/(?<=[.!?])\s/)[0] ?? ''));
+  if (t.length > 140) t = t.slice(0, 137).trimEnd() + '...';
+  return t;
+}
+
+/** «Кому доступно»: платформа и география из карточки плюс возраст из условий, если он указан. */
+function audience(platform: string | null | undefined, requirements: string): string {
+  const age = requirements.match(/(\d{1,2})\+/);
+  return [platform?.trim(), age ? `от ${age[1]} лет` : ''].filter(Boolean).join(' · ');
+}
+
 /** Содержимое квеста. Целой страницей (/quests/ID) или окном поверх списка (modal). */
 export default function QuestView({ id, modal = false, onClose }: { id: string; modal?: boolean; onClose?: () => void }) {
   const [tab, setTab] = useState<'rewards' | 'details'>('rewards');
@@ -112,7 +128,32 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   const isDetails = !modal || tab === 'details';
   const isRewards = !modal || tab === 'rewards';
 
-  const body = (
+  // До взятия спонсорского квеста и игрового оффера: только главное, подробный текст и ссылка открываются после «Взять»
+  const simple = lockUrls && !auto && !detail.missionQuest;
+  const task = simple ? shortTask(instructionText, description) : '';
+  const who = simple ? audience(detail.platform, `${requirementsText}\n${description}`) : '';
+
+  const simpleBody = (
+    <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
+      <div className="qs-simple">
+        {detail.gameName && <p className="qs-simple-game">{detail.gameName}</p>}
+        <h1 className="font-heading" style={{ fontSize: 'clamp(1.4rem, 4vw, 1.9rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
+        {main && (
+          <div className="qs-simple-reward"><span>Ты получишь</span><b>{main}</b></div>
+        )}
+        {task && (
+          <div className="qs-simple-row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 6.5l1.5 1.5 3-3M3.5 12.5l1.5 1.5 3-3M3.5 18.5l1.5 1.5 3-3M12 7h9M12 13h9M12 19h9" /></svg><div><span>Что нужно сделать</span><p>{task}</p></div></div>
+        )}
+        {who && (
+          <div className="qs-simple-row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.7a3.5 3.5 0 010 6.6M18.5 14.4c1.9.8 3 2.6 3 5.6" /></svg><div><span>Кому доступно</span><p>{who}</p></div></div>
+        )}
+      </div>
+      <QuestActions detail={detail} onChanged={reload} />
+      <p className="qs-simple-hint">Подробные шаги и ссылка откроются после «Взять»</p>
+    </div>
+  );
+
+  const body = simple ? simpleBody : (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
         <div className="space-y-3">
           <div className="qs-chips">
