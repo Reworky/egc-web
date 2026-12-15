@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/games/:path*', headers: [{ key: 'Cache-Control', value: week }] },
+      { source: '/cs2/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/shop/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/cashout/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/sponsored/:path*', headers: [{ key: 'Cache-Control', value: week }] },

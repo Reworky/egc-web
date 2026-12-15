@@ -44,6 +44,24 @@ async function get<T>(path: string, auth = false): Promise<T> {
   return data;
 }
 
+/** После входа тихо подгружаем данные главных разделов (квесты, мои, спонсоры, магазин, кошелёк): переход между разделами рисуется сразу из памяти. */
+let warmed = false;
+export function warmUp() {
+  if (typeof window === 'undefined' || warmed) return;
+  warmed = true;
+  const run = () => {
+    const calls: Array<() => Promise<unknown>> = [
+      () => api.questsFor(), () => api.gamesFor(), () => api.myQuests(),
+      () => api.sponsoredOverview(), () => api.sponsoredQuests(),
+      () => api.shopItemsFor(), () => api.wallet(),
+    ];
+    // по одному, чтобы не занимать канал, пока человек смотрит текущую страницу
+    calls.reduce((p, c) => p.then(() => c().catch(() => {})), Promise.resolve<unknown>(undefined));
+  };
+  const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (idle) idle(run, { timeout: 4000 }); else setTimeout(run, 1500);
+}
+
 /** Обложки 16:9 (1280×720), лежащие в самом сайте (public/games): ровно встают в карточки и не зависят от фото, загруженного в бота. */
 const LOCAL_GAME_COVERS: Record<string, string> = {
   'Brawl Stars': '/games/brawl-stars.jpg',

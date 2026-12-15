@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, ApiError, UserProfile } from './api';
+import { api, ApiError, UserProfile, warmUp } from './api';
 
 interface AuthState {
   user: UserProfile | null;
@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       setUser(p);
       setLoading(false);
+      if (p) warmUp();
     });
 
     // Токен истёк посреди сессии (401 на любом запросе игрока): показываем вход
@@ -56,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('egc_token', res.token);
       try {
         setUser(await api.profile());
+        warmUp();
       } catch (e) {
         localStorage.removeItem('egc_token');
         throw e;
