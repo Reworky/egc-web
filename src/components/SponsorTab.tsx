@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
 import { openQuestFromClick } from '@/lib/questModal';
 import { GAME_BANNERS } from '@/lib/gameBanners';
-import { STATUS_LABELS, stripUrls } from '@/lib/quests';
+import { STATUS_LABELS, stripUrls, matchesQuery } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
 import './sponsor.css';
 
@@ -108,7 +108,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
   const list = useMemo(() => {
     const needle = search.trim().toLowerCase();
     // Есть запрос: ищем по всем разделам спонсоров сразу
-    let l = (quests ?? []).filter(q => needle ? `${q.title} ${q.gameName}`.toLowerCase().includes(needle) : q.sponsorCategory === active);
+    let l = (quests ?? []).filter(q => needle ? matchesQuery(q, needle) : q.sponsorCategory === active);
     if (active === 'games' && l.length > 1) {
       const dir = sort === 'asc' ? 1 : -1;
       l = sort === 'new'
@@ -124,7 +124,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
 
   // Запасной вид, пока у бэкенда нет разделов: плоский список
   if (!overview) {
-    const flat = searching ? quests.filter(q => `${q.title} ${q.gameName}`.toLowerCase().includes(search.trim().toLowerCase())) : quests;
+    const flat = searching ? quests.filter(q => matchesQuery(q, search)) : quests;
     return flat.length === 0
       ? <div className="hm-empty"><b>{searching ? 'Ничего не найдено' : 'Спонсорские квесты появятся скоро'}</b></div>
       : <div className="sp-grid">{flat.map(q => <SponsorCard key={q.id} q={q} cat="quests" />)}</div>;

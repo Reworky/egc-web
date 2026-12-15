@@ -94,3 +94,12 @@ export function firstUrl(text: string | null | undefined): string | null {
 export function stripUrls(text: string | null | undefined): string {
   return (text ?? '').replace(URL_RE, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
+
+/** Поиск по квестам: без регистра и «ё», все слова запроса должны найтись в названии, игре, платформе или описании. */
+export function matchesQuery(q: { title?: string | null; gameName?: string | null; platform?: string | null; description?: string | null }, query: string): boolean {
+  const norm = (t: string) => t.toLowerCase().replace(/ё/g, 'е');
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = norm(`${q.title ?? ''} ${q.gameName ?? ''} ${q.platform ?? ''} ${q.description ?? ''}`);
+  return words.every(w => hay.includes(w));
+}

@@ -60,17 +60,20 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
   const sideGames = games.filter(g => (counts[g] ?? 0) > 0 || g === game);
 
   const shown = useMemo(() => {
-    const list = quests.filter(q => game === 'Все' || q.gameName === game);
+    const list = quests.filter(q => searching || game === 'Все' || q.gameName === game);
     if (sort === 'reward') list.sort((a, b) => b.rewardCoins - a.rewardCoins);
     if (sort === 'short') list.sort((a, b) => (a.durationDays || 999) - (b.durationDays || 999));
     return list;
-  }, [quests, game, sort]);
+  }, [quests, game, sort, searching]);
 
-  const byGame = useMemo(() => games.reduce<Record<string, Quest[]>>((acc, g) => {
-    const list = shown.filter(q => q.gameName === g);
-    if (list.length) acc[g] = list;
-    return acc;
-  }, {}), [shown, games]);
+  const byGame = useMemo(() => {
+    const names = [...games, ...Array.from(new Set(shown.map(q => q.gameName))).filter(n => !games.includes(n))];
+    return names.reduce<Record<string, Quest[]>>((acc, g) => {
+      const list = shown.filter(q => q.gameName === g);
+      if (list.length) acc[g] = list;
+      return acc;
+    }, {});
+  }, [shown, games]);
 
   return (
     <div className="sp-layout">
@@ -86,7 +89,7 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
 
         {game === 'Все' && !searching && <QuestsTop quests={quests} />}
 
-        {game !== 'Все' && (
+        {game !== 'Все' && !searching && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="hm-subhead" style={{ margin: 0 }}><h2 className="font-heading">{game}</h2><span>{shown.length}</span></div>
             <div className="flex gap-2 flex-wrap">
@@ -97,9 +100,9 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
           </div>
         )}
 
-        {game === 'Все' && <div className="hm-count"><span>{shown.length} квестов</span></div>}
+        {(game === 'Все' || searching) && <div className="hm-count"><span>{shown.length} квестов</span></div>}
 
-        {game === 'Все'
+        {(game === 'Все' || searching)
           ? Object.entries(byGame).map(([g, list]) => (
             <section key={g} className="space-y-4">
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2><span>{list.length}</span></div>
