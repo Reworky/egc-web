@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { api, QuestDetail } from '@/lib/api';
 import { Icon } from '@/components/Icons';
-import { GAME_LINK, GameLink, lastStepAt, stepHint } from '@/lib/quests';
+import { GAME_LINK, GameLink, firstUrl, lastStepAt, stepHint } from '@/lib/quests';
 import GameLinkForm from '@/components/GameLinkForm';
 import ChannelGate from '@/components/ChannelGate';
 import PartnerPicker from '@/components/PartnerPicker';
@@ -32,6 +32,19 @@ function Status({ tone, children }: { tone: 'ok' | 'wait' | 'bad'; children: Rea
     <div className={`qs-status ${tone}`}>
       <Icon name={tone === 'ok' ? 'check' : tone === 'bad' ? 'cross' : 'clock'} size={20} />
       <div>{children}</div>
+    </div>
+  );
+}
+
+/** Ссылка на выполнение спонсорского квеста: появляется только после того, как квест взят. */
+function GoLink({ detail }: { detail: QuestDetail }) {
+  const url = firstUrl(detail.instruction) ?? firstUrl(detail.requirements);
+  if (!url) return null;
+  return (
+    <div className="qs-hint">
+      <b>Квест взят: переходи к выполнению</b>
+      <span>Ссылка открывается в новой вкладке. Выполни задание по шагам, награду начислим после подтверждения.</span>
+      <a className="hm-btn hm-btn-main" href={url} target="_blank" rel="noopener noreferrer">Перейти к выполнению</a>
     </div>
   );
 }
@@ -166,7 +179,12 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   if (status === 'PENDING') return <Status tone="wait">Отчёт на проверке у модератора</Status>;
 
   if (detail.externalAutoApprove && status === 'DRAFT') {
-    return <Status tone="wait">Ждём подтверждения от партнёра: отчёт отправлять не нужно</Status>;
+    return (
+      <div className="qs-form">
+        {detail.sponsored && <GoLink detail={detail} />}
+        <Status tone="wait">Ждём подтверждения от партнёра: отчёт отправлять не нужно</Status>
+      </div>
+    );
   }
 
   if (detail.brawlAutoVerify && status === 'DRAFT') {
@@ -205,6 +223,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   if (status === 'DRAFT' || status === 'REJECTED' || status === 'NEEDS_INFO') {
     return (
       <div className="qs-form">
+        {status === 'DRAFT' && detail.sponsored && <GoLink detail={detail} />}
         {status === 'DRAFT' && <GoPlayHint gameName={detail.gameName} ugc={detail.gameName === 'UGC' && !detail.sponsored} sponsored={detail.sponsored} />}
         {(status === 'REJECTED' || status === 'NEEDS_INFO') && detail.moderatorComment && (
           <div className="qs-mod"><b>Комментарий модератора</b><p>{detail.moderatorComment}</p></div>

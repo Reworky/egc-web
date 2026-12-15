@@ -79,3 +79,16 @@ export function formatQuestTime(iso?: string | null): string {
   const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
   return m ? `${m[3]}.${m[2]} ${m[4]}:${m[5]}` : '';
 }
+
+const URL_RE = /https?:\/\/[^\s<>"')]+/g;
+
+/** Первая ссылка из текста (для кнопки «Перейти к выполнению»). */
+export function firstUrl(text: string | null | undefined): string | null {
+  const m = (text ?? '').match(URL_RE);
+  return m ? m[0].replace(/[.,;:!?]+$/, '') : null;
+}
+
+/** Текст без ссылок: у спонсорского квеста ссылка открывается только после того, как квест взят. */
+export function stripUrls(text: string | null | undefined): string {
+  return (text ?? '').replace(URL_RE, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}

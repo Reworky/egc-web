@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, cachedQuestDetail, QuestDetail } from '@/lib/api';
-import { CATEGORY_TICKETS, CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText } from '@/lib/quests';
+import { CATEGORY_TICKETS, CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText, stripUrls } from '@/lib/quests';
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
@@ -94,7 +94,12 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   }
 
   const auto = detail.brawlAutoVerify && !detail.externalAutoApprove;
-  const description = detail.description || '';
+  // Спонсорский квест: ссылка на выполнение открывается только после взятия, до этого в тексте её нет
+  const lockUrls = detail.sponsored && !detail.submissionStatus;
+  const cut = (t: string | null | undefined) => (lockUrls ? stripUrls(t) : (t ?? ''));
+  const description = cut(detail.description);
+  const instructionText = cut(detail.instruction);
+  const requirementsText = cut(detail.requirements);
 
   const bank = detail.bankRewardRub ?? 0;
   const ugcAll = detail.gameName === 'UGC' && !detail.sponsored;
@@ -103,7 +108,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
     : detail.sponsorReward ? `${(detail.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`
     : ugcExcash ? 'до 1 500 ₽ за ролик'
     : `${ugcAll ? 'до 25 000' : detail.rewardCoins.toLocaleString('ru-RU')} EXC`;
-  const steps = detail.sponsored ? parseSteps(detail.requirements, detail.instruction) : [];
+  const steps = detail.sponsored ? parseSteps(requirementsText, instructionText) : [];
   const isDetails = !modal || tab === 'details';
   const isRewards = !modal || tab === 'rewards';
 
@@ -153,7 +158,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
                 ))}
               </div>
             )}
-            {detail.sponsored && <SponsorDescription part="rewards" text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />}
+            {detail.sponsored && <SponsorDescription part="rewards" text={description} mission={detail.missionQuest} instruction={instructionText} requirements={requirementsText} />}
             {detail.durationDays > 0 && <div className="qm-row"><span>Срок на выполнение</span><b>{detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}</b></div>}
           </div>
         )}
@@ -163,17 +168,17 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
         {isDetails && (auto ? (
           <p className="qs-text">
-            {description ? <QuestText text={description} /> : simplifyAutoInstruction(detail.instruction)}{' '}
+            {description ? <QuestText text={description} /> : simplifyAutoInstruction(instructionText)}{' '}
             Прогресс засчитывается сам, ничего отправлять не нужно.
           </p>
         ) : detail.sponsored ? (
-          <SponsorDescription part={modal ? 'details' : 'all'} text={description} mission={detail.missionQuest} instruction={detail.instruction} requirements={detail.requirements} />
+          <SponsorDescription part={modal ? 'details' : 'all'} text={description} mission={detail.missionQuest} instruction={instructionText} requirements={requirementsText} />
         ) : description && <p className="qs-text"><QuestText text={description} /></p>)}
 
-        {isDetails && !auto && !detail.missionQuest && detail.instruction && (
+        {isDetails && !auto && !detail.missionQuest && instructionText && (
           <section>
             <h2 className="qs-h">Как выполнить</h2>
-            <p className="qs-text"><QuestText text={detail.instruction} /></p>
+            <p className="qs-text"><QuestText text={instructionText} /></p>
           </section>
         )}
 
@@ -187,10 +192,10 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
           </div>
         )}
 
-        {isDetails && !auto && !detail.missionQuest && detail.requirements && (
+        {isDetails && !auto && !detail.missionQuest && requirementsText && (
           <section>
             <h2 className="qs-h">{detail.brawlAutoVerify || detail.externalAutoApprove ? 'Информация' : 'Требования'}</h2>
-            <p className="qs-text"><QuestText text={detail.requirements} /></p>
+            <p className="qs-text"><QuestText text={requirementsText} /></p>
           </section>
         )}
 
