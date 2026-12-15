@@ -8,6 +8,7 @@ import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
 import SponsorDescription from '@/components/SponsorDescription';
+import { GAME_BANNERS } from '@/lib/gameBanners';
 
 // Баннеры: партнёрские миссии банков по ключу, UGC по площадке (нет файла - картинка скрывается)
 const PARTNER_BANNERS = new Set(['otp', 'vtb', 'alfa', 'fora', 'psb', 'ubrr', 'sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit', 'tblack', 'tmobile']);
@@ -130,11 +131,14 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
   // До взятия спонсорского квеста и игрового оффера: только главное, подробный текст и ссылка открываются после «Взять»
   const simple = lockUrls && !auto && !detail.missionQuest;
+  // Баннер игры сверху карточки (и до, и после взятия); файла нет - картинка скрывается
+  const gameBanner = (detail.sponsored || detail.externalAutoApprove) && !detail.partnerKey && detail.gameName ? GAME_BANNERS[detail.gameName] : undefined;
   const task = simple ? shortTask(instructionText, description) : '';
   const who = simple ? audience(detail.platform, `${requirementsText}\n${description}`) : '';
 
   const simpleBody = (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
+      {gameBanner && <QuestBanner src={gameBanner} />}
       <div className="qs-simple">
         {detail.gameName && <p className="qs-simple-game">{detail.gameName}</p>}
         <h1 className="font-heading" style={{ fontSize: 'clamp(1.4rem, 4vw, 1.9rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
@@ -155,6 +159,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
   const body = simple ? simpleBody : (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
+        {gameBanner && <QuestBanner src={gameBanner} />}
         <div className="space-y-3">
           <div className="qs-chips">
             {detail.sponsored && <span className="hm-chip">Спонсорский</span>}
