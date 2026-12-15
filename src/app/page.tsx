@@ -117,6 +117,15 @@ export default async function Home() {
                 </div>
               </div>
             ))}
+            <div className="gm-card">
+              <Link href="/quests?tab=sponsored" className="gm-banner gm-more">
+                <b>30+</b>
+                <span>игр</span>
+              </Link>
+              <div className="gm-info">
+                <b>и более 30 других игр</b>
+              </div>
+            </div>
           </div>
           <div className="hm-section-cta">
             <Link href="/quests" className="hm-btn hm-btn-ghost">Смотреть все квесты</Link>

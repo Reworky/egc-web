@@ -377,3 +377,8 @@
 /* Шаги на главной: номер над заголовком, не поверх него */
 .home-guest .hm-step { padding: 20px 22px; }
 .home-guest .hm-step-num { position: static; display: block; margin-bottom: 10px; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--accent2); }
+
+/* Плитка «и более 30 других игр» в витрине игр: ведёт в раздел спонсорских игровых квестов */
+.gm-banner.gm-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(31,20,66,.9)); border: 1px solid rgba(168,85,247,.35); }
+.gm-banner.gm-more b { font-family: var(--font-display, 'Exo 2', sans-serif); font-size: clamp(2rem, 5vw, 3rem); line-height: 1; color: #fff; }
+.gm-banner.gm-more span { font-size: 15px; font-weight: 700; color: #c4b5fd; text-transform: uppercase; letter-spacing: .04em; }
