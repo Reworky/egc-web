@@ -271,15 +271,13 @@ h3 { letter-spacing: 0.02em; }
 }
 @keyframes hn-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 @media (max-width: 640px) {
-  /* на телефоне уведомления идут сеткой 2x2 под Экси, чтобы не закрывать его лицо */
-  .hm-hero-art { display: block; }
-  .hn-layer { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: -6px; }
-  .hn-chip { position: static; min-width: 0; padding: 8px 10px; gap: 8px; white-space: normal; --fx: 0px; --fy: 24px; }
-  .hn-ic { width: 24px; height: 24px; }
-  .hn-ic svg { width: 14px; height: 14px; }
-  .hn-chip b { font-size: 14px; white-space: nowrap; }
-  .hn-chip span { font-size: 10px; line-height: 1.2; }
-  .hn-chip small { display: none; }
+  /* на телефоне карточки вылетают вокруг Экси, как на десктопе, но мельче и по краям, чтобы не закрывать лицо */
+  .hn-chip { min-width: 0; --fx: 0px; --fy: 24px; }
+  .hm-hero-art .hn-chip.hn-pic { width: 27%; border-radius: 10px; }
+  .hn-s0 { left: 1%; top: 6%; }
+  .hn-s1 { right: 1%; top: 17%; }
+  .hn-s2 { left: 1%; bottom: 12%; }
+  .hn-s3 { right: 1%; bottom: 3%; }
 }
 @media (prefers-reduced-motion: reduce) { .hn-chip { animation: none; } }
 @media (min-width: 960px) {
@@ -394,5 +392,4 @@ footer.page-content { background: rgba(5, 6, 15, 0.9) !important; border-color: 
 /* Карточки-картинки вместо текстовых уведомлений: скин, кейс, UC */
 .hn-chip.hn-pic { display: block; padding: 0; width: 168px; aspect-ratio: 4 / 3; overflow: hidden; background: #0b0d20; border-radius: 14px; clip-path: none; }
 .hn-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 959px) { .hn-chip.hn-pic { width: auto; } }
 @media (min-width: 720px) { .hm-stats.pt-stats { grid-template-columns: repeat(var(--n, 4), 1fr); } }
