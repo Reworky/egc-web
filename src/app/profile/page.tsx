@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
@@ -80,6 +81,12 @@ function Avatar({ nickname, hasAvatar, frameColor }: { nickname: string; hasAvat
 
 export default function ProfilePage() {
   const { user, loading, login, logout, error } = useAuth();
+  const router = useRouter();
+  // после входа с этой страницы открываем «Квесты»; уже вошедший игрок, зашедший в профиль сам, остаётся в профиле
+  const loginAndGo = async (tg: Record<string, unknown>) => {
+    await login(tg);
+    if (localStorage.getItem('egc_token')) router.push('/quests');
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (loading) {
@@ -99,7 +106,7 @@ export default function ProfilePage() {
           text="Войди через Telegram, чтобы видеть баланс, историю квестов и заявки на награды. Аккаунт создаётся автоматически через бота."
         />
         <div className="hm-panel space-y-4 text-center">
-          <TelegramLoginButton botUsername="invitetogamebot" onAuth={login} />
+          <TelegramLoginButton botUsername="invitetogamebot" onAuth={loginAndGo} />
           {error && (
             <div className="text-xs rounded-lg px-3 py-2 text-left break-all" style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444444' }}>
               {error}
