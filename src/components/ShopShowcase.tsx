@@ -29,8 +29,8 @@ const EXTRA_KINDS: Record<string, string[]> = {
   'Clash of Clans': ['Gold Pass'],
 };
 
-/** Порядок карточек на витрине (три в ряд): сначала мобильные игры Supercell, ниже PUBG PC, CS2, PUBG Mobile. Категории вне списка идут после. */
-const CARD_ORDER = ['Brawl Stars', 'Clash Royale', 'Clash of Clans', 'PUBG PC', 'CS2', 'PUBG Mobile'];
+/** Порядок карточек на витрине (три в ряд): первый ряд CS2, PUBG PC, PUBG Mobile, ниже мобильные игры Supercell. Категории вне списка не показываем. */
+const CARD_ORDER = ['CS2', 'PUBG PC', 'PUBG Mobile', 'Brawl Stars', 'Clash Royale', 'Clash of Clans'];
 
 interface Card {
   name: string;
