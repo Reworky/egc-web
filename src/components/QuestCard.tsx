@@ -1,4 +1,5 @@
 import { Quest } from '@/lib/api';
+import { stripUrls } from '@/lib/quests';
 
 /** Карточка квеста в стиле главной (hm-quest). Сложность показываем только если она задана: у большинства квестов её нет. */
 export default function QuestCard({ quest }: { quest: Quest }) {
@@ -9,7 +10,7 @@ export default function QuestCard({ quest }: { quest: Quest }) {
         {quest.highlightNew && <span className="hm-chip new">NEW</span>}
       </div>
       <h3>{quest.title}</h3>
-      {quest.description && <p>{quest.description}</p>}
+      {quest.description && <p>{quest.sponsored ? stripUrls(quest.description) : quest.description}</p>}
       <div className="hm-reward">
         <b>+{quest.rewardCoins.toLocaleString('ru')} EXC</b>
         <span>

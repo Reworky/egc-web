@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
 import { openQuestFromClick } from '@/lib/questModal';
 import { GAME_BANNERS } from '@/lib/gameBanners';
-import { STATUS_LABELS } from '@/lib/quests';
+import { STATUS_LABELS, stripUrls } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
 import './sponsor.css';
 
@@ -78,7 +78,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
         <img src={cardImage(q, cat)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
         <div>
           <b>{q.title}</b>
-          {q.description && <p>{q.description}</p>}
+          {q.description && <p>{stripUrls(q.description)}</p>}
         </div>
       </div>
       <div className="sp-reward">{r.main}{r.note && <small>{r.note}</small>}</div>
