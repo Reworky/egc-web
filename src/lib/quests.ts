@@ -80,12 +80,14 @@ export function formatQuestTime(iso?: string | null): string {
   return m ? `${m[3]}.${m[2]} ${m[4]}:${m[5]}` : '';
 }
 
-const URL_RE = /https?:\/\/[^\s<>"')]+/g;
+const URL_RE = /https?:\/\/[^\s<>\"')]+|\b(?:[a-z0-9-]+\.)+(?:online|ru|com|net|org|io|me|club|app|site|link|su|gg|pro|xyz|top|co|tv|cc|ly|games|game|store|shop|world|fun|click|website|space|live|tech|info|biz|ink|one)\b(?:[\/?#][^\s<>\"')]*)?/gi;
 
 /** Первая ссылка из текста (для кнопки «Перейти к выполнению»). */
 export function firstUrl(text: string | null | undefined): string | null {
   const m = (text ?? '').match(URL_RE);
-  return m ? m[0].replace(/[.,;:!?]+$/, '') : null;
+  if (!m) return null;
+  const u = m[0].replace(/[.,;:!?]+$/, '');
+  return /^https?:/i.test(u) ? u : `https://${u}`;
 }
 
 /** Текст без ссылок: у спонсорского квеста ссылка открывается только после того, как квест взят. */
