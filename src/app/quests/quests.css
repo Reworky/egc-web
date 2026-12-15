@@ -36,7 +36,7 @@
 
 /* Блок действий */
 .qs-form { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
-.qs-form .hm-btn { text-align: center; }
+.qs-form .hm-btn { text-align: center; justify-content: center; }
 .qs-hint { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(124, 58, 237, .14); border: 1px solid rgba(168, 85, 247, .3); }
 .qs-hint b { color: #fff; font-size: 15px; }
 .qs-hint span { color: #cbd5e1; font-size: 13px; line-height: 1.55; }
