@@ -18,3 +18,12 @@
 .shop-art-tile { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; background: radial-gradient(circle at 50% 60%, #3a2c7a, #17142e 70%); }
 .shop-contents summary { cursor: pointer; color: var(--accent2); font-size: 14px; }
 .shop-contents ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* Фото скинов и кейсов тёмное и с ровными краями: размываем края по всем сторонам, чтобы оно растворялось в карточке, а не стояло прямоугольником */
+.shop-art, .shop-art-tile {
+  background: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
