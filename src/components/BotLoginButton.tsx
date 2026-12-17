@@ -6,6 +6,18 @@ import { BOT_URL } from '@/lib/contacts';
 import { useAuth } from '@/lib/useAuth';
 
 const POLL_MS = 2000;
+/** Код входа переживает перезагрузку страницы (встроенный браузер Telegram закрывается при переходе в бота): 17.12.2026. */
+const KEY = 'egc_wl';
+const TTL_MS = 9 * 60 * 1000;
+const readSaved = (): string | null => {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const { code, at } = JSON.parse(raw) as { code: string; at: number };
+    return Date.now() - at < TTL_MS ? code : null;
+  } catch { return null; }
+};
+const saveCode = (code: string) => { try { localStorage.setItem(KEY, JSON.stringify({ code, at: Date.now() })); } catch { /* приватный режим */ } };
 
 /**
  * Вход на сайт через бота, без виджета Telegram и кодов подтверждения.
@@ -23,12 +35,16 @@ export default function BotLoginButton() {
   // Новый код входа: при первом показе и по кнопкам «Повторить» / «Войти через Telegram» после сбоя или истёкшего времени
   const prepare = useCallback(() => {
     setCode(null); setWaiting(false); setExpired(false); setFailed(false);
-    api.webLoginStart().then(r => setCode(r.code)).catch(() => setFailed(true));
+    try { localStorage.removeItem(KEY); } catch { /* приватный режим */ }
+    api.webLoginStart().then(r => { saveCode(r.code); setCode(r.code); }).catch(() => setFailed(true));
   }, []);
 
   useEffect(() => {
     let alive = true;
-    api.webLoginStart().then(r => { if (alive) setCode(r.code); }).catch(() => { if (alive) setFailed(true); });
+    const saved = readSaved();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) { setCode(saved); setWaiting(true); return () => { alive = false; }; } // игрок вернулся из бота: продолжаем ждать тот же код
+    api.webLoginStart().then(r => { if (alive) { saveCode(r.code); setCode(r.code); } }).catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
   }, []);
 
@@ -37,8 +53,8 @@ export default function BotLoginButton() {
     busy.current = true;
     try {
       const r = await api.webLoginPoll(code);
-      if (r.status === 'ok' && r.token) { await loginWithToken(r.token); return; }
-      if (r.status === 'expired') { setExpired(true); setWaiting(false); }
+      if (r.status === 'ok' && r.token) { try { localStorage.removeItem(KEY); } catch { /* приватный режим */ } await loginWithToken(r.token); return; }
+      if (r.status === 'expired') { try { localStorage.removeItem(KEY); } catch { /* приватный режим */ } setExpired(true); setWaiting(false); }
     } catch { /* временный сбой сети: попробуем на следующем шаге */ } finally { busy.current = false; }
   }, [code, loginWithToken]);
 
