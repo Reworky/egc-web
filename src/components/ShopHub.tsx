@@ -13,6 +13,9 @@ import './shop.css';
 
 const STEAM = 'Пополнение Steam';
 /** Порядок плиток: как в мини-аппе и боте. Остальные категории идут следом. */
+/** Скидка за рубли с доплатой звёздами Telegram: выключена до решения владельца (17.12.2026). */
+const HYBRID_STARS_ENABLED = false;
+
 const ORDER = ['CS2', STEAM, 'PUBG Mobile', 'PUBG PC', 'Brawl Stars', 'Clash Royale', 'Clash of Clans'];
 /** Эти разделы пока не на сайте: CS2 (скины, кейсы, капсулы), рамки и титулы. */
 const HIDDEN = new Set(['Кастомизация', 'CS2 кейсы', 'CS2 скины', 'CS2 капсулы']);
@@ -63,6 +66,8 @@ export default function ShopHub() {
 
   /** Скидка за рубли для позиции доната: остаток оплачивается звёздами в Telegram (17.12.2026). */
   const hybridFor = useCallback((it: RewardItem) => {
+    if (!HYBRID_STARS_ENABLED) return null; // 17.12.2026 (владелец): звёзды пока скрыты, оплата только рублями
+
     for (const g of donate?.games ?? []) {
       const p = g.packages.find(x => x.excItemId === it.id);
       if (p && p.sponsorPart > 0 && p.excStars > 0 && p.starsPrice > 0) {
