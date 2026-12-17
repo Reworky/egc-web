@@ -9,6 +9,7 @@ import PurchaseModal from '@/components/PurchaseModal';
 import MyOrders from '@/components/MyOrders';
 import Balances from '@/components/Balances';
 import Cs2Shop from '@/components/Cs2Shop';
+import StarsShop from '@/components/StarsShop';
 import './shop.css';
 
 const STEAM = 'Пополнение Steam';
@@ -22,7 +23,7 @@ const HIDDEN = new Set(['Кастомизация', 'CS2 кейсы', 'CS2 ск�
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
 
-/** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Оплата звёздами Telegram остаётся только в боте и мини-аппе. */
+/** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Telegram Stars покупаются здесь за рубли. */
 export default function ShopHub() {
   const [items, setItems] = useState<RewardItem[] | null>(() => peekGet<RewardItem[]>('/api/shop/items'));
   const [wallet, setWallet] = useState<Wallet | null>(() => peekGet<Wallet>('/api/wallet'));
@@ -151,6 +152,8 @@ export default function ShopHub() {
               )}
             </section>
           ))}
+
+          {rubles && game === 'Все' && <StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={load} />}
 
           {total === 0 && (
             <div className="hm-empty"><b>Товары не найдены</b><p>Загляни чуть позже: ассортимент обновляется.</p></div>

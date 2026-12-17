@@ -449,7 +449,6 @@ export default function CashoutPage() {
             <h2 className="font-heading text-white" style={{ fontSize: '1.5rem', textTransform: 'none' }}>Популярные</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <MethodCard method="rub" source={source} balance={balance} enabled={enabled} onOpen={() => pick('rub')} />
-              <MethodCard method="stars" source={source} balance={balance} enabled={enabled} onOpen={() => pick('stars')} />
             </div>
           </section>
 
