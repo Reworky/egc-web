@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, ApiError, UserProfile, warmUp } from './api';
+import { api, ApiError, UserProfile, warmUp, isWebToken } from './api';
 
 interface AuthState {
   user: UserProfile | null;
@@ -23,7 +23,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    const token = localStorage.getItem('egc_token');
+    let token = localStorage.getItem('egc_token');
+    if (token && !isWebToken(token)) { localStorage.removeItem('egc_token'); token = null; } // старый токен без права тратить рубли: войти заново через бота
 
     // Токен стираем только когда сервер сказал, что вход недействителен (401/403) или профиля нет (404).
     // Раньше его стирала любая ошибка: во время перезапуска бота (502) все игроки «разлогинивались».

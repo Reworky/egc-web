@@ -2,6 +2,16 @@ import { cleanDeep } from './clean';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
+/** Токен выдан сайту (claim src=web). Токены, выданные до 17.12.2026, рубли тратить не дают: такие стираем, игрок войдёт заново через бота. */
+export function isWebToken(token: string): boolean {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).src === 'web';
+  } catch {
+    return false;
+  }
+}
+
 function authHeader(): HeadersInit {
   if (typeof window === 'undefined') return {};
   const token = localStorage.getItem('egc_token');
