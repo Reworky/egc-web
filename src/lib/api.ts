@@ -132,6 +132,9 @@ export const api = {
   shopItemsFor: () => get<RewardItem[]>('/api/shop/items', true),
   purchaseItem: (itemId: number, userData: string | null, sponsor = false) =>
     post<ActionResponse>(`/api/shop/items/${itemId}/purchase`, { userData, sponsor }),
+  donateCatalog: () => get<DonateCatalog>('/api/donate/catalog', true),
+  donateHybrid: (gameKey: string, packageKey: string) =>
+    post<DonatePurchaseResult>('/api/donate/purchase', { gameKey, packageKey, method: 'HYBRID_RUB' }),
   cs2Cases: () => get<Cs2Case[]>('/api/shop/cs2-cases'),
   cs2Skins: () => get<Cs2Skins>('/api/shop/cs2-skins', true),
   profile: () => get<UserProfile>('/api/profile', true),
@@ -298,6 +301,8 @@ export interface RewardItem {
   locked?: boolean;
   /** Цена в рублях (единицы 100 = 1 ₽); 0 или нет - платить рублями нельзя. */
   sponsorPrice?: number;
+  /** Товар магазина в рублях (17.12.2026): основная цена - sponsorPrice, оплата только с рублёвого баланса. */
+  rubleShop?: boolean;
   /** Что игрок должен указать для выдачи («Тег игрока», «Логин Steam»). */
   userDataPrompt?: string | null;
   statusNote?: string | null;
@@ -424,6 +429,23 @@ export interface TonQuote {
   tonRate: string;
   usingFallback: boolean;
 }
+
+/** Пакет доната со скидкой за рубли (17.12.2026): остаток оплачивается звёздами в Telegram, рубли списываются после оплаты. */
+export interface DonatePackage {
+  key: string;
+  label: string;
+  pass: boolean;
+  starsPrice: number;
+  /** Звёзды при скидке за рубли; 0 - скидки нет. */
+  excStars: number;
+  /** Рублёвая часть скидки (единицы 100 = 1 ₽); 0 - скидки нет. */
+  sponsorPart: number;
+  /** id позиции магазина для покупки пакета целиком за рубли. */
+  excItemId: number;
+}
+export interface DonateGame { gameKey: string; name: string; tagLinked: boolean; tag?: string | null; packages: DonatePackage[] }
+export interface DonateCatalog { games: DonateGame[]; sponsorCoins?: number }
+export interface DonatePurchaseResult { success: boolean; message?: string | null; invoiceUrl?: string | null }
 
 export interface ActionResponse {
   success: boolean;

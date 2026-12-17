@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, RewardItem, Wallet, peekGet } from '@/lib/api';
+import { api, RewardItem, Wallet, DonateCatalog, peekGet } from '@/lib/api';
 import { money } from '@/lib/money';
 import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
@@ -23,6 +23,7 @@ const ru = (n: number) => n.toLocaleString('ru-RU');
 export default function ShopHub() {
   const [items, setItems] = useState<RewardItem[] | null>(() => peekGet<RewardItem[]>('/api/shop/items'));
   const [wallet, setWallet] = useState<Wallet | null>(() => peekGet<Wallet>('/api/wallet'));
+  const [donate, setDonate] = useState<DonateCatalog | null>(null);
   const [failed, setFailed] = useState(false);
   const [game, setGame] = useState<string>('Все');
   const [buying, setBuying] = useState<RewardItem | null>(null);
@@ -39,6 +40,7 @@ export default function ShopHub() {
   const load = useCallback(() => {
     api.shopItemsFor().then(i => { setItems(i); setFailed(false); }).catch(() => setFailed(true));
     api.wallet().then(setWallet).catch(() => {});
+    api.donateCatalog().then(setDonate).catch(() => {});
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -59,6 +61,18 @@ export default function ShopHub() {
     return [...ORDER.filter(n => all.includes(n)), ...all.filter(n => !ORDER.includes(n))];
   }, [byGame]);
 
+  /** Скидка за рубли для позиции доната: остаток оплачивается звёздами в Telegram (17.12.2026). */
+  const hybridFor = useCallback((it: RewardItem) => {
+    for (const g of donate?.games ?? []) {
+      const p = g.packages.find(x => x.excItemId === it.id);
+      if (p && p.sponsorPart > 0 && p.excStars > 0 && p.starsPrice > 0) {
+        return { gameKey: g.gameKey, packageKey: p.key, stars: p.excStars, rubUnits: p.sponsorPart, tagLinked: g.tagLinked,
+          discount: Math.max(0, Math.round((100 * (p.starsPrice - p.excStars)) / p.starsPrice)) };
+      }
+    }
+    return null;
+  }, [donate]);
+
   const rubles = wallet?.sponsorBalanceEnabled && (wallet.sponsorApi ?? 0) >= 1;
   const shown = game === 'Все' ? games : games.filter(g => g === game);
   const total = games.reduce((n, g) => n + (byGame[g]?.length ?? 0), 0);
@@ -68,7 +82,7 @@ export default function ShopHub() {
       <PageHead
         kicker="Награды"
         title="Магазин"
-        text="Выбери игру и товар: цена видна до покупки. Оплата EXC или рублями, если они есть на балансе."
+        text="Выбери игру и товар: цена в рублях видна до покупки. Рубли можно получить, обменяв EXC в разделе «Вывод»."
         chips={<span className="pg-chip"><b>{total}</b> товаров</span>}
       />
       {wallet && <Balances coins={wallet.coins} rubleUnits={rubles ? (wallet.sponsorCoins ?? 0) : null} />}
@@ -121,8 +135,9 @@ export default function ShopHub() {
                     <h3>{it.title}</h3>
                     {it.description && <p>{it.description}</p>}
                     <div className="qs-reward">
-                      <span className="qs-rw exc">{ru(it.effectivePrice)} EXC</span>
-                      {rubles && (it.sponsorPrice ?? 0) > 0 && <span className="qs-rw bank">{money(it.sponsorPrice!)}</span>}
+                      {it.rubleShop && (it.sponsorPrice ?? 0) > 0
+                        ? <span className="qs-rw bank">{money(it.sponsorPrice!)}</span>
+                        : <span className="qs-rw exc">{ru(it.effectivePrice)} EXC</span>}
                     </div>
                     {it.locked && <div className="qs-meta"><span>{it.statusNote || 'Недоступно'}</span></div>}
                   </button>
@@ -143,6 +158,7 @@ export default function ShopHub() {
           item={buying}
           coins={wallet?.coins ?? null}
           rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null}
+          hybrid={hybridFor(buying)}
           onClose={() => setBuying(null)}
           onBought={load}
         />

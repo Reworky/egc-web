@@ -4,8 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, Cs2Case, Cs2Skins, RewardItem } from '@/lib/api';
 import { CAPSULE_IMAGES } from '@/lib/cs2Capsules';
 import PurchaseModal from '@/components/PurchaseModal';
+import { money } from '@/lib/money';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
+
+/** Цена позиции: рубли (единицы 100 = 1 ₽) в магазине за рубли, иначе EXC; fallback - цена каталога, пока позиции нет. */
+const priceOf = (item: RewardItem | null | undefined, fallback: number) =>
+  item ? (item.rubleShop && (item.sponsorPrice ?? 0) > 0 ? item.sponsorPrice! : item.effectivePrice) : fallback;
 
 const TRADE_URL = /^https?:\/\/steamcommunity\.com\/tradeoffer\/new\/\?partner=\d+/i;
 
@@ -14,7 +19,7 @@ const WARNING = (
   <div className="shop-warn">
     <b>Прими обмен за 5 минут и не отменяй.</b><br />
     Иначе кейсы, скины и капсулы закроются на 30 дней, возможны ограничения Steam и маркетплейса.<br />
-    Отменишь принятый: EXC не вернутся, Steam на 30 дней закроет обмены и отменит обмены за 7 дней.
+    Отменишь принятый: рубли не вернутся, Steam на 30 дней закроет обмены и отменит обмены за 7 дней.
   </div>
 );
 
@@ -66,7 +71,7 @@ export default function Cs2Shop({ items, coins, rubleUnits, onBought }: {
         const [weapon, finish] = s.name.split(' | ');
         const item = s.itemId ? byId.get(s.itemId) ?? null : null;
         return { key: s.key, title: finish || s.name, sub: finish ? weapon : null, sheetTitle: s.name, subtitle: `Состояние: ${s.wear}`,
-          image: `/cs2/skins/${s.key}.jpg`, price: item?.effectivePrice ?? s.priceExc, item };
+          image: `/cs2/skins/${s.key}.jpg`, price: priceOf(item, s.priceExc), item };
       });
     }
     if (tab === 'cases') {
@@ -74,7 +79,7 @@ export default function Cs2Shop({ items, coins, rubleUnits, onBought }: {
       return cases.map(c => {
         const item = c.itemId ? byId.get(c.itemId) ?? null : null;
         return {
-          key: c.key, title: c.name, sheetTitle: `Кейс «${c.name}»`, image: `/cs2/cases/${c.key}.jpg`, item, price: item?.effectivePrice ?? c.priceExc,
+          key: c.key, title: c.name, sheetTitle: `Кейс «${c.name}»`, image: `/cs2/cases/${c.key}.jpg`, item, price: priceOf(item, c.priceExc),
           subtitle: c.withKey ? 'Кейс + ключ' : 'Без ключа: ключ покупается в Steam', buyWhat: 'кейс',
           details: c.skins.length > 0 && (
             <details className="shop-contents">
@@ -90,12 +95,12 @@ export default function Cs2Shop({ items, coins, rubleUnits, onBought }: {
       const name = i.title.replace(/^CS2 (скин|кейс|капсула) - /, '');
       const t = name.replace(/^Капсула с наклейками /, '');
       return { key: String(i.id), title: t.charAt(0).toUpperCase() + t.slice(1), sheetTitle: name, subtitle: 'Открывается без ключа',
-        image: CAPSULE_IMAGES[i.title] ?? '', price: i.effectivePrice, item: i };
+        image: CAPSULE_IMAGES[i.title] ?? '', price: priceOf(i, i.effectivePrice), item: i };
     });
   }, [tab, skins, cases, items, byId, type]);
 
   const shown = (entries ?? [])
-    .filter(e => !onlyAffordable || (coins !== null && e.price <= coins))
+    .filter(e => !onlyAffordable || (e.item?.rubleShop ? rubleUnits !== null && e.price <= rubleUnits : coins !== null && e.price <= coins))
     .sort((a, b) => (expensiveFirst ? b.price - a.price : a.price - b.price));
 
   if (failed && !skins && !cases) return <div className="hm-empty"><b>Не удалось загрузить CS2</b><p>Обнови страницу или попробуй чуть позже</p></div>;
@@ -119,7 +124,7 @@ export default function Cs2Shop({ items, coins, rubleUnits, onBought }: {
       )}
 
       <div className="shop-subtabs">
-        <button className={`hm-pill${onlyAffordable ? ' on' : ''}`} disabled={coins === null} onClick={() => setOnlyAffordable(v => !v)}>Хватает EXC</button>
+        <button className={`hm-pill${onlyAffordable ? ' on' : ''}`} disabled={coins === null} onClick={() => setOnlyAffordable(v => !v)}>Хватает рублей</button>
         <button className="hm-pill" onClick={() => setExpensiveFirst(v => !v)}>{expensiveFirst ? 'Цена: сначала дорогие' : 'Цена: сначала дешёвые'}</button>
       </div>
 
@@ -137,7 +142,9 @@ export default function Cs2Shop({ items, coins, rubleUnits, onBought }: {
               )}
               <h3>{e.title}</h3>
               {e.sub && <p>{e.sub}</p>}
-              <div className="qs-reward"><span className="qs-rw exc">{ru(e.price)} EXC</span></div>
+              <div className="qs-reward">{e.item?.rubleShop
+                ? <span className="qs-rw bank">{money(e.price)}</span>
+                : <span className="qs-rw exc">{ru(e.price)} EXC</span>}</div>
               {(!e.item || e.item.locked) && <div className="qs-meta"><span>{!e.item ? 'Скоро откроется' : 'Недоступно'}</span></div>}
             </button>
           ))}
