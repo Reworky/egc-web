@@ -34,6 +34,10 @@ export default function StarsShop({ rubleUnits, onBought }: { rubleUnits: number
   return (
     <section className="space-y-4">
       <div className="hm-subhead"><h2 className="font-heading">Telegram Stars</h2><span>за рубли</span></div>
+      <div className="flex items-center justify-center rounded-2xl overflow-hidden" style={{ height: 120, background: '#7c4dff' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/cashout/stars.png" alt="Telegram Stars" style={{ maxHeight: 90, maxWidth: '70%', objectFit: 'contain' }} />
+      </div>
       {items === null ? <p style={{ color: 'var(--muted)' }}>Загрузка...</p> : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
