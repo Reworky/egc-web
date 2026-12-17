@@ -268,7 +268,7 @@ function ConvertForm({ wallet, onDone }: { wallet: Wallet; onDone: () => void })
           С картой банка-партнёра курс 100%{amt > 0 ? ` → ≈ ${Math.floor(amt / 100).toLocaleString('ru')} ₽` : ''}
         </p>
       )}
-      <p className="text-xs" style={{ color: 'var(--muted)' }}>Минимум {excText(MIN_WITHDRAWAL)}, 1 обмен в сутки. Рубли придут на рублёвый баланс, оттуда их можно вывести.</p>
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>Обмен открыт после трёх квестов от партнёров или карты банка-партнёра. Минимум {excText(MIN_WITHDRAWAL)}, 1 обмен в сутки. Рубли придут на рублёвый баланс, оттуда их можно вывести.</p>
 
       <button type="button" className="hm-btn hm-btn-main" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Обменять'}</button>
       {result && <Notice ok={result.ok}>{result.text}</Notice>}
