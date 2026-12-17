@@ -23,8 +23,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    let token = localStorage.getItem('egc_token');
-    if (token && !isWebToken(token)) { localStorage.removeItem('egc_token'); token = null; } // старый токен без права тратить рубли: войти заново через бота
+    // Ссылка из бота ?login=КОД (17.12.2026): код уже подтверждён за игрока, получаем токен сразу и стираем код из адреса
+    const params = new URLSearchParams(window.location.search);
+    const magic = params.get('login');
+    if (magic) {
+      params.delete('login');
+      const clean = window.location.pathname + (params.size ? `?${params}` : '') + window.location.hash;
+      window.history.replaceState(null, '', clean);
+    }
+    const magicLogin: Promise<void> = magic
+      ? api.webLoginPoll(magic).then(r => { if (r.status === 'ok' && r.token) localStorage.setItem('egc_token', r.token); }).catch(() => {})
+      : Promise.resolve();
 
     // Токен стираем только когда сервер сказал, что вход недействителен (401/403) или профиля нет (404).
     // Раньше его стирала любая ошибка: во время перезапуска бота (502) все игроки «разлогинивались».
@@ -39,7 +48,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return null;
       });
 
-    (token ? load(true) : Promise.resolve(null)).then(p => {
+    magicLogin.then(() => {
+      let token = localStorage.getItem('egc_token');
+      if (token && !isWebToken(token)) { localStorage.removeItem('egc_token'); token = null; } // старый токен без права тратить рубли: войти заново через бота
+      return token ? load(true) : null;
+    }).then(p => {
       if (!alive) return;
       setUser(p);
       setLoading(false);
