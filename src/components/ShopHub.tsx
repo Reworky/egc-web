@@ -60,23 +60,41 @@ export default function ShopHub() {
   useEffect(() => {
     if (!scrollPending.current) return;
     scrollPending.current = false;
-    // Ждём, пока список товаров перерисуется под выбранную игру, и ставим заголовок игры сразу под закреплённой шапкой.
-    // Содержимое (фильтры, картинки) дорисовывается не сразу и страница сначала короче, чем будет: поэтому
-    // после плавного прокручивания делаем две короткие подстройки, чтобы остановиться ровно на нужном месте.
-    const align = (behavior: ScrollBehavior) => {
+    // Плавный доезд до заголовка игры (он встаёт сразу под закреплённой шапкой). Цель пересчитывается на каждом кадре:
+    // страница дорисовывается не сразу, и так движение не прерывается и не делает рывков в конце.
+    const targetTop = () => {
       const el = productsRef.current;
-      if (!el) return;
+      if (!el) return null;
       const navH = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-      const top = el.getBoundingClientRect().top + window.scrollY - navH - 24;
-      if (behavior === 'auto' && Math.abs(top - window.scrollY) < 6) return;
-      window.scrollTo({ top, behavior });
+      return el.getBoundingClientRect().top + window.scrollY - navH - 24;
     };
-    const timers = [
-      setTimeout(() => align('smooth'), 60),
-      setTimeout(() => align('auto'), 700),
-      setTimeout(() => align('auto'), 1400),
-    ];
-    return () => timers.forEach(clearTimeout);
+    let raf = 0;
+    let cancelled = false;
+    const stop = () => { cancelled = true; };
+    // Пользователь сам крутит колесом или пальцем: уступаем ему сразу
+    window.addEventListener('wheel', stop, { passive: true, once: true });
+    window.addEventListener('touchmove', stop, { passive: true, once: true });
+    const start = setTimeout(() => {
+      const from = window.scrollY;
+      const t0 = performance.now();
+      const DURATION = 900;
+      const ease = (t: number) => 1 - Math.pow(1 - t, 3); // быстро берём разгон и мягко тормозим у цели
+      const step = (now: number) => {
+        if (cancelled) return;
+        const target = targetTop();
+        if (target === null) return;
+        const t = Math.min(1, (now - t0) / DURATION);
+        window.scrollTo(0, from + (target - from) * ease(t));
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, 80);
+    return () => {
+      clearTimeout(start);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchmove', stop);
+    };
   }, [game]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
