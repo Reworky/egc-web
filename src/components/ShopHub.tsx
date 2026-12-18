@@ -61,7 +61,13 @@ export default function ShopHub() {
     if (!scrollPending.current) return;
     scrollPending.current = false;
     // ждём, пока список товаров перерисуется под выбранную игру
-    const t = setTimeout(() => productsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    const t = setTimeout(() => {
+      const el = productsRef.current;
+      if (!el) return;
+      // Останавливаемся так, чтобы заголовок игры стоял сразу под закреплённой шапкой
+      const navH = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - 24, behavior: 'smooth' });
+    }, 60);
     return () => clearTimeout(t);
   }, [game]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
@@ -140,7 +146,7 @@ export default function ShopHub() {
             </div>
           </div>
 
-          <div ref={productsRef} style={{ scrollMarginTop: 84 }} />
+          <div ref={productsRef} className="space-y-8">
           {shown.map(g => (
             <section key={g} className="space-y-4">
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2>{g !== 'CS2' && <span>{byGame[g].length}</span>}</div>
@@ -171,6 +177,7 @@ export default function ShopHub() {
               )}
             </section>
           ))}
+          </div>
 
           {rubles && game === 'Все' && <StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={changed} />}
 
