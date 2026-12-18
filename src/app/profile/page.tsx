@@ -216,7 +216,6 @@ export default function ProfilePage() {
               <div>
                 <div className="pf-lbl">За 30 дней</div>
                 <div className="pf-num">{exc(user.earnedLast30DaysExc)} <small>EXC</small></div>
-                {(user.earnedLast30DaysSponsor ?? 0) > 0 && <div className="pf-num sub">{money(user.earnedLast30DaysSponsor!)}</div>}
               </div>
               {(user.totalEarnedSponsor ?? 0) > 0 && (
                 <div>
