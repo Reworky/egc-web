@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { api, ApiError, UserProfile, warmUp, isWebToken } from './api';
 
 interface AuthState {
@@ -110,10 +111,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.profile().then(p => setUser(p)).catch(() => { /* временный сбой: останутся прежние цифры, следующее действие обновит */ });
   }, []);
 
+  const router = useRouter();
   const logout = useCallback(() => {
     localStorage.removeItem('egc_token');
     setUser(null);
-  }, []);
+    // После выхода - на главную, а не на гостевую версию закрытого раздела
+    router.replace('/');
+  }, [router]);
 
   return (
     <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout, refresh, error }}>
