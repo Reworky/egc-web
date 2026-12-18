@@ -48,7 +48,9 @@ export function RelDate({ value }: { value: string | null }) {
 type Col = { title: string; width: string };
 
 /** Таблица как в референсе: шапка + строки, на телефоне строки превращаются в карточки. */
-export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, emptyAction }: {
+export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, emptyAction, onRowClick }: {
+  /** Строки открываются по клику (и клавишам Enter/пробел), например карточка заявки. */
+  onRowClick?: (row: T) => void;
   emptyHint?: string;
   emptyHref?: string;
   emptyAction?: string;
@@ -86,7 +88,12 @@ export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, 
       {slice.map((row, i) => (
         <div key={i}
           className="grid gap-x-4 gap-y-1 px-4 py-3.5 items-center text-sm md:[grid-template-columns:var(--cols)]"
-          style={{ ['--cols' as string]: template, borderBottom: '1px solid var(--border)' }}>
+          style={{ ['--cols' as string]: template, borderBottom: '1px solid var(--border)', cursor: onRowClick ? 'pointer' : undefined }}
+          {...(onRowClick ? {
+            role: 'button', tabIndex: 0,
+            onClick: () => onRowClick(row),
+            onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRowClick(row); } },
+          } : {})}>
           {render(row).map((cell, j) => (
             <div key={j} className={j === 0 ? 'min-w-0' : 'min-w-0 text-[13px] md:text-sm'} style={j === 0 ? undefined : { color: 'var(--muted)' }}>
               {j > 0 && <span className="md:hidden">{cols[j].title}: </span>}

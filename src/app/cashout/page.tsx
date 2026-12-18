@@ -320,7 +320,32 @@ function Modal({ title, onClose, children, center }: { title: string; onClose: (
   );
 }
 
-function WithdrawalsTable({ rows }: { rows: Withdrawal[] | null }) {
+function WithdrawalsTable({ rows, onChanged }: { rows: Withdrawal[] | null; onChanged: () => void }) {
+  const [sel, setSel] = useState<Withdrawal | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  function close() { setSel(null); setMsg(null); }
+
+  async function cancel(w: Withdrawal) {
+    if (!window.confirm('Отменить заявку? Деньги вернутся на баланс.')) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await api.cancelReward(w.id);
+      setMsg({ ok: res.success, text: res.message });
+      if (res.success) onChanged();
+    } catch {
+      setMsg({ ok: false, text: 'Не получилось отменить. Попробуй ещё раз чуть позже.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Карточка читает свежую строку из списка: после отмены статус в ней обновляется сам
+  const current = sel ? (rows?.find(r => r.id === sel.id) ?? sel) : null;
+  const amount = (w: Withdrawal) => (w.fromSponsor ? money(w.amountExc) : excText(w.amountExc));
+
   return (
     <div className="hm-panel" style={{ padding: 0, overflow: 'hidden' }}>
       <DataTable<Withdrawal>
@@ -333,17 +358,36 @@ function WithdrawalsTable({ rows }: { rows: Withdrawal[] | null }) {
         ]}
         rows={rows}
         empty="Заявок на вывод ещё не было"
+        onRowClick={w => { setMsg(null); setSel(w); }}
         render={w => [
           <div key="id">
             <p className="font-medium text-white">В-{w.displayId}</p>
             {w.adminComment && <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Администратор: {w.adminComment}</p>}
           </div>,
           <span key="m">{w.method}</span>,
-          <span key="a" className="text-yellow-400 font-semibold">{w.fromSponsor ? money(w.amountExc) : excText(w.amountExc)}</span>,
+          <span key="a" className="text-yellow-400 font-semibold">{amount(w)}</span>,
           <StatusBadge key="s" status={w.status} labels={WITHDRAW_LABELS} />,
           <RelDate key="d" value={w.createdAt} />,
         ]}
       />
+      {current && (
+        <Modal title={`Заявка В-${current.displayId}`} onClose={close}>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between gap-4"><span style={{ color: 'var(--muted)' }}>Сумма</span><b className="text-white">{amount(current)}</b></div>
+            <div className="flex justify-between gap-4"><span style={{ color: 'var(--muted)' }}>Способ</span><span className="text-white text-right">{current.method}</span></div>
+            {current.details && <div className="flex justify-between gap-4"><span style={{ color: 'var(--muted)' }}>Реквизиты</span><span className="text-white text-right break-all">{current.details}</span></div>}
+            <div className="flex justify-between gap-4 items-center"><span style={{ color: 'var(--muted)' }}>Статус</span><StatusBadge status={current.status} labels={WITHDRAW_LABELS} /></div>
+            <div className="flex justify-between gap-4"><span style={{ color: 'var(--muted)' }}>Дата</span><span className="text-white">{current.createdAt ?? '—'}</span></div>
+            {current.adminComment && <p className="rounded-xl px-3 py-2" style={{ background: 'var(--bg3)', color: 'var(--muted)' }}>Администратор: {current.adminComment}</p>}
+          </div>
+          {current.status === 'PENDING' && (
+            <button type="button" className="hm-btn hm-btn-ghost w-full" disabled={busy} onClick={() => cancel(current)}>
+              {busy ? 'Секунду...' : 'Отменить заявку'}
+            </button>
+          )}
+          {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
+        </Modal>
+      )}
     </div>
   );
 }
@@ -417,7 +461,7 @@ export default function CashoutPage() {
         )}
       </div>
 
-      {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} /> : (
+      {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} onChanged={reload} /> : (
         <>
           <div className="text-center space-y-1 py-4">
             <div className="text-lg" style={{ color: 'var(--muted)' }}>{convertMode ? 'Доступно к обмену' : 'Доступно к выводу'}</div>
