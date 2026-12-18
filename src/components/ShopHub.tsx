@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, RewardItem, Wallet, DonateCatalog, peekGet } from '@/lib/api';
 import { money } from '@/lib/money';
+import { useAuth } from '@/lib/useAuth';
 import PageHead from '@/components/PageHead';
 import GameBanner from '@/components/GameBanner';
 import PurchaseModal from '@/components/PurchaseModal';
