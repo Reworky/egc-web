@@ -5,8 +5,12 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import BotLoginButton from '@/components/BotLoginButton';
 import PageHead from '@/components/PageHead';
+import '@/app/dash.css';
 
 /** Разделы, которые видны только после входа. Гость вместо них получает экран входа (/cashout исключён: у него своя гостевая страница). */
+/** Разделы игрока, оформленные в стиле профиля (см. dash.css). */
+const DASH = ['/quests', '/shop', '/rewards', '/cashout', '/wheel'];
+
 const MEMBER_ONLY = ['/quests', '/shop', '/wheel', '/rewards'];
 
 export default function RouteGuard({ children }: { children: ReactNode }) {
@@ -15,8 +19,9 @@ export default function RouteGuard({ children }: { children: ReactNode }) {
   // Есть сохранённый вход: страницу рисуем и начинаем грузить её данные сразу, не ждём ответа про профиль (раньше запросы шли друг за другом). Колесо ждёт профиль (ему нужен игрок). Если вход недействителен, любой запрос ответит 401 и покажется экран входа.
   const hasToken = useSyncExternalStore(() => () => {}, () => !!localStorage.getItem('egc_token'), () => false);
 
+  const dash = DASH.some(p => pathname === p || pathname.startsWith(p + '/'));
   const closed = MEMBER_ONLY.some(p => pathname === p || pathname.startsWith(p + '/'));
-  if (!closed || user || (loading && hasToken && !pathname.startsWith('/wheel'))) return <>{children}</>;
+  if (!closed || user || (loading && hasToken && !pathname.startsWith('/wheel'))) return dash ? <div className="dash">{children}</div> : <>{children}</>;
 
   if (loading) {
     return (

@@ -1,0 +1,32 @@
+/* Разделы игрока (квесты, награды, вывод, колесо) в том же спокойном стиле, что и профиль (18.12.2026):
+   плоские тёмные карточки, один акцентный цвет, крупные белые цифры, разные скругления, тень только у главной кнопки.
+   Всё только оформление: разметка и поведение страниц не менялись. */
+.dash .hm-panel, .dash .hm-quest, .dash .hm-item, .dash .hm-row, .dash .hm-mini, .dash .hm-wheel-panel, .dash .card {
+  background: var(--bg2); border: 1px solid var(--border); box-shadow: none; border-radius: 20px; backdrop-filter: none;
+}
+.dash .hm-mini, .dash .hm-row { border-radius: 14px; }
+.dash .hm-quest:hover, .dash .hm-item:hover, .dash .card:hover { transform: none; box-shadow: none; border-color: rgba(167, 139, 250, .45); }
+.dash .hm-quest h3, .dash .hm-item h3 { color: #fff; font-weight: 700; }
+.dash .hm-quest p, .dash .hm-item p { color: var(--muted); }
+
+/* Цифры: награда и цена крупно и белым, единица измерения спокойным серым */
+.dash .qs-rw.exc, .dash .qs-rw.tk, .dash .qs-rw.dim {
+  background: none; -webkit-text-fill-color: #fff; color: #fff; font-weight: 800; font-size: 22px; letter-spacing: -.01em;
+}
+.dash .qs-rw.xp { color: var(--accent3); }
+.dash .qs-rw.bank { color: var(--accent3); }
+.dash .qs-reward { border-top: 1px solid var(--border); }
+.dash .gradient-text-gold { background: none; -webkit-text-fill-color: #fff; color: #fff; }
+
+/* Чипы и вкладки: круглые, активная - плотный серый фон без свечения */
+.dash .hm-pill { border-radius: 999px; background: transparent; border: 1px solid var(--border); color: var(--muted); box-shadow: none; }
+.dash .hm-pill:hover { transform: none; background: var(--bg3); color: #fff; }
+.dash .hm-pill.on { background: var(--bg3); color: #fff; border-color: var(--bg3); box-shadow: none; }
+
+/* Полосы прогресса и поиск */
+.dash .hm-xp { height: 8px; background: rgba(255, 255, 255, .06); }
+.dash .hm-xp i { background: var(--accent); }
+.dash .hm-search { border-radius: 14px; background: var(--bg2); border: 1px solid var(--border); }
+
+/* Тень только у главной кнопки */
+.dash .hm-btn-ghost, .dash .hm-ghost-btn { box-shadow: none; }
