@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, RewardItem, Wallet, DonateCatalog, peekGet } from '@/lib/api';
 import { money } from '@/lib/money';
 import { useAuth } from '@/lib/useAuth';
@@ -50,6 +50,20 @@ export default function ShopHub() {
   useEffect(() => { load(); }, [load]);
   // После покупки или отмены заявки обновляем и профиль: балансы в шапке меняются сразу
   const { refresh } = useAuth();
+  // Выбрал игру - страница сама подводит к товарам этой игры, листать вручную не нужно
+  const productsRef = useRef<HTMLDivElement | null>(null);
+  const scrollPending = useRef(false);
+  function pickGame(g: string) {
+    setGame(g);
+    scrollPending.current = g !== 'Все';
+  }
+  useEffect(() => {
+    if (!scrollPending.current) return;
+    scrollPending.current = false;
+    // ждём, пока список товаров перерисуется под выбранную игру
+    const t = setTimeout(() => productsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    return () => clearTimeout(t);
+  }, [game]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
   // Раздел «CS2» в данных - это пополнение Steam: у него своя плитка, как в мини-аппе
@@ -118,14 +132,15 @@ export default function ShopHub() {
             <div className="hm-filter-label">Игра</div>
             <div className="gm-grid">
               {games.map(g => (
-                <GameBanner key={g} name={g} active={game === g} onClick={() => setGame(game === g ? 'Все' : g)} />
+                <GameBanner key={g} name={g} active={game === g} onClick={() => pickGame(game === g ? 'Все' : g)} />
               ))}
-              <button type="button" onClick={() => setGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
+              <button type="button" onClick={() => pickGame('Все')} className={`gm-banner no-img${game === 'Все' ? ' on' : ''}`} aria-pressed={game === 'Все'}>
                 <span className="gm-name">Все игры</span>
               </button>
             </div>
           </div>
 
+          <div ref={productsRef} style={{ scrollMarginTop: 84 }} />
           {shown.map(g => (
             <section key={g} className="space-y-4">
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2>{g !== 'CS2' && <span>{byGame[g].length}</span>}</div>
