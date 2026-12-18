@@ -15,7 +15,7 @@
 }
 .dash .qs-rw.xp { color: var(--accent3); }
 .dash .qs-rw.bank { color: var(--accent3); }
-.dash .qs-reward { border-top: 1px solid var(--border); }
+.dash .qs-reward { border-top: 0; }
 .dash .gradient-text-gold { background: none; -webkit-text-fill-color: #fff; color: #fff; }
 
 /* Чипы и вкладки: круглые, активная - плотный серый фон без свечения */
@@ -37,7 +37,7 @@
 .dash .hm-quest p, .dash .hm-item p { font-size: 14px; line-height: 1.55; }
 .dash .qs-meta { font-size: 13px; gap: 4px 16px; }
 .dash .qs-state { font-size: 13px; }
-.dash .qs-reward { padding-top: 14px; gap: 6px 14px; }
+.dash .qs-reward { padding: 12px 14px; gap: 6px 14px; border-radius: 14px; background: rgba(167, 139, 250, .09); border: 1px solid rgba(167, 139, 250, .16); }
 .dash .qs-rw.exc, .dash .qs-rw.dim { font-size: 26px; }
 .dash .qs-rw.xp, .dash .qs-rw.bank { font-size: 14px; }
 
