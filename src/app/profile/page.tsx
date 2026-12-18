@@ -10,6 +10,7 @@ import BotLoginButton from '@/components/BotLoginButton';
 import PageHead from '@/components/PageHead';
 import Balances from '@/components/Balances';
 import { money } from '@/lib/money';
+import './profile.css';
 
 function plural(n: number, one: string, few: string, many: string) {
   const m10 = n % 10, m100 = n % 100;
@@ -36,24 +37,24 @@ function Icon({ name, size = 26 }: { name: string; size?: number }) {
 
 function StatTile({ icon, label, value, lines }: { icon: string; label: string; value?: ReactNode; lines?: [string, string][] }) {
   return (
-    <div className="hm-panel flex flex-col gap-3 min-w-0" style={{ padding: 16 }}>
-      <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--muted)' }}>
-        <span className="shrink-0 flex items-center justify-center rounded-lg" style={{ width: 30, height: 30, background: 'var(--bg3)', color: 'var(--accent2)' }}>
-          <Icon name={icon} size={18} />
+    <div className="hm-panel pf-stat flex flex-col min-w-0">
+      <div className="flex items-center gap-2.5 pf-lbl">
+        <span className="pf-ico shrink-0 flex items-center justify-center">
+          <Icon name={icon} size={16} />
         </span>
         {label}
       </div>
       {lines ? (
         <div className="space-y-1">
           {lines.map(([name, v], i) => (
-            <div key={name} className="flex items-baseline justify-between gap-3">
-              <span className="text-xs" style={{ color: 'var(--muted)' }}>{name}</span>
-              <span className={i === 0 ? 'gradient-text-gold' : ''} style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: '1.25rem', color: i === 0 ? undefined : '#f2d28a' }}>{v}</span>
+            <div key={name} className={`pf-line${i === 0 ? '' : ' sub'}`}>
+              <span className="pf-lbl">{name}</span>
+              <span className="pf-num">{v}</span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="gradient-text-gold" style={{ fontFamily: "'Exo 2', sans-serif", fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.1 }}>{value}</div>
+        <div className="pf-num">{value}</div>
       )}
     </div>
   );
@@ -132,7 +133,7 @@ export default function ProfilePage() {
   const exc = (n?: number) => (n === undefined ? '—' : n.toLocaleString('ru'));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <div className="pf max-w-5xl mx-auto px-4 py-10 space-y-6">
 
       {/* Заголовок */}
       <div className="flex items-center justify-between gap-4">
@@ -197,8 +198,8 @@ export default function ProfilePage() {
 
           <div className="space-y-1.5">
             <div className="flex justify-between gap-3 text-sm">
-              <span className="font-bold" style={{ color: 'var(--accent2)' }}>Уровень {user.level} · {user.levelName}</span>
-              <span className="text-xs self-center" style={{ color: 'var(--muted)' }}>
+              <span className="font-bold pf-level">Уровень {user.level} · {user.levelName}</span>
+              <span className="text-xs self-center pf-hint">
                 {nextXp ? `${(nextXp - user.xp).toLocaleString('ru')} XP до уровня` : 'Максимальный уровень'}
               </span>
             </div>

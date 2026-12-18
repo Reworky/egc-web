@@ -1,0 +1,24 @@
+/* Профиль в стиле «чистого дашборда» (18.12.2026): один акцентный цвет, крупные цифры, спокойные подписи,
+   разные скругления (карточка 20, блок внутри 12, чип 999), тень только у главной кнопки. Состав данных не менялся. */
+.pf .hm-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; box-shadow: none; }
+.pf .pf-stat { padding: 18px; gap: 10px; }
+.pf .pf-stat .pf-ico { width: 30px; height: 30px; border-radius: 999px; background: rgba(167, 139, 250, .14); color: var(--accent2); }
+.pf .pf-lbl { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.pf .pf-num { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 1.9rem; line-height: 1.05; color: #fff; letter-spacing: -.01em; }
+.pf .pf-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pf .pf-line .pf-num { font-size: 1.55rem; }
+.pf .pf-line .pf-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.pf .pf-line.sub .pf-num { font-size: 1.15rem; color: var(--accent3); }
+
+/* Балансы: главное крупнее всего остального на странице, рубли — вторым планом, один цвет */
+.pf .bal-rows { gap: 10px; }
+.pf .bal-row { flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+.pf .bal-row span, .pf .bal-row.rub span { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+.pf .bal-row b { font-size: 2.6rem; line-height: 1; letter-spacing: -.02em; color: #fff; }
+.pf .bal-row.rub { background: transparent; border-style: dashed; }
+.pf .bal-row.rub b { font-size: 1.5rem; color: var(--accent3); }
+
+.pf .hm-xp { height: 8px; background: rgba(255, 255, 255, .06); }
+.pf .hm-xp i { background: var(--accent); }
+.pf .pf-level { color: #fff; }
+.pf .pf-hint { color: var(--muted); }
