@@ -60,15 +60,23 @@ export default function ShopHub() {
   useEffect(() => {
     if (!scrollPending.current) return;
     scrollPending.current = false;
-    // ждём, пока список товаров перерисуется под выбранную игру
-    const t = setTimeout(() => {
+    // Ждём, пока список товаров перерисуется под выбранную игру, и ставим заголовок игры сразу под закреплённой шапкой.
+    // Содержимое (фильтры, картинки) дорисовывается не сразу и страница сначала короче, чем будет: поэтому
+    // после плавного прокручивания делаем две короткие подстройки, чтобы остановиться ровно на нужном месте.
+    const align = (behavior: ScrollBehavior) => {
       const el = productsRef.current;
       if (!el) return;
-      // Останавливаемся так, чтобы заголовок игры стоял сразу под закреплённой шапкой
       const navH = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - 24, behavior: 'smooth' });
-    }, 60);
-    return () => clearTimeout(t);
+      const top = el.getBoundingClientRect().top + window.scrollY - navH - 24;
+      if (behavior === 'auto' && Math.abs(top - window.scrollY) < 6) return;
+      window.scrollTo({ top, behavior });
+    };
+    const timers = [
+      setTimeout(() => align('smooth'), 60),
+      setTimeout(() => align('auto'), 700),
+      setTimeout(() => align('auto'), 1400),
+    ];
+    return () => timers.forEach(clearTimeout);
   }, [game]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
