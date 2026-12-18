@@ -393,7 +393,7 @@ function WithdrawalsTable({ rows, onChanged }: { rows: Withdrawal[] | null; onCh
 }
 
 export default function CashoutPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, refresh } = useAuth();
   const [tab, setTab] = useState<'cashout' | 'mine'>('cashout');
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[] | null>(null);
@@ -406,6 +406,9 @@ export default function CashoutPage() {
     api.wallet().then(setWallet).catch(() => {});
     api.withdrawals().then(setWithdrawals).catch(() => setWithdrawals([]));
   }, []);
+
+  // После заявки, отмены или обмена обновляем и профиль: балансы в шапке меняются сразу
+  const changed = useCallback(() => { refresh(); reload(); }, [refresh, reload]);
 
   useEffect(() => { if (user) reload(); }, [user, reload]);
 
@@ -461,7 +464,7 @@ export default function CashoutPage() {
         )}
       </div>
 
-      {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} onChanged={reload} /> : (
+      {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} onChanged={changed} /> : (
         <>
           <div className="text-center space-y-1 py-4">
             <div className="text-lg" style={{ color: 'var(--muted)' }}>{convertMode ? 'Доступно к обмену' : 'Доступно к выводу'}</div>
@@ -563,13 +566,13 @@ export default function CashoutPage() {
 
       {convertOpen && (
         <Modal title="Обмен EXC на рубли" onClose={() => setConvertOpen(false)}>
-          <ConvertForm wallet={wallet} onDone={reload} />
+          <ConvertForm wallet={wallet} onDone={changed} />
         </Modal>
       )}
 
       {open && (
         <Modal title={`${source === 'rubles' ? 'Вывод рублей' : 'Вывод EXC'}: ${METHODS[open].title}`} onClose={() => setOpen(null)}>
-          <WithdrawForm method={open} source={source} wallet={wallet} onDone={reload} />
+          <WithdrawForm method={open} source={source} wallet={wallet} onDone={changed} />
         </Modal>
       )}
     </div>

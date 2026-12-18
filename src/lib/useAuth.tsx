@@ -10,6 +10,8 @@ interface AuthState {
   /** Вход по токену, полученному через бота (без виджета Telegram и кодов подтверждения). */
   loginWithToken: (token: string) => Promise<void>;
   logout: () => void;
+  /** Тихо перечитать профиль: после покупки, вывода или отмены заявки балансы в шапке и на странице обновляются сразу. */
+  refresh: () => void;
   error: string | null;
 }
 
@@ -103,13 +105,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refresh = useCallback(() => {
+    if (!localStorage.getItem('egc_token')) return;
+    api.profile().then(p => setUser(p)).catch(() => { /* временный сбой: останутся прежние цифры, следующее действие обновит */ });
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('egc_token');
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout, error }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout, refresh, error }}>
       {children}
     </AuthContext.Provider>
   );

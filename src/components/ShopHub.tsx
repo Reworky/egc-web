@@ -47,6 +47,9 @@ export default function ShopHub() {
     api.donateCatalog().then(setDonate).catch(() => {});
   }, []);
   useEffect(() => { load(); }, [load]);
+  // После покупки или отмены заявки обновляем и профиль: балансы в шапке меняются сразу
+  const { refresh } = useAuth();
+  const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
   // Раздел «CS2» в данных - это пополнение Steam: у него своя плитка, как в мини-аппе
   const byGame = useMemo(() => {
@@ -103,7 +106,7 @@ export default function ShopHub() {
       </div>
 
       {tab === 'mine' ? (
-        <MyOrders onChanged={load} />
+        <MyOrders onChanged={changed} />
       ) : items === null && !failed ? (
         <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
       ) : failed ? (
@@ -127,7 +130,7 @@ export default function ShopHub() {
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2>{g !== 'CS2' && <span>{byGame[g].length}</span>}</div>
               {g === 'CS2' ? (
                 game === 'CS2' ? (
-                  <Cs2Shop items={items ?? []} coins={wallet?.coins ?? null} rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null} onBought={load} />
+                  <Cs2Shop items={items ?? []} coins={wallet?.coins ?? null} rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null} onBought={changed} />
                 ) : (
                   <button type="button" className="hm-quest qs-tile shop-tile" onClick={() => setGame('CS2')}>
                     <h3>Скины, кейсы и капсулы</h3>
@@ -153,7 +156,7 @@ export default function ShopHub() {
             </section>
           ))}
 
-          {rubles && game === 'Все' && <StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={load} />}
+          {rubles && game === 'Все' && <StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={changed} />}
 
           {total === 0 && (
             <div className="hm-empty"><b>Товары не найдены</b><p>Загляни чуть позже: ассортимент обновляется.</p></div>
@@ -168,7 +171,7 @@ export default function ShopHub() {
           rubleUnits={rubles ? (wallet?.sponsorCoins ?? 0) : null}
           hybrid={hybridFor(buying)}
           onClose={() => setBuying(null)}
-          onBought={load}
+          onBought={changed}
         />
       )}
     </div>
