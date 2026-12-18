@@ -30,3 +30,13 @@
 
 /* Тень только у главной кнопки */
 .dash .hm-btn-ghost, .dash .hm-ghost-btn { box-shadow: none; }
+
+/* Карточки каталога: размеры текста подогнаны под размер карточки (крупнее и с воздухом), цена заметнее */
+.dash .hm-quest, .dash .qs-tile { padding: 20px; gap: 12px; }
+.dash .hm-quest h3, .dash .hm-item h3 { font-size: 18px; line-height: 1.3; }
+.dash .hm-quest p, .dash .hm-item p { font-size: 14px; line-height: 1.55; }
+.dash .qs-meta { font-size: 13px; gap: 4px 16px; }
+.dash .qs-state { font-size: 13px; }
+.dash .qs-reward { padding-top: 14px; gap: 6px 14px; }
+.dash .qs-rw.exc, .dash .qs-rw.tk, .dash .qs-rw.dim { font-size: 26px; }
+.dash .qs-rw.xp, .dash .qs-rw.bank { font-size: 14px; }

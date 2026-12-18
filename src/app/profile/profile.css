@@ -10,13 +10,13 @@
 .pf .pf-line .pf-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .pf .pf-line.sub .pf-num { font-size: 1.15rem; color: var(--accent3); }
 
-/* Балансы: главное крупнее всего остального на странице, рубли — вторым планом, один цвет */
-.pf .bal-rows { gap: 10px; }
-.pf .bal-row { flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+/* Балансы: два одинаковых блока в ряд, число крупно, подпись и единица спокойным серым */
+.pf .bal-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf .bal-row { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); min-width: 0; }
 .pf .bal-row span, .pf .bal-row.rub span { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
-.pf .bal-row b { font-size: 2.6rem; line-height: 1; letter-spacing: -.02em; color: #fff; }
-.pf .bal-row.rub { background: transparent; border-style: dashed; }
-.pf .bal-row.rub b { font-size: 1.5rem; color: var(--accent3); }
+.pf .bal-row b, .pf .bal-row.rub b { font-size: 1.75rem; line-height: 1.05; letter-spacing: -.02em; color: #fff; white-space: nowrap; }
+.pf .bal-row b small { font-size: .5em; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.pf .bal-row.rub { background: var(--bg); border-style: solid; }
 
 .pf .hm-xp { height: 8px; background: rgba(255, 255, 255, .06); }
 .pf .hm-xp i { background: var(--accent); }

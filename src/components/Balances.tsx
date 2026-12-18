@@ -21,7 +21,7 @@ export default function Balances({ coins, rubleUnits, variant = 'cards' }: {
   if (variant === 'rows') {
     return (
       <div className="bal-rows" aria-label="Балансы">
-        <div className="bal-row exc"><span>Баланс EXC</span><b>{ru(coins)} EXC</b></div>
+        <div className="bal-row exc"><span>Баланс EXC</span><b>{ru(coins)}<small> EXC</small></b></div>
         {rubleUnits !== null && <div className="bal-row rub"><span>Баланс в рублях</span><b>{money(rubleUnits)}</b></div>}
       </div>
     );
