@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 import ProfileTabs from '@/components/ProfileTabs';
+import EarningsChart from '@/components/EarningsChart';
 import BotLoginButton from '@/components/BotLoginButton';
 import PageHead from '@/components/PageHead';
 import Balances from '@/components/Balances';
@@ -207,13 +208,32 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 content-stretch">
-          <StatTile icon="wallet" label="Всего заработано" lines={[['EXC', exc(user.totalEarnedExc)], ...((user.totalEarnedSponsor ?? 0) > 0 ? [['Рубли', money(user.totalEarnedSponsor!)] as [string, string]] : [])]} />
-          <StatTile icon="clock" label="За 30 дней" lines={[['EXC', exc(user.earnedLast30DaysExc)], ...((user.earnedLast30DaysSponsor ?? 0) > 0 ? [['Рубли', money(user.earnedLast30DaysSponsor!)] as [string, string]] : [])]} />
-          <StatTile icon="check" label="Выполнено квестов" value={user.completedQuests} />
-          <StatTile icon="users" label="Приглашено друзей" value={user.invitedFriends ?? 0} />
+        <div className="pf-right">
+          <div className="hm-panel pf-hero">
+            <div className="pf-lbl">Всего заработано</div>
+            <div className="pf-big">{exc(user.totalEarnedExc)} <small>EXC</small></div>
+            <div className="pf-split">
+              <div>
+                <div className="pf-lbl">За 30 дней</div>
+                <div className="pf-num">{exc(user.earnedLast30DaysExc)} <small>EXC</small></div>
+                {(user.earnedLast30DaysSponsor ?? 0) > 0 && <div className="pf-num sub">{money(user.earnedLast30DaysSponsor!)}</div>}
+              </div>
+              {(user.totalEarnedSponsor ?? 0) > 0 && (
+                <div>
+                  <div className="pf-lbl">Рубли всего</div>
+                  <div className="pf-num">{money(user.totalEarnedSponsor!)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="pf-pair">
+            <StatTile icon="check" label="Выполнено квестов" value={user.completedQuests} />
+            <StatTile icon="users" label="Приглашено друзей" value={user.invitedFriends ?? 0} />
+          </div>
         </div>
       </div>
+
+      <EarningsChart />
 
       {/* Вкладки: заработок / начатые квесты */}
       <ProfileTabs />
