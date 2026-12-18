@@ -37,7 +37,7 @@
 .dash .hm-quest p, .dash .hm-item p { font-size: 14px; line-height: 1.55; }
 .dash .qs-meta { font-size: 13px; gap: 4px 16px; }
 .dash .qs-state { font-size: 13px; }
-.dash .qs-reward { padding: 12px 14px; gap: 6px 14px; border-radius: 14px; background: rgba(167, 139, 250, .09); border: 1px solid rgba(167, 139, 250, .16); }
+.dash .qs-reward { padding: 4px 0 0; gap: 6px 14px; border: 0; background: none; border-radius: 0; }
 .dash .qs-rw.exc, .dash .qs-rw.dim { font-size: 26px; }
 .dash .qs-rw.xp, .dash .qs-rw.bank { font-size: 14px; }
 
