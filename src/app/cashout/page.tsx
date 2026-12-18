@@ -78,6 +78,9 @@ function Field(props: React.InputHTMLAttributes<HTMLInputElement>) {
 function WithdrawForm({ method, source, wallet, onDone }: { method: Method; source: Source; wallet: Wallet; onDone: () => void }) {
   const [amount, setAmount] = useState('');
   const [details, setDetails] = useState('');
+  // Для СБП банк и телефон вводятся отдельно; на сервер уходит одна строка «Банк, телефон», как раньше
+  const [bank, setBank] = useState('');
+  const [phone, setPhone] = useState('');
   const [items, setItems] = useState<StarsItem[] | null>(null);
   const [itemId, setItemId] = useState<number | null>(null);
   const [quote, setQuote] = useState<TonQuote | null>(null);
@@ -122,14 +125,19 @@ function WithdrawForm({ method, source, wallet, onDone }: { method: Method; sour
           : rubles && amt > balance ? `Недостаточно баланса. Доступно: ${money(balance)}.`
           : null;
         if (problem) { setResult({ ok: false, text: problem }); return; }
-        res = await (method === 'rub' ? api.withdrawRub : api.withdrawTon)(amt, details, rubles);
+        if (method === 'rub') {
+          if (!bank.trim()) { setResult({ ok: false, text: 'Укажи банк получателя.' }); return; }
+          if (phone.replace(/\D/g, '').length < 10) { setResult({ ok: false, text: 'Укажи номер телефона полностью.' }); return; }
+        }
+        const target = method === 'rub' ? `${bank.trim()}, ${phone.trim()}` : details;
+        res = await (method === 'rub' ? api.withdrawRub : api.withdrawTon)(amt, target, rubles);
       } else {
         if (!itemId) { setResult({ ok: false, text: 'Выберите номинал.' }); return; }
         if (!details.trim()) { setResult({ ok: false, text: 'Введите юзернейм получателя.' }); return; }
         res = await api.withdrawStars(itemId, details.trim().replace(/^@/, ''), rubles);
       }
       setResult({ ok: res.success, text: res.message });
-      if (res.success) { setAmount(''); setDetails(''); setItemId(null); onDone(); }
+      if (res.success) { setAmount(''); setDetails(''); setBank(''); setPhone(''); setItemId(null); onDone(); }
     } catch {
       setResult({ ok: false, text: 'Не удалось отправить заявку. Попробуй ещё раз чуть позже.' });
     } finally {
@@ -186,8 +194,15 @@ function WithdrawForm({ method, source, wallet, onDone }: { method: Method; sour
         </div>
       )}
 
-      <Field type="text" value={details} onChange={e => setDetails(e.target.value)}
-        placeholder={method === 'rub' ? 'Банк и номер телефона (СБП)' : method === 'ton' ? 'Адрес TON-кошелька (UQ... / EQ...)' : 'Юзернейм получателя (без @)'} />
+      {method === 'rub' ? (
+        <div className="space-y-2">
+          <Field type="text" value={bank} onChange={e => setBank(e.target.value)} placeholder="Банк получателя (например, Сбербанк)" autoComplete="off" />
+          <Field type="tel" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Номер телефона (+7 900 000-00-00)" autoComplete="off" />
+        </div>
+      ) : (
+        <Field type="text" value={details} onChange={e => setDetails(e.target.value)}
+          placeholder={method === 'ton' ? 'Адрес TON-кошелька (UQ... / EQ...)' : 'Юзернейм получателя (без @)'} />
+      )}
 
       <button type="button" className="hm-btn hm-btn-main" disabled={busy} onClick={submit}>
         {busy ? 'Секунду...' : 'Отправить заявку'}
