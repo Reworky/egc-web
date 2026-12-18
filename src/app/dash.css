@@ -10,7 +10,7 @@
 .dash .hm-quest p, .dash .hm-item p { color: var(--muted); }
 
 /* Цифры: награда и цена крупно и белым, единица измерения спокойным серым */
-.dash .qs-rw.exc, .dash .qs-rw.tk, .dash .qs-rw.dim {
+.dash .qs-rw.exc, .dash .qs-rw.dim {
   background: none; -webkit-text-fill-color: #fff; color: #fff; font-weight: 800; font-size: 22px; letter-spacing: -.01em;
 }
 .dash .qs-rw.xp { color: var(--accent3); }
@@ -38,5 +38,8 @@
 .dash .qs-meta { font-size: 13px; gap: 4px 16px; }
 .dash .qs-state { font-size: 13px; }
 .dash .qs-reward { padding-top: 14px; gap: 6px 14px; }
-.dash .qs-rw.exc, .dash .qs-rw.tk, .dash .qs-rw.dim { font-size: 26px; }
+.dash .qs-rw.exc, .dash .qs-rw.dim { font-size: 26px; }
 .dash .qs-rw.xp, .dash .qs-rw.bank { font-size: 14px; }
+
+/* «+1 бил.» (билет на колесо) - второстепенная награда: мелко и серым, как XP */
+.dash .qs-rw.tk { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: none; -webkit-text-fill-color: currentColor; }
