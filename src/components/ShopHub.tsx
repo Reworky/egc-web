@@ -172,7 +172,8 @@ export default function ShopHub() {
             </div>
           </div>
 
-          <div ref={productsRef} className="space-y-8">
+          {/* Минимальная высота: у игры с малым числом товаров страница иначе короче экрана и до шапки не доезжает */}
+          <div ref={productsRef} className="space-y-8" style={game !== 'Все' ? { minHeight: 'calc(100dvh - 90px)' } : undefined}>
           {shown.map(g => (
             <section key={g} className="space-y-4">
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2>{g !== 'CS2' && <span>{byGame[g].length}</span>}</div>
