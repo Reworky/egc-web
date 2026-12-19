@@ -99,29 +99,6 @@ export default function ShopHub() {
     return smoothScrollTo(() => elementTop(productsRef.current), 80);
   }, [game]);
 
-  // Ссылка из мини-аппа «?to=stars» / «?to=cs2»: сразу ведём к нужному разделу, а не оставляем на общей витрине
-  const wantedRef = useRef<string | null>(null);
-  const starsRef = useRef<HTMLDivElement | null>(null);
-  const [starsPing, setStarsPing] = useState(0);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const to = params.get('to');
-    if (!to) return;
-    wantedRef.current = to.toLowerCase();
-    params.delete('to');
-    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : '') + window.location.hash);
-  }, []);
-  useEffect(() => {
-    const to = wantedRef.current;
-    if (!to || items === null || wallet === null) return;
-    wantedRef.current = null;
-    if (to === 'cs2') pickGame('CS2');
-    else if (to === 'stars') setStarsPing(n => n + 1);
-  }, [items, wallet]);
-  useEffect(() => {
-    if (!starsPing) return;
-    return smoothScrollTo(() => elementTop(starsRef.current), 150);
-  }, [starsPing]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
   // Раздел «CS2» в данных - это пополнение Steam: у него своя плитка, как в мини-аппе
@@ -156,6 +133,36 @@ export default function ShopHub() {
   }, [donate]);
 
   const rubles = wallet?.sponsorBalanceEnabled && (wallet.sponsorApi ?? 0) >= 1;
+  // Ссылка из мини-аппа «?to=stars» / «?to=cs2»: сразу ведём к нужному разделу, а не оставляем на общей витрине
+  const wantedRef = useRef<string | null>(null);
+  const starsRef = useRef<HTMLDivElement | null>(null);
+  const [starsPing, setStarsPing] = useState(0);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get('to');
+    if (!to) return;
+    wantedRef.current = to.toLowerCase();
+    params.delete('to');
+    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : '') + window.location.hash);
+  }, []);
+  useEffect(() => {
+    const to = wantedRef.current;
+    if (!to || items === null || wallet === null) return;
+    wantedRef.current = null;
+    if (to === 'cs2') pickGame('CS2');
+    else if (to === 'stars') setStarsPing(n => n + 1);
+    else {
+      // игра по названию или ключу из мини-аппа: «Brawl Stars» / brawl_stars; пополнение Steam приходит как steam_topup
+      const norm = (v: string) => v.toLowerCase().replace(/_/g, ' ').trim();
+      const want = norm(to) === 'steam topup' ? norm(STEAM) : norm(to);
+      const found = games.find(g => norm(g) === want);
+      if (found) pickGame(found);
+    }
+  }, [items, wallet, games]);
+  useEffect(() => {
+    if (!starsPing) return;
+    return smoothScrollTo(() => elementTop(starsRef.current), 150);
+  }, [starsPing]);
   const shown = game === 'Все' ? games : games.filter(g => g === game);
   const total = games.reduce((n, g) => n + (byGame[g]?.length ?? 0), 0);
 
