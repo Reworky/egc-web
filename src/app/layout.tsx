@@ -14,7 +14,7 @@ import YandexMetrika from '@/components/YandexMetrika';
 
 const SITE_URL = 'https://egc-club.online';
 const SITE_TITLE = 'EXPERIENCE GAMING CLUB';
-const SITE_DESC = 'Игровой клуб в Telegram: квесты по любимым играм, рейтинг игроков и магазин наград. Бесплатно';
+const SITE_DESC = 'Игровой клуб в Telegram: квесты по любимым играм, рейтинг игроков и магазин наград. Бесплатно.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -46,8 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/exo-2-500-900-cyrillic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/exo-2-500-900-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/russo-one-400-cyrillic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-W5XKYX6MDJ" strategy="afterInteractive" />
-        <Script id="ga4" strategy="afterInteractive">{`
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-W5XKYX6MDJ" strategy="lazyOnload" />
+        <Script id="ga4" strategy="lazyOnload">{`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());

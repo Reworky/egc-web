@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
   async headers() {
     const week = 'public, max-age=86400, stale-while-revalidate=604800';
     return [
+      // Базовые защитные заголовки для всех страниц (HSTS и сжатие brotli настраиваются в nginx)
+      { source: '/:path*', headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ] },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/games/:path*', headers: [{ key: 'Cache-Control', value: week }] },
       { source: '/cs2/:path*', headers: [{ key: 'Cache-Control', value: week }] },
@@ -23,6 +30,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Один адрес сайта: www открывается как основной домен (иначе в поиске два дубля каждой страницы)
+      { source: '/:path*', has: [{ type: 'host', value: 'www.egc-club.online' }], destination: 'https://egc-club.online/:path*', permanent: true },
       // Страницу «О платформе» убрали: всё нужное теперь на главной.
       { source: '/about', destination: '/', permanent: true },
       // «Рекламодателям» слито со страницей «Сотрудничество» (бывшая «Партнёрам»)
