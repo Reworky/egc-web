@@ -34,6 +34,7 @@ export const GAME_BANNERS: Record<string, string> = {
   'Сигил пламени на ПК': '/sponsored/games/sigilflamepc.webp',
   'Throne and Liberty': '/sponsored/games/throne.webp',
   'World of Warships': '/sponsored/games/wows.webp',
+  'Nextrp': '/sponsored/games/nextrp.webp',
   'Звероморф': '/sponsored/games/zveromorf.webp',
   'Звероморф в браузере': '/sponsored/games/zveromorfweb.webp',
 };
