@@ -311,6 +311,6 @@ footer.page-content { background: rgba(9, 10, 16, 0.92) !important; border-color
 .gm-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(9, 10, 16, 0.55)); pointer-events: none; }
 /* Плашки выплат вокруг Экси не закрывают руки и телефон */
 @media (min-width: 900px) {
-  .hn-s2 { left: -6%; bottom: 6%; }
+  .hn-s2 { left: 10%; bottom: 6%; }
   .hn-s3 { right: -4%; bottom: -2%; }
 }
