@@ -24,6 +24,42 @@ const HIDDEN = new Set(['Кастомизация', 'CS2 кейсы', 'CS2 ск�
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
 
+/** Положение блока на странице так, чтобы он встал сразу под закреплённой шапкой. */
+function elementTop(el: HTMLElement | null): number | null {
+  if (!el) return null;
+  const navH = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+  return el.getBoundingClientRect().top + window.scrollY - navH - 24;
+}
+
+/** Плавный доезд (около 0,9 с, с замедлением у цели). Цель пересчитывается на каждом кадре: страница дорисовывается
+ *  не сразу, и движение не рвётся. Пользователь крутит сам - уступаем сразу. Возвращает отмену. */
+function smoothScrollTo(getTop: () => number | null, delayMs: number): () => void {
+  let raf = 0;
+  let cancelled = false;
+  const stop = () => { cancelled = true; };
+  window.addEventListener('wheel', stop, { passive: true, once: true });
+  window.addEventListener('touchmove', stop, { passive: true, once: true });
+  const start = setTimeout(() => {
+    const from = window.scrollY;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (cancelled) return;
+      const target = getTop();
+      if (target === null) return;
+      const t = Math.min(1, (now - t0) / 900);
+      window.scrollTo(0, from + (target - from) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }, delayMs);
+  return () => {
+    clearTimeout(start);
+    cancelAnimationFrame(raf);
+    window.removeEventListener('wheel', stop);
+    window.removeEventListener('touchmove', stop);
+  };
+}
+
 /** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Telegram Stars покупаются здесь за рубли. */
 export default function ShopHub() {
   const [items, setItems] = useState<RewardItem[] | null>(() => peekGet<RewardItem[]>('/api/shop/items'));
@@ -60,42 +96,32 @@ export default function ShopHub() {
   useEffect(() => {
     if (!scrollPending.current) return;
     scrollPending.current = false;
-    // Плавный доезд до заголовка игры (он встаёт сразу под закреплённой шапкой). Цель пересчитывается на каждом кадре:
-    // страница дорисовывается не сразу, и так движение не прерывается и не делает рывков в конце.
-    const targetTop = () => {
-      const el = productsRef.current;
-      if (!el) return null;
-      const navH = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-      return el.getBoundingClientRect().top + window.scrollY - navH - 24;
-    };
-    let raf = 0;
-    let cancelled = false;
-    const stop = () => { cancelled = true; };
-    // Пользователь сам крутит колесом или пальцем: уступаем ему сразу
-    window.addEventListener('wheel', stop, { passive: true, once: true });
-    window.addEventListener('touchmove', stop, { passive: true, once: true });
-    const start = setTimeout(() => {
-      const from = window.scrollY;
-      const t0 = performance.now();
-      const DURATION = 900;
-      const ease = (t: number) => 1 - Math.pow(1 - t, 3); // быстро берём разгон и мягко тормозим у цели
-      const step = (now: number) => {
-        if (cancelled) return;
-        const target = targetTop();
-        if (target === null) return;
-        const t = Math.min(1, (now - t0) / DURATION);
-        window.scrollTo(0, from + (target - from) * ease(t));
-        if (t < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    }, 80);
-    return () => {
-      clearTimeout(start);
-      cancelAnimationFrame(raf);
-      window.removeEventListener('wheel', stop);
-      window.removeEventListener('touchmove', stop);
-    };
+    return smoothScrollTo(() => elementTop(productsRef.current), 80);
   }, [game]);
+
+  // Ссылка из мини-аппа «?to=stars» / «?to=cs2»: сразу ведём к нужному разделу, а не оставляем на общей витрине
+  const wantedRef = useRef<string | null>(null);
+  const starsRef = useRef<HTMLDivElement | null>(null);
+  const [starsPing, setStarsPing] = useState(0);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get('to');
+    if (!to) return;
+    wantedRef.current = to.toLowerCase();
+    params.delete('to');
+    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : '') + window.location.hash);
+  }, []);
+  useEffect(() => {
+    const to = wantedRef.current;
+    if (!to || items === null || wallet === null) return;
+    wantedRef.current = null;
+    if (to === 'cs2') pickGame('CS2');
+    else if (to === 'stars') setStarsPing(n => n + 1);
+  }, [items, wallet]);
+  useEffect(() => {
+    if (!starsPing) return;
+    return smoothScrollTo(() => elementTop(starsRef.current), 150);
+  }, [starsPing]);
   const changed = useCallback(() => { refresh(); load(); }, [refresh, load]);
 
   // Раздел «CS2» в данных - это пополнение Steam: у него своя плитка, как в мини-аппе
@@ -206,7 +232,7 @@ export default function ShopHub() {
           ))}
           </div>
 
-          {rubles && game === 'Все' && <StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={changed} />}
+          {rubles && game === 'Все' && <div ref={starsRef}><StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={changed} /></div>}
 
           {total === 0 && (
             <div className="hm-empty"><b>Товары не найдены</b><p>Загляни чуть позже: ассортимент обновляется.</p></div>
