@@ -3,7 +3,7 @@ import { api, Quest, RewardItem, Cs2Case } from '@/lib/api';
 import { CHANNEL_URL } from '@/lib/contacts';
 import LeaderboardTabs from '@/components/LeaderboardTabs';
 import HomeSwitch from '@/components/HomeSwitch';
-import GameBanner from '@/components/GameBanner';
+import GameCard from '@/components/GameCard';
 import ShopShowcase from '@/components/ShopShowcase';
 import TrustStats from '@/components/TrustStats';
 import HeroArt from '@/components/HeroArt';
@@ -26,7 +26,7 @@ const FAQ = [
 
 const STEPS = ['Берёшь квест', 'Выполняешь в игре', 'Получаешь EXC', 'Обмениваешь на рубли и награды'];
 
-type GameShowcase = { name: string };
+type GameShowcase = { name: string; titles: string[] };
 
 /** Витрина игр для гостя: по каждой игре число квестов, вилка наград и пример. Спонсорские, партнёрские, закрытые, «только для совета» и UGC не берём. */
 function showcaseGames(quests: Quest[], games: string[]): GameShowcase[] {
@@ -37,7 +37,7 @@ function showcaseGames(quests: Quest[], games: string[]): GameShowcase[] {
   }
   return games
     .filter(g => byGame.has(g))
-    .map(g => ({ name: g }));
+    .map(g => ({ name: g, titles: byGame.get(g)!.map(q => q.title) }));
 }
 
 export default async function Home() {
@@ -100,7 +100,7 @@ export default async function Home() {
 
       {/* ── Игры и квесты ── */}
       {showcase.length > 0 && (
-        <section className="hm-section reveal">
+        <section className="hm-section gm-section reveal">
           <div className="hm-head">
             <div>
               <div className="hm-kicker">Во что играем</div>
@@ -108,14 +108,7 @@ export default async function Home() {
             </div>
           </div>
           <div className="gm-grid">
-            {showcase.map(g => (
-              <div key={g.name} className="gm-card">
-                <GameBanner name={g.name} />
-                <div className="gm-info">
-                  <b>{g.name}</b>
-                </div>
-              </div>
-            ))}
+            {showcase.map(g => <GameCard key={g.name} name={g.name} titles={g.titles} />)}
             <div className="gm-card">
               <Link href="/quests?tab=sponsored" className="gm-banner gm-more">
                 <b>30+</b>

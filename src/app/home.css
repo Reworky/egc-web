@@ -382,3 +382,19 @@
 .gm-banner.gm-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(31,20,66,.9)); border: 1px solid rgba(168,85,247,.35); }
 .gm-banner.gm-more b { font-family: var(--font-display, 'Exo 2', sans-serif); font-size: clamp(2rem, 5vw, 3rem); line-height: 1; color: #fff; }
 .gm-banner.gm-more span { font-size: 15px; font-weight: 700; color: #c4b5fd; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Всплывающая карточка с квестами на витрине игр */
+.gm-section { position: relative; z-index: 5; }
+.gm-hasq { position: relative; }
+.gm-hasq .gm-banner { cursor: pointer; }
+.gm-pop { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; padding-top: 6px; visibility: hidden; opacity: 0; transition: opacity .15s ease, visibility .15s; }
+.gm-hasq.open .gm-pop, .gm-hasq:has(:focus-visible) .gm-pop { visibility: visible; opacity: 1; }
+@media (hover: hover) { .gm-hasq:hover .gm-pop { visibility: visible; opacity: 1; } }
+.gm-pop-body { display: flex; flex-direction: column; padding: 14px; border-radius: 14px; background: #16162a; border: 1px solid rgba(168,85,247,.55); box-shadow: 0 16px 40px rgba(0,0,0,.55); color: #f1f1f6; font-size: 13px; line-height: 1.45; }
+.gm-pop-body strong { font-size: 16px; }
+.gm-pop-body > span { color: #c4b5fd; }
+.gm-pop-body ul { list-style: none; margin: 10px 0 8px; padding: 0; }
+.gm-pop-body li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.gm-pop-body small { color: #9a9ab0; font-size: 12px; }
+.gm-pop-body .hm-btn { margin-top: 10px; text-align: center; justify-content: center; padding: 8px 10px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .gm-pop { transition: none; } }
