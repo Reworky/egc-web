@@ -383,18 +383,16 @@
 .gm-banner.gm-more b { font-family: var(--font-display, 'Exo 2', sans-serif); font-size: clamp(2rem, 5vw, 3rem); line-height: 1; color: #fff; }
 .gm-banner.gm-more span { font-size: 15px; font-weight: 700; color: #c4b5fd; text-transform: uppercase; letter-spacing: .04em; }
 
-/* Всплывающая карточка с квестами на витрине игр */
-.gm-section { position: relative; z-index: 5; }
-.gm-hasq { position: relative; }
+/* Квесты внутри карточки игры (как раскрытие наград в магазине) */
+.gm-media { position: relative; }
 .gm-hasq .gm-banner { cursor: pointer; }
-.gm-pop { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; padding-top: 6px; visibility: hidden; opacity: 0; transition: opacity .15s ease, visibility .15s; }
-.gm-hasq.open .gm-pop, .gm-hasq:has(:focus-visible) .gm-pop { visibility: visible; opacity: 1; }
-@media (hover: hover) { .gm-hasq:hover .gm-pop { visibility: visible; opacity: 1; } }
-.gm-pop-body { display: flex; flex-direction: column; padding: 14px; border-radius: 14px; background: #16162a; border: 1px solid rgba(168,85,247,.55); box-shadow: 0 16px 40px rgba(0,0,0,.55); color: #f1f1f6; font-size: 13px; line-height: 1.45; }
-.gm-pop-body strong { font-size: 16px; }
-.gm-pop-body > span { color: #c4b5fd; }
-.gm-pop-body ul { list-style: none; margin: 10px 0 8px; padding: 0; }
-.gm-pop-body li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.1); }
-.gm-pop-body small { color: #9a9ab0; font-size: 12px; }
-.gm-pop-body .hm-btn { margin-top: 10px; text-align: center; justify-content: center; padding: 8px 10px; font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { .gm-pop { transition: none; } }
+.gm-hasq .gm-banner:hover { transform: none; }
+.gm-over { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 10px 12px; overflow: hidden; border-radius: 14px; background: rgba(9, 10, 16, .93); border: 1px solid var(--border-bright); color: #f1f1f6; text-decoration: none; font-size: 12px; line-height: 1.3; visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+.gm-over ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.gm-over li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.gm-over small { font-size: 12px; font-weight: 700; color: #c4b5fd; }
+.gm-hasq.open .gm-over, .gm-hasq:has(:focus-visible) .gm-over { visibility: visible; opacity: 1; transform: none; }
+@media (hover: hover) { .gm-hasq:hover .gm-over { visibility: visible; opacity: 1; transform: none; } }
+/* На узком экране открытая карточка занимает всю ширину, иначе квесты не помещаются */
+@media (max-width: 719px) { .gm-grid:has(.gm-hasq) { grid-auto-flow: dense; } .gm-hasq.open { grid-column: 1 / -1; } .gm-hasq.open .gm-over { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .gm-over { transition: none; } }

@@ -15,7 +15,7 @@ const EXAMPLES: Record<string, string[]> = {
   'Clash Royale': ['Победи в 3 боях в Арене', 'Набери 3 Короны за один бой', 'Задонать 100 карт клану'],
 };
 
-/** Карточка игры на главной для гостя: на компьютере подсказка открывается при наведении, на телефоне по нажатию. */
+/** Карточка игры на главной для гостя: квесты раскрываются внутри картинки (как награды в магазине): на компьютере при наведении, на телефоне по нажатию. */
 export default function GameCard({ name, titles }: { name: string; titles: string[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -39,20 +39,17 @@ export default function GameCard({ name, titles }: { name: string; titles: strin
 
   return (
     <div ref={ref} className={`gm-card gm-hasq${open ? ' open' : ''}`}>
-      <GameBanner name={name} onClick={() => setOpen(v => !v)} />
-      <div className="gm-info">
-        <b>{name}</b>
-      </div>
-      <div className="gm-pop">
-        <div className="gm-pop-body">
-          <strong>{name}</strong>
-          <span>Квестов в боте: {unique.length}</span>
+      <div className="gm-media">
+        <GameBanner name={name} onClick={() => setOpen(v => !v)} />
+        <Link href="/quests" className="gm-over" aria-label={`Квесты ${name}: ${examples.join(', ')}`}>
           <ul>
             {examples.map(t => <li key={t}>{t.replace(/(\d),(\d{3})/g, '$1 $2')}</li>)}
           </ul>
-          {more > 0 && <small>и ещё {more}</small>}
-          <Link href="/quests" className="hm-btn hm-btn-main">Смотреть квесты</Link>
-        </div>
+          <small>{more > 0 ? `и ещё ${more} →` : 'Смотреть квесты →'}</small>
+        </Link>
+      </div>
+      <div className="gm-info">
+        <b>{name}</b>
       </div>
     </div>
   );
