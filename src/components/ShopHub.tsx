@@ -10,7 +10,6 @@ import PurchaseModal from '@/components/PurchaseModal';
 import MyOrders from '@/components/MyOrders';
 import Balances from '@/components/Balances';
 import Cs2Shop from '@/components/Cs2Shop';
-import StarsShop from '@/components/StarsShop';
 import './shop.css';
 
 const STEAM = 'Пополнение Steam';
@@ -60,7 +59,7 @@ function smoothScrollTo(getTop: () => number | null, delayMs: number): () => voi
   };
 }
 
-/** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Telegram Stars покупаются здесь за рубли. */
+/** Магазин для вошедшего игрока: плитки игр и товары за EXC и рубли. Звёзды за рубли убраны 23.12.2026: их обменивают из EXC в боте. */
 export default function ShopHub() {
   const [items, setItems] = useState<RewardItem[] | null>(() => peekGet<RewardItem[]>('/api/shop/items'));
   const [wallet, setWallet] = useState<Wallet | null>(() => peekGet<Wallet>('/api/wallet'));
@@ -239,7 +238,6 @@ export default function ShopHub() {
           ))}
           </div>
 
-          {rubles && game === 'Все' && <div ref={starsRef}><StarsShop rubleUnits={wallet?.sponsorCoins ?? 0} onBought={changed} /></div>}
 
           {total === 0 && (
             <div className="hm-empty"><b>Товары не найдены</b><p>Загляни чуть позже: ассортимент обновляется.</p></div>
