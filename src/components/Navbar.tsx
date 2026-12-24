@@ -6,6 +6,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
 import BalancePopover from '@/components/BalancePopover';
+import { SHOP_ENABLED } from '@/lib/shop';
 
 // Гостю: презентация клуба. Игроку: рабочие разделы кабинета.
 const guestLinks: NavLink[] = [
@@ -17,7 +18,7 @@ const memberLinks: NavLink[] = [
   { href: '/quests',            label: 'Квесты',      tab: 'catalog' },
   { href: '/quests?tab=mine',   label: 'Мои квесты',  tab: 'mine' },
   { href: '/cashout',           label: 'Вывод'        },
-  { href: '/rewards',           label: 'Награды'      },
+  { href: '/rewards',           label: SHOP_ENABLED ? 'Награды' : 'Друзья' },
 ];
 
 export default function Navbar() {

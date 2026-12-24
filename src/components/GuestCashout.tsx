@@ -7,28 +7,13 @@ import '@/app/cashout/cashout.css';
 // Метка источника трафика: бот считает клики и регистрации по src_<код> (код заводится в «Трафик»)
 const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 
-const METHODS = [
-  { title: 'Рубли по СБП', sub: 'на карту любого банка', img: '/cashout/sbp.png', bg: '#ffffff', cover: false },
-  { title: 'Telegram Stars', sub: 'по юзернейму в Telegram', img: '/cashout/stars.png', bg: '#ffffff', cover: false },
-];
-
-const GAMES = [
-  { name: 'Brawl Stars', img: '/games/brawl-stars.jpg' },
-  { name: 'Clash Royale', img: '/games/clash-royale.jpg' },
-  { name: 'Clash of Clans', img: '/games/clash-of-clans.jpg' },
-  { name: 'PUBG Mobile', img: '/games/pubg-mobile.jpg' },
-  { name: 'PUBG PC', img: '/games/pubg-pc.jpg' },
-  { name: 'CS2: кейсы', img: '/games/cs2.jpg' },
-  { name: 'Steam', img: '/shop/steam-balance.jpg' },
-];
-
 const STEPS = [
-  { title: 'Набери минимум для вывода', text: '5 000 EXC за квесты или 50 ₽ за спонсорские задания с оплатой в рублях.' },
-  { title: 'Открой вывод', text: 'Обмен и траты EXC открываются после трёх квестов от партнёров или карты банка-партнёра.' },
-  { title: 'Отправь заявку', text: 'Выбери способ и укажи реквизиты. Выплата в течение 24 часов, одна заявка в сутки.' },
+  { title: 'Копи EXC', text: 'Бери квесты и играй. Обмен на рубли от 1 000 EXC.' },
+  { title: 'Увеличь лимит', text: 'Выполни задание из раздела «Увеличить лимит» в боте. Прибавка видна на карточке до того, как ты его возьмёшь.' },
+  { title: 'Выведи рубли', text: 'Нужны подтверждённый номер телефона и 1 день с регистрации. Заявка подаётся в боте.' },
 ];
 
-/** Страница «Вывод» для гостя: куда можно вывести заработанное и на что потратить EXC. После входа вместо неё открывается кошелёк. */
+/** Страница «Вывод» для гостя: как обменять и вывести награды. После входа вместо неё открывается кошелёк. */
 export default function GuestCashout() {
   return (
     <div>
@@ -36,9 +21,9 @@ export default function GuestCashout() {
       <section className="gc-hero">
         <div className="gc-mosaic" aria-hidden="true" />
         <div className="gc-hero-inner">
-          <h1 className="font-gaming">Как получить и использовать <em>награды</em></h1>
+          <h1 className="font-gaming">Как обменять и вывести <em>награды</em></h1>
           <p>
-            Выполняй квесты и получай <b>EXC</b>. Их можно потратить в магазине клуба или обменять по условиям правил.
+            Выполняй квесты и получай <b>EXC</b>. Обменивай их на рубли и выводи на карту.
           </p>
           <div className="hm-cta-row">
             <a href={botLink('site_cashout')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
@@ -48,46 +33,15 @@ export default function GuestCashout() {
       </section>
 
       <div className="home-guest max-w-6xl mx-auto px-4 pb-10">
-        {/* ── Способы вывода ── */}
+        {/* ── Куда выводить ── */}
         <section className="hm-section reveal">
           <div className="hm-head">
             <div>
               <div className="hm-kicker">Куда выводить</div>
-              <h2 className="section-title">Способы вывода</h2>
+              <h2 className="section-title">На карту банка</h2>
             </div>
           </div>
-          <div className="gc-methods">
-            {METHODS.map(m => (
-              <div key={m.title} className="gc-method">
-                <div className={`gc-method-art${m.cover ? ' cover' : ''}`} style={{ background: m.bg }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.img} alt={m.title} loading="lazy" decoding="async" />
-                </div>
-                <b>{m.title}</b>
-                <span>{m.sub}</span>
-              </div>
-            ))}
-          </div>
-          <p className="gc-note">EXC: по номиналу 100 EXC = 1 ₽, итоговая сумма зависит от курса фонда, он виден перед заявкой.<br />Рубли: курс 100%.</p>
-        </section>
-
-        {/* ── Донат в игры ── */}
-        <section className="hm-section reveal">
-          <div className="hm-head">
-            <div>
-              <div className="hm-kicker">Магазин</div>
-              <h2 className="section-title">Донат в игры за EXC</h2>
-            </div>
-          </div>
-          <div className="gc-games">
-            {GAMES.map(g => (
-              <div key={g.name} className="gc-game">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.img} alt="" loading="lazy" decoding="async" />
-                <span>{g.name}</span>
-              </div>
-            ))}
-          </div>
+          <p className="gc-note">Курс обмена: 1 000 EXC = 10 ₽. Вывести можно в пределах твоего лимита, от 50 ₽.</p>
         </section>
 
         {/* ── Как вывести ── */}
@@ -120,7 +74,7 @@ export default function GuestCashout() {
         </section>
 
         <p className="hm-disclaimer">
-          Награды и выплаты зависят от выполнения квестов и проверки результата, они не гарантируются. Суммы в рублях ориентировочные: курс вывода зависит от состояния фонда клуба.
+          Награды и выплаты зависят от выполнения квестов и проверки результата, они не гарантируются.
         </p>
       </div>
     </div>

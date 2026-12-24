@@ -1,5 +1,6 @@
 'use client';
 
+import { SHOP_ENABLED } from '@/lib/shop';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -164,12 +165,6 @@ export default function ProfilePage() {
             <span style={{ color: 'var(--muted)' }}>Дней подряд:</span>
             <span className="text-white">{user.streakDays}</span>
           </div>
-          <div className="flex gap-2 text-sm flex-wrap">
-            <span style={{ color: 'var(--muted)' }}>Лимит вывода в месяц:</span>
-            <span className="text-white">
-              {user.monthlyWithdrawalLimit.toLocaleString('ru')} EXC (доступно {user.remainingWithdrawalLimit.toLocaleString('ru')})
-            </span>
-          </div>
           <button onClick={logout} className="hm-ghost-btn">Выйти из аккаунта</button>
         </div>
       )}
@@ -194,7 +189,7 @@ export default function ProfilePage() {
 
           <div className="flex gap-2">
             <Link href="/cashout" className="hm-btn hm-btn-main flex-1 text-center">Вывод</Link>
-            <Link href="/rewards" className="hm-btn hm-btn-ghost flex-1 text-center">Награды</Link>
+            <Link href="/rewards" className="hm-btn hm-btn-ghost flex-1 text-center">{SHOP_ENABLED ? 'Награды' : 'Друзья'}</Link>
           </div>
 
           <div className="space-y-1.5">

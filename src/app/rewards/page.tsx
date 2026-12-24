@@ -1,6 +1,8 @@
 import RewardsHub from '@/components/RewardsHub';
 
-export const metadata = { title: 'Награды — EXPERIENCE GAMING CLUB' };
+import { SHOP_ENABLED } from '@/lib/shop';
+
+export const metadata = { title: `${SHOP_ENABLED ? 'Награды' : 'Друзья'} — EXPERIENCE GAMING CLUB` };
 
 export default function RewardsPage() {
   return <RewardsHub />;

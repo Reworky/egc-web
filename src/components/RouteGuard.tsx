@@ -36,7 +36,7 @@ export default function RouteGuard({ children }: { children: ReactNode }) {
       <PageHead
         kicker="Только для игроков"
         title="Войди, чтобы продолжить"
-        text="Квесты и магазин доступны после входа через Telegram. Если ты ещё не в клубе, бот сначала предложит пройти регистрацию."
+        text="Квесты доступны после входа через Telegram. Если ты ещё не в клубе, бот сначала предложит пройти регистрацию."
       />
       <div className="hm-panel space-y-4 text-center">
         <BotLoginButton />

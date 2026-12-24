@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import ShopHub from '@/components/ShopHub';
 import Friends from '@/components/Friends';
+import { SHOP_ENABLED } from '@/lib/shop';
 
 type Tab = 'shop' | 'friends';
 const TABS: { id: Tab; label: string }[] = [
@@ -26,6 +27,9 @@ export default function RewardsHub() {
     if (t === 'shop') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
     window.history.replaceState(null, '', url);
   }
+
+  // Без магазина остаётся одна вкладка - переключатель не нужен
+  if (!SHOP_ENABLED) return <Friends />;
 
   return (
     <div>

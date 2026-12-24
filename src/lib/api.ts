@@ -222,6 +222,8 @@ export const api = {
 };
 
 export interface ClubStats {
+  /** Магазин закрыт (схема «фарм + карта»); со старым сервером поля нет. */
+  shopClosed?: boolean;
   totalPlayers: number;
   totalQuestsCompleted: number;
   totalExcIssued: number;
@@ -414,6 +416,8 @@ export interface Wallet {
   sponsorBalanceEnabled?: boolean;
   /** true - вывод EXC заменён обменом на рубли (сервер от 13.12.2026); со старым сервером поля нет. */
   excConvert?: boolean;
+  /** true - схема «фарм + карта»: вывод только в боте и мини-аппе (сервер от 20.12.2026). */
+  cardLock?: boolean;
   /** Курс вывода игрока (с уровнями); null/нет - курс = healthRatioPercent. */
   withdrawalRatioPercent?: number | null;
   partnerCompare?: boolean;

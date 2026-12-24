@@ -14,7 +14,7 @@ import YandexMetrika from '@/components/YandexMetrika';
 
 const SITE_URL = 'https://egc-club.online';
 const SITE_TITLE = 'EXPERIENCE GAMING CLUB';
-const SITE_DESC = 'Игровой клуб в Telegram: квесты по любимым играм, рейтинг игроков и магазин наград. Бесплатно.';
+const SITE_DESC = 'Игровой клуб в Telegram: квесты по любимым играм, рейтинг игроков и обмен EXC на рубли. Бесплатно.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
