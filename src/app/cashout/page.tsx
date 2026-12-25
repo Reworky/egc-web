@@ -404,6 +404,7 @@ export default function CashoutPage() {
   const [picked, setPicked] = useState<Source | null>(null);
 
   const reload = useCallback(() => {
+    api.farm().catch(() => {}); // заранее, чтобы экран вывода открылся сразу после кошелька
     api.wallet().then(setWallet).catch(() => {});
     api.withdrawals().then(setWithdrawals).catch(() => setWithdrawals([]));
   }, []);

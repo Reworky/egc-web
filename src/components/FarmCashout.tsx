@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { api, ActionResponse, FarmWallet, Currency, Wallet } from '@/lib/api';
+import { api, peekGet, ActionResponse, FarmWallet, Currency, Wallet } from '@/lib/api';
 import { money } from '@/lib/money';
 import './farm-cashout.css';
 
@@ -27,7 +27,7 @@ function Back({ onClick }: { onClick: () => void }) {
 
 /** Вывод по схеме «лимит вывода»: обмен EXC, баланс в основной валюте, лимит и заявка - те же правила, что в боте. */
 export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wallet; onChanged: () => void; history: ReactNode }) {
-  const [w, setW] = useState<FarmWallet | null>(null);
+  const [w, setW] = useState<FarmWallet | null>(() => peekGet<FarmWallet>('/api/wallet/farm'));
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<View>('main');
   const [picked, setPicked] = useState<Currency>('rub');
@@ -69,7 +69,7 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
       </div>
     );
   }
-  if (!w) return <div className="fc"><p className="fc-m">Загрузка...</p></div>;
+  if (!w) return <div className="flex items-center justify-center py-32"><p style={{ color: 'var(--muted)' }}>Загрузка...</p></div>;
 
   const several = w.held.length > 1;
   const main: Currency | null = w.held.length === 1 ? w.held[0] : null;

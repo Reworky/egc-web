@@ -63,7 +63,7 @@ export function warmUp() {
     const calls: Array<() => Promise<unknown>> = [
       () => api.questsFor(), () => api.gamesFor(), () => api.myQuests(),
       () => api.sponsoredOverview(), () => api.sponsoredQuests(),
-      () => api.shopItemsFor(), () => api.wallet(),
+      () => api.shopItemsFor(), () => api.wallet(), () => api.farm(),
     ];
     // по одному, чтобы не занимать канал, пока человек смотрит текущую страницу
     calls.reduce((p, c) => p.then(() => c().catch(() => {})), Promise.resolve<unknown>(undefined));
