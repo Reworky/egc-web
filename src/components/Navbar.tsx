@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/useAuth';
 import { PartnersNav, isPartnersPath } from '@/components/PartnersChrome';
 import BalancePopover from '@/components/BalancePopover';
@@ -16,7 +16,6 @@ const guestLinks: NavLink[] = [
 type NavLink = { href: string; label: string; tab?: string };
 const memberLinks: NavLink[] = [
   { href: '/quests',            label: 'Квесты',      tab: 'catalog' },
-  { href: '/quests?tab=mine',   label: 'Мои квесты',  tab: 'mine' },
   { href: '/cashout',           label: 'Вывод'        },
   { href: '/rewards',           label: SHOP_ENABLED ? 'Награды' : 'Друзья' },
 ];
@@ -33,13 +32,7 @@ export default function Navbar() {
       return next ? pathname : null;
     });
   const links = user ? memberLinks : guestLinks;
-  // Адресная строка (?tab=...) нужна, чтобы в шапке светился «Мои квесты», а не «Квесты»
-  const search = useSyncExternalStore(
-    cb => { window.addEventListener('egc:quests-tab', cb); window.addEventListener('popstate', cb); return () => { window.removeEventListener('egc:quests-tab', cb); window.removeEventListener('popstate', cb); }; },
-    () => window.location.search,
-    () => '',
-  );
-  const isOn = (l: NavLink) => pathname === l.href.split('?')[0] && (!l.tab || (new URLSearchParams(search).get('tab') ?? 'catalog') === l.tab);
+  const isOn = (l: NavLink) => pathname === l.href;
   const [menuOpen, setMenuOpen] = useState(false);
   // Уже на «Квестах»: вкладку переключаем без перехода, страница слушает это событие
   const goTab = (e: React.MouseEvent, l: NavLink) => {
