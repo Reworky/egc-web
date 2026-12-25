@@ -64,6 +64,7 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
         <div className="hm-panel fc-card">
           <p>Не получилось открыть вывод на сайте. Он доступен в боте.</p>
           <a href="https://t.me/invitetogamebot?start=src_site_cashout_wallet" target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
+          <Link href="/cashout/limit" className="hm-btn hm-btn-ghost">Увеличить лимит</Link>
         </div>
       </div>
     );

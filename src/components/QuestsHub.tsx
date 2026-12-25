@@ -7,14 +7,13 @@ import PageHead from '@/components/PageHead';
 import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
-import SponsorTab from '@/components/SponsorTab';
 import QuestModal from '@/components/QuestModal';
 import { matchPlatform, type Platform } from '@/components/QuestsTop';
 
-type Tab = 'catalog' | 'sponsored' | 'mine';
-const TABS: Tab[] = ['catalog', 'sponsored', 'mine'];
+type Tab = 'catalog' | 'mine';
+const TABS: Tab[] = ['catalog', 'mine'];
 
-/** Открытая вкладка берётся из ссылки (?tab=sponsored), чтобы на раздел можно было дать прямую ссылку. */
+/** Открытая вкладка берётся из ссылки (?tab=mine), чтобы на раздел можно было дать прямую ссылку. */
 function tabFromUrl(): Tab {
   if (typeof window === 'undefined') return 'catalog';
   const t = new URLSearchParams(window.location.search).get('tab');
@@ -41,11 +40,16 @@ export default function QuestsHub() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  // Задания на лимит переехали в «Вывод»: старые ссылки ?tab=sponsored ведут туда
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'sponsored') window.location.replace('/cashout/limit');
+  }, []);
+
   // Меню сайта («Квесты» / «Мои квесты») переключает вкладку без перезагрузки страницы
   useEffect(() => {
     const on = (e: Event) => {
       const t = (e as CustomEvent<string>).detail as Tab;
-      if (TABS.includes(t) && t !== tabRef.current) { setTab(t); if (t !== 'sponsored') refresh(); }
+      if (TABS.includes(t) && t !== tabRef.current) { setTab(t); refresh(); }
     };
     window.addEventListener('egc:quests-tab', on);
     return () => window.removeEventListener('egc:quests-tab', on);
@@ -59,8 +63,7 @@ export default function QuestsHub() {
 
   function switchTab(t: Tab) {
     setTab(t);
-    // Вкладка «Спонсоры» грузит свои данные сами, общий список нужен только каталогу и «Моим»
-    if (t === 'catalog' || t === 'mine') refresh();
+    refresh();
     // Адрес обновляем без перезагрузки страницы
     const url = new URL(window.location.href);
     if (t === 'catalog') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
@@ -82,7 +85,7 @@ export default function QuestsHub() {
       <QuestBoostBanner />
 
       <div className="seg flex flex-wrap gap-1 w-fit max-w-full" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
-        {([['catalog', 'Игровые'], ['sponsored', 'Увеличить лимит'], ['mine', 'Мои']] as const).map(([id, label]) => (
+        {([['catalog', 'Игровые'], ['mine', 'Мои']] as const).map(([id, label]) => (
           <button key={id} onClick={() => switchTab(id)} className="px-3 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
             style={tab === id ? { background: 'var(--bg3)', color: 'var(--accent2)' } : { color: '#fff' }}>
             {label}
@@ -92,12 +95,12 @@ export default function QuestsHub() {
         ))}
       </div>
 
-      {tab !== 'mine' && (
+      {tab === 'catalog' && (
         <input type="text" value={search} onChange={e => setSearch(e.target.value)} className="hm-search"
           placeholder="Поиск по названию квеста..." aria-label="Поиск по названию квеста" />
       )}
 
-      {tab === 'sponsored' ? <SponsorTab search={search} /> : tab === 'catalog' ? (
+      {tab === 'catalog' ? (
         quests === null && !failed ? (
           <div className="py-16 text-center" style={{ color: 'var(--muted)' }}>Загрузка...</div>
         ) : failed ? (
