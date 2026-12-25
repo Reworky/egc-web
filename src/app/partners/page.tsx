@@ -48,7 +48,7 @@ const COLLAB_ITEMS: { icon: keyof typeof ICONS; title: string; desc: string }[] 
 ];
 
 const VERIFY: { icon: keyof typeof ICONS; title: string; desc: string }[] = [
-  { icon: 'api', title: 'Данные игры по API', desc: 'Прогресс сверяем с официальным API игры. Засчитывается только то, что произошло после взятия квеста. Сейчас так работают Brawl Stars, Clash Royale и Clash of Clans.' },
+  { icon: 'api', title: 'Данные игры по API', desc: 'Прогресс сверяем с данными игры. Засчитывается только то, что произошло после взятия квеста. Сейчас так работают Brawl Stars, Clash Royale, Clash of Clans, CS2, Dota 2 и PUBG на ПК.' },
   { icon: 'studio', title: 'Подтверждение от студии', desc: 'Если у игры нет открытого API, подтверждение даёт студия: файл игроков, промокоды или ваш постбэк. Связку настраиваем под вас.' },
   { icon: 'shot', title: 'Скриншот и модерация', desc: 'Самый слабый способ, поэтому для результатов, за которые платит студия, мы предлагаем первые два. Повторные скриншоты проверяются.' },
 ];

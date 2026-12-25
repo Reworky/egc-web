@@ -129,7 +129,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
                 ? <>1. Нажми «Оформить карту»: откроется страница с онлайн-заявкой.{hint ? ` ${hint}` : ''}</>
                 : '1. Нажми «Начать выполнять квест»: менеджер пришлёт ссылку для оформления.'}
             </span>
-            <span>2. Когда выполнишь условия квеста, останется только ждать: награда придёт автоматически после одобрения банком.</span>
+            <span>2. Когда выполнишь условия, дождись подтверждения банка: после этого вырастет лимит вывода.</span>
             {detail.partnerApplyUrl && <span>Если что-то непонятно, напиши менеджеру.</span>}
           </div>
           {detail.partnerApplyUrl && <a className="hm-btn hm-btn-main" href={detail.partnerApplyUrl} target="_blank" rel="noopener noreferrer">Оформить карту</a>}
@@ -140,7 +140,7 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
     if (status === 'APPROVED') {
       return (
         <div className="qs-form">
-          <Status tone="ok">Квест засчитан. Когда банк выплатит бонус, напиши менеджеру: он проверит и выдаст награду.</Status>
+          <Status tone="ok">Квест засчитан. Когда банк подтвердит карту, лимит вывода вырастет сам. Если этого не произошло, напиши менеджеру.</Status>
           {detail.partnerManagerUrl && <a className="hm-btn hm-btn-ghost" href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">Написать менеджеру</a>}
         </div>
       );
