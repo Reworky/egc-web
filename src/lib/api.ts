@@ -289,6 +289,8 @@ export interface Quest {
   sponsorCategory?: string | null;
   /** Подпись награды у игровых партнёров («до 54 ₽»). */
   gameOfferReward?: string | null;
+  /** Прибавка к лимиту вывода («+36 ₽»); со старым сервером поля нет. */
+  limitReward?: string | null;
 }
 
 export interface Cs2Case {
@@ -497,6 +499,7 @@ export interface QuestActionResponse {
 }
 
 export interface QuestDetail {
+  limitReward?: string | null;
   id: number;
   title: string;
   description: string | null;

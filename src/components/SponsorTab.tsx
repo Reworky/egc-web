@@ -7,6 +7,7 @@ import { openQuestFromClick } from '@/lib/questModal';
 import { GAME_BANNERS } from '@/lib/gameBanners';
 import { STATUS_LABELS, stripUrls, matchesQuery } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
+import { limitLabel } from '@/lib/limit';
 import './sponsor.css';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
@@ -20,17 +21,19 @@ function cardImage(q: Quest, cat: string): string {
 
 /** Максимум награды в рублях для сортировки: из подписи «до 54 ₽», иначе из суммы квеста. */
 function rewardKey(q: Quest): number {
-  const m = String(q.gameOfferReward || '').match(/(\d[\d\s]*(?:[.,]\d+)?)/);
+  const m = String(limitLabel(q) || q.gameOfferReward || '').match(/(\d[\d\s]*(?:[.,]\d+)?)/);
   if (m) return parseFloat(m[1].replace(/\s/g, '').replace(',', '.')) || 0;
   if ((q.bankRewardRub ?? 0) > 0) return q.bankRewardRub!;
   return q.sponsorReward ? q.rewardCoins / 100 : 0;
 }
 
 function rewardText(q: Quest): { main: string; note?: string } {
+  const limit = limitLabel(q);
+  if ((q.bankRewardRub ?? 0) > 0) return { main: `${ru(q.bankRewardRub!)} ₽`, note: limit ? `от банка и ${limit} к лимиту вывода` : 'от банка' };
+  if (limit) return { main: limit, note: 'к лимиту вывода' };
   if (q.gameOfferReward) return { main: q.gameOfferReward };
-  if ((q.bankRewardRub ?? 0) > 0) return { main: `${ru(q.bankRewardRub!)} ₽`, note: 'от банка' };
   if (q.bonusItem) return { main: q.bonusItem.replace(' на 1 месяц', '') };
-  if (q.sponsorReward) return { main: `${ru(q.rewardCoins / 100)} ₽` };
+  if (q.sponsorReward) return { main: q.rewardCoins > 0 ? `${ru(q.rewardCoins / 100)} ₽` : '' };
   return { main: `${ru(q.rewardCoins)} EXC` };
 }
 
@@ -81,14 +84,14 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
           {q.description && <p>{stripUrls(q.description)}</p>}
         </div>
       </div>
-      <div className="sp-reward">{r.main}{r.note && <small>{r.note}</small>}</div>
+      {r.main && <div className="sp-reward">{r.main}{r.note && <small>{r.note}</small>}</div>}
       {status}
       {go}
     </Link>
   );
 }
 
-/** Вкладка «Спонсоры»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
+/** Вкладка «Увеличить лимит»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
 export default function SponsorTab({ search = '' }: { search?: string }) {
   const [overview, setOverview] = useState<SponsorOverview | null>(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview'));
   const [overviewDone, setOverviewDone] = useState(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview') !== null);
@@ -126,7 +129,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
   if (!overview) {
     const flat = searching ? quests.filter(q => matchesQuery(q, search)) : quests;
     return flat.length === 0
-      ? <div className="hm-empty"><b>{searching ? 'Ничего не найдено' : 'Спонсорские квесты появятся скоро'}</b></div>
+      ? <div className="hm-empty"><b>{searching ? 'Ничего не найдено' : 'Задания появятся скоро'}</b></div>
       : <div className="sp-grid">{flat.map(q => <SponsorCard key={q.id} q={q} cat="quests" />)}</div>;
   }
 
@@ -139,7 +142,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
     <div className="space-y-5">
       <div className="sp-top">
         <div>
-          <small>Можно получить</small>
+          <small>Можно увеличить лимит</small>
           <div className="sp-top-sum">{overview.prizeRub > 0 ? `до ${ru(overview.prizeRub)} ₽` : 'Всё получено'}</div>
         </div>
         <div className="sp-top-side">
@@ -149,7 +152,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
       </div>
 
       <div className="sp-layout">
-        <nav className="sp-side" aria-label="Разделы спонсорских квестов">
+        <nav className="sp-side" aria-label="Разделы заданий">
           {cats.map(c => (
             <button key={c.key} className={active === c.key ? 'on' : ''} onClick={() => setCat(c.key)}>
               <span>{c.title}</span><i>{c.count}</i>
@@ -179,10 +182,10 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
             </>
           ) : (
             <>
-              <div className="sp-head"><h2>{searching ? 'Результаты поиска' : current?.title ?? 'Спонсорские квесты'}</h2><span>{list.length} квестов</span></div>
+              <div className="sp-head"><h2>{searching ? 'Результаты поиска' : current?.title ?? 'Задания'}</h2><span>{list.length} квестов</span></div>
               {!searching && current && (current.prizeRub > 0 || current.premium) && (
                 <div className="sp-prize">
-                  В этом разделе: {current.prizeRub > 0 ? `до ${ru(current.prizeRub)} ₽` : ''}{current.premium ? `${current.prizeRub > 0 ? ', включая ' : ''}скины CS2` : ''}
+                  В этом разделе: {current.prizeRub > 0 ? `до +${ru(current.prizeRub)} ₽ к лимиту` : ''}{current.premium ? `${current.prizeRub > 0 ? ', включая ' : ''}скины CS2` : ''}
                 </div>
               )}
               {!searching && active === 'games' && list.length > 1 && (

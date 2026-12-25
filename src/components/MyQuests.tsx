@@ -97,7 +97,7 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
                     ● {m.status === 'DRAFT' && (m.brawlAutoVerify || m.externalAutoApprove) ? 'Авто-отслеживание' : STATUS_LABELS[m.status] ?? m.status}
                   </span>
                   <span className="qs-mine-rw">
-                    {m.ugcExcash ? 'до 1 500 ₽' : m.bankRewardRub > 0 ? `${m.bankRewardRub.toLocaleString('ru-RU')} ₽` : m.sponsorReward ? `${(m.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽` : `${m.rewardCoins.toLocaleString('ru-RU')} EXC`}
+                    {m.ugcExcash ? 'до 1 500 ₽' : m.bankRewardRub > 0 ? `${m.bankRewardRub.toLocaleString('ru-RU')} ₽` : m.sponsorReward ? `${m.externalAutoApprove && m.status !== 'APPROVED' ? '+' : ''}${(m.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽${m.externalAutoApprove && m.status !== 'APPROVED' ? ' к лимиту' : ''}` : `${m.rewardCoins.toLocaleString('ru-RU')} EXC`}
                   </span>
                   <div className="qs-mine-btns">
                     <Link href={`/quests/${m.questId}`} onClick={e => openQuestFromClick(e, m.questId)} className="hm-pill">Открыть</Link>

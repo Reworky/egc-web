@@ -1,5 +1,6 @@
 'use client';
 
+import { limitLabel } from '@/lib/limit';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, cachedQuestDetail, QuestDetail } from '@/lib/api';
@@ -121,7 +122,9 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   const bank = detail.bankRewardRub ?? 0;
   const ugcAll = detail.gameName === 'UGC' && !detail.sponsored;
   const tickets = !detail.sponsored && detail.gameName !== 'UGC' ? (detail.ticketReward > 0 ? detail.ticketReward : CATEGORY_TICKETS[detail.category ?? ''] ?? 0) : 0;
-  const main = detail.rewardCoins === 0 && bank > 0 ? ''
+  const limit = limitLabel(detail);
+  const main = limit ? `${limit} к лимиту вывода`
+    : detail.rewardCoins === 0 && (bank > 0 || detail.sponsorReward) ? ''
     : detail.sponsorReward ? `${(detail.rewardCoins / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`
     : ugcExcash ? 'до 1 500 ₽ за ролик'
     : `${ugcAll ? 'до 25 000' : detail.rewardCoins.toLocaleString('ru-RU')} EXC`;
@@ -162,7 +165,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
         {gameBanner && <QuestBanner src={gameBanner} />}
         <div className="space-y-3">
           <div className="qs-chips">
-            {detail.sponsored && <span className="hm-chip">Спонсорский</span>}
+            {detail.sponsored && <span className="hm-chip">Партнёрский</span>}
             {detail.gameName === 'UGC' && <span className="hm-chip">Контент</span>}
             {detail.category && !detail.sponsored && detail.gameName !== 'UGC' && <span className="hm-chip">{detail.category}</span>}
             {status && (

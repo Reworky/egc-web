@@ -6,12 +6,12 @@ import { api, SpinResponse } from '@/lib/api';
 import PageHead from '@/components/PageHead';
 
 const SECTORS = [
-  { label: '50 EXC',       color: '#6d28d9', textColor: '#e9d5ff' },
-  { label: '100 EXC',      color: '#7c3aed', textColor: '#ede9fe' },
-  { label: '300 EXC',      color: '#a855f7', textColor: '#faf5ff' },
-  { label: '500 EXC',      color: '#c026d3', textColor: '#fdf4ff' },
-  { label: '1 000 EXC',    color: '#db2777', textColor: '#fce7f3' },
-  { label: '2 000 EXC',    color: '#e11d48', textColor: '#ffe4e6' },
+  { label: '25 EXC',       color: '#6d28d9', textColor: '#e9d5ff' },
+  { label: '50 EXC',       color: '#7c3aed', textColor: '#ede9fe' },
+  { label: '100 EXC',      color: '#a855f7', textColor: '#faf5ff' },
+  { label: '300 EXC',      color: '#c026d3', textColor: '#fdf4ff' },
+  { label: '500 EXC',      color: '#db2777', textColor: '#fce7f3' },
+  { label: '1 000 EXC',    color: '#e11d48', textColor: '#ffe4e6' },
   { label: 'XP-буст 24ч', color: '#0891b2', textColor: '#e0f2fe' },
   { label: 'Рамка',     color: '#b45309', textColor: '#fef3c7' },
 ];
@@ -183,12 +183,12 @@ export default function WheelPage() {
   const canSpin = user && !spinning && (tickets ?? 0) > 0 && spinsToday < 10;
 
   const prizes = [
-    { label: '50 EXC',      prob: '30%' },
-    { label: '100 EXC',     prob: '25%' },
-    { label: '300 EXC',     prob: '20%' },
-    { label: '500 EXC',     prob: '12%' },
-    { label: '1 000 EXC',   prob: '8%'  },
-    { label: '2 000 EXC',   prob: '3%'  },
+    { label: '25 EXC',      prob: '30%' },
+    { label: '50 EXC',      prob: '25%' },
+    { label: '100 EXC',     prob: '20%' },
+    { label: '300 EXC',     prob: '12%' },
+    { label: '500 EXC',     prob: '8%'  },
+    { label: '1 000 EXC',   prob: '3%'  },
     { label: 'XP-буст 24ч', prob: '1.5%' },
     { label: 'Рамка аватара', prob: '0.5%' },
   ];
