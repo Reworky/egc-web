@@ -1,11 +1,7 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import { gamePhotoUrl, prefetchQuestDetail, Quest } from '@/lib/api';
-import { GAME_BANNERS } from '@/lib/gameBanners';
-import { openQuestFromClick } from '@/lib/questModal';
-import QuestReward from '@/components/QuestReward';
+import { useRef, type ReactNode } from 'react';
+import { Quest } from '@/lib/api';
 import QuestTile from '@/components/QuestTile';
 import './quests-top.css';
 
@@ -23,25 +19,6 @@ export function matchPlatform(q: Quest, p: Platform): boolean {
   if (p === 'mobile') return /android|ios|mobile|моб/.test(v);
   if (p === 'pc') return v.startsWith('пк') || v.includes('pc');
   return /онлайн|браузер|online/.test(v);
-}
-
-/** Крупная карточка с баннером игры: картинка, название квеста и награда поверх. Без картинки остаётся фирменный фон. */
-function BannerCard({ q }: { q: Quest }) {
-  const [broken, setBroken] = useState(false);
-  const src = GAME_BANNERS[q.gameName] ?? gamePhotoUrl(q.gameName);
-  return (
-    <Link href={`/quests/${q.id}`} onClick={e => openQuestFromClick(e, q.id)} onPointerEnter={() => prefetchQuestDetail(q.id)} className="qt-banner">
-      {!broken && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
-      )}
-      <span className="qt-banner-game">{q.gameName}</span>
-      <div className="qt-banner-info">
-        <b>{q.title}</b>
-        <QuestReward q={q} />
-      </div>
-    </Link>
-  );
 }
 
 /** Ряд карточек с прокруткой стрелками. */
@@ -65,7 +42,6 @@ function Row({ title, action, children }: { title: string; action?: ReactNode; c
 
 const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
 
-/** Верх раздела «Квесты»: путь до вывода, «Лучшее для тебя» и «Продолжить». */
 export function PlatformFilter({ platform, onPlatform }: { platform: Platform; onPlatform: (p: Platform) => void }) {
   return (
     <div className="qt-filter" role="group" aria-label="Платформа">
@@ -76,22 +52,17 @@ export function PlatformFilter({ platform, onPlatform }: { platform: Platform; o
   );
 }
 
+/** Верх раздела «Квесты»: ряд «Продолжить» с взятыми квестами. */
 export default function QuestsTop({ quests }: { quests: Quest[] }) {
   const taken = quests.filter(q => q.submissionStatus === 'DRAFT' || q.submissionStatus === 'NEEDS_INFO');
-  const best = quests
-    .filter(q => !q.submissionStatus && !q.campaignClosed && q.gameName !== 'UGC')
-    .sort((a, b) => b.rewardCoins - a.rewardCoins)
-    .slice(0, 10);
+
+  if (taken.length === 0) return null;
 
   return (
     <div className="qt space-y-8">
-      {best.length > 0 && <Row title="Лучшее для тебя">{best.map(q => <div key={q.id} className="qt-cell wide"><BannerCard q={q} /></div>)}</Row>}
-
-      {taken.length > 0 && (
-        <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>
-          {taken.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
-        </Row>
-      )}
+      <Row title="Продолжить" action={<button type="button" className="qt-all" onClick={() => switchTab('mine')}>Смотреть все</button>}>
+        {taken.map(q => <div key={q.id} className="qt-cell"><QuestTile quest={q} /></div>)}
+      </Row>
     </div>
   );
 }
