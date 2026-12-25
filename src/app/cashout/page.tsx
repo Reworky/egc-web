@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/useAuth';
 import { DataTable, RelDate, StatusBadge } from '@/components/ProfileTabs';
 import GuestCashout from '@/components/GuestCashout';
 import { money } from '@/lib/money';
+import FarmCashout from '@/components/FarmCashout';
 
 const MIN_WITHDRAWAL = 5000;
 
@@ -418,15 +419,9 @@ export default function CashoutPage() {
     return <div className="flex items-center justify-center py-32"><p style={{ color: 'var(--muted)' }}>Загрузка...</p></div>;
   }
 
-  // Схема «фарм + карта» (20.12.2026): вывод и обмен только в боте
+  // Схема «фарм + карта»: обмен EXC, лимит вывода и заявки по правилам бота
   if (wallet.cardLock) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-gaming text-3xl text-white">Вывод теперь в боте</h1>
-        <p style={{ color: 'var(--muted)' }}>Открой «Кошелёк»: там обмен EXC, твой лимит и заявки на вывод. Курс: 1 000 EXC = 10 ₽.</p>
-        <a href="https://t.me/invitetogamebot?start=src_site_cashout_wallet" target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
-      </div>
-    );
+    return <FarmCashout wallet={wallet} onChanged={changed} history={<WithdrawalsTable rows={withdrawals} onChanged={changed} />} />;
   }
 
   const rub = Math.round((wallet.coins * wallet.healthRatioPercent) / 10000);

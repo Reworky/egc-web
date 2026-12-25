@@ -158,6 +158,12 @@ export const api = {
     return r.ok ? r.blob() : null;
   },
   wallet: () => get<Wallet>('/api/wallet', true),
+  farm: () => get<FarmWallet>('/api/wallet/farm', true),
+  farmConvert: (currency: Currency, amount: number, quotedUnits: number) =>
+    post<ActionResponse>('/api/wallet/farm/convert', { currency, amount, quotedUnits }),
+  farmSwitch: (currency: Currency) => post<ActionResponse>('/api/wallet/farm/switch', { currency }),
+  farmGram: (amount: string, walletAddress: string) => post<ActionResponse>('/api/wallet/farm/withdraw/gram', { amount, walletAddress }),
+  farmStars: (itemId: number, username: string) => post<ActionResponse>('/api/wallet/farm/withdraw/stars', { itemId, username }),
   tonQuote: (amount: number, sponsor = false) => get<TonQuote>(`/api/wallet/ton-quote?amount=${amount}&sponsor=${sponsor}`, true),
   withdrawals: () => get<Withdrawal[]>('/api/wallet/withdrawals', true),
   starsItems: () => get<StarsItem[]>('/api/shop/withdraw/stars', true),
@@ -420,6 +426,8 @@ export interface Wallet {
   excConvert?: boolean;
   /** true - схема «фарм + карта»: вывод только в боте и мини-аппе (сервер от 20.12.2026). */
   cardLock?: boolean;
+  withdrawBudgetRub?: number;
+  cards?: { key: string; label: string; status: string; rub: number; since: string }[];
   /** Курс вывода игрока (с уровнями); null/нет - курс = healthRatioPercent. */
   withdrawalRatioPercent?: number | null;
   partnerCompare?: boolean;
@@ -437,6 +445,30 @@ export interface Wallet {
   withdrawalQuestsLeft: number;
   withdrawalDaysLeft: number;
   withdrawalHoursLeft: number;
+}
+
+export type Currency = 'rub' | 'gram' | 'stars';
+/** Вывод по схеме «лимит вывода» (/api/wallet/farm). Рубли - в единицах 100 = 1 ₽, GRAM - 10 000 = 1. */
+export interface FarmWallet {
+  enabled: boolean;
+  exc: number;
+  rubUnits: number;
+  gramUnits: number;
+  stars: number;
+  held: Currency[];
+  budgetUnits: number;
+  gramRate: number | null;
+  switchWaitDays: number;
+  minExc: number;
+  excPerStar: number;
+  minWithdrawUnits: number;
+  canRubUnits: number;
+  canGramUnits: number;
+  canStars: number;
+  /** Почему вывод закрыт (возраст аккаунта, заморозка); null - открыт. */
+  block: string | null;
+  starsPackages: { id: number; stars: number }[];
+  switchPreview: Partial<Record<Currency, number>>;
 }
 
 export interface TonQuote {
