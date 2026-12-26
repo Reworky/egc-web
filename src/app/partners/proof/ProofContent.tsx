@@ -94,7 +94,7 @@ const COPY: Record<Lang, Copy> = {
     methods: [
       {
         title: 'Данные игры по API',
-        desc: 'Игрок привязывает свой игровой тег, а мы сверяем прогресс с официальным API игры: победы, трофеи, ачивки и т. п. Считается прирост с момента, когда игрок взял квест. Ответ приходит автоматически, награда выдаётся после выполнения условия. Сейчас так работают квесты по Brawl Stars, Clash Royale и Clash of Clans.',
+        desc: 'Игрок привязывает свой игровой тег, а мы сверяем прогресс с официальным API игры: победы, трофеи, ачивки и т. п. Считается прирост с момента, когда игрок взял квест. Ответ приходит автоматически, награда выдаётся после выполнения условия. Сейчас так работают квесты по Brawl Stars, Clash Royale, Clash of Clans, CS2, Dota 2 и PUBG на ПК.',
       },
       {
         title: 'Подтверждение от студии',
@@ -179,7 +179,7 @@ const COPY: Record<Lang, Copy> = {
     methods: [
       {
         title: 'Game data via official API',
-        desc: "The player links their in-game tag and we compare progress with the game's official API: wins, trophies, achievements and so on. Only progress made after the player took the quest counts. The answer comes automatically and the reward is paid once the condition is met. Today this covers Brawl Stars, Clash Royale and Clash of Clans quests.",
+        desc: "The player links their in-game tag and we compare progress with the game's official API: wins, trophies, achievements and so on. Only progress made after the player took the quest counts. The answer comes automatically and the reward is paid once the condition is met. Today this covers Brawl Stars, Clash Royale, Clash of Clans, CS2, Dota 2 and PUBG PC quests.",
       },
       {
         title: 'Confirmation from the studio',
