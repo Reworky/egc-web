@@ -157,3 +157,11 @@ html .qs-note, html .qs-note.pass, html .qs-status.ok, html .qs-status.wait, htm
 html .qm-box .hm-btn, html .dash .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
 html .qm-box .hm-btn-main, html .dash .hm-btn-main { background: #fff; color: #14151d; }
 html .qm-box .hm-btn-ghost, html .dash .hm-btn-ghost { background: var(--bg3); color: #fff; }
+
+/* Награда - главное в карточке: золотая плашка (на фиолетовой карточке «Продолжить» - белая) */
+html .dash .qs-rw.exc, html .dash .qs-rw.dim { background: rgba(245, 185, 66, .14); color: #f5c35a; -webkit-text-fill-color: #f5c35a; padding: 6px 14px; border-radius: 12px; line-height: 1.2; }
+html .dash .qt-row .qs-tile .qs-rw.exc, html .dash .qt-row .qs-tile .qs-rw.dim { background: #fff; color: #14151d; -webkit-text-fill-color: #14151d; }
+html .qs-simple-reward { background: rgba(245, 185, 66, .14); }
+html .qs-simple-reward b { color: #f5c35a; }
+html .dash .qs-rw.exc, html .dash .qs-rw.dim { font-size: 23px; padding: 5px 10px; }
+html .dash .qs-tile .qs-reward { gap: 6px 10px; }
