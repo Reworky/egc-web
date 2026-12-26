@@ -1,0 +1,41 @@
+/* Главная в спокойном виде, как «Вывод» и партнёрские страницы (26.12.2026): один акцент, плоские карточки без обводок, свечений и градиентов */
+.home-guest .hm-hero-glow { display: none; }
+.home-guest .hm-hero h1 em, .home-guest .hm-hero h1 em:first-of-type, .home-guest .hm-hero h1 em:last-of-type { background: none; -webkit-text-fill-color: currentColor; color: inherit; text-shadow: none; }
+.home-guest .gradient-text-gold { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
+.home-guest .hm-eyebrow { background: var(--bg2); border: 0; color: #fff; }
+.home-guest .hm-kicker { color: var(--muted); }
+.home-guest .section-title::before, .home-guest .section-title::after, .home-guest .hm-head::after { display: none; }
+
+/* Кнопки: белая главная, тёмная вторая */
+.home-guest .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
+.home-guest .hm-btn-main { background: #fff; color: #14151d; }
+.home-guest .hm-btn-main:hover { background: #e9e6ff; color: #14151d; }
+.home-guest .hm-btn-ghost { background: var(--bg3); color: #fff; }
+
+/* Цифры клуба - главный акцент первого экрана */
+.home-guest .hm-stats { gap: 0; background: #5b3df5; border-radius: 22px; overflow: hidden; }
+.home-guest .hm-stat { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.home-guest .hm-stat-num, .home-guest .hm-stat-num.gold, .home-guest .hm-stat-num.green { color: #fff; background: none; -webkit-text-fill-color: currentColor; }
+.home-guest .hm-stat-label { color: #ddd6ff; }
+
+/* Карточки */
+.home-guest .hm-step, .home-guest .hm-faq-item, .home-guest .hm-partner { background: var(--bg2); border: 0; border-radius: 22px; box-shadow: none; }
+.home-guest .hm-step:hover { transform: none; }
+.home-guest .hm-step-num { color: var(--muted); background: none; -webkit-text-fill-color: currentColor; }
+.home-guest .hm-partner { padding: 24px; }
+.home-guest .hm-faq-item summary::after { color: #fff; }
+.home-guest .gm-banner { border: 0; box-shadow: none; }
+.home-guest .gm-banner.gm-more { background: var(--bg2); }
+
+/* Рейтинг */
+.home-guest .card { background: var(--bg2); border: 0; border-radius: 22px; box-shadow: none; }
+.home-guest .tab-active { background: #fff; color: #14151d; border: 0; border-radius: 999px; box-shadow: none; }
+.home-guest .tab-inactive { border: 0; border-radius: 999px; }
+
+.home-guest .hm-final { background: #5b3df5; border: 0; border-radius: 22px; box-shadow: none; }
+.home-guest .hm-final::before, .home-guest .hm-final::after { display: none; }
+.home-guest .hm-final p { color: #ddd6ff; }
+.home-guest .hm-final .hm-btn-ghost { background: rgba(255, 255, 255, .16); }
+.home-guest .tab-active { background: #fff !important; color: #14151d !important; }
+.home-guest table + *, .home-guest .rounded-2xl.overflow-hidden { border: 0 !important; background: var(--bg2); border-radius: 22px; }
+.home-guest tr { border-color: rgba(255, 255, 255, .06) !important; }

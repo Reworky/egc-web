@@ -9,6 +9,7 @@ import ShopShowcase from '@/components/ShopShowcase';
 import TrustStats from '@/components/TrustStats';
 import HeroArt from '@/components/HeroArt';
 import TgLink from '@/components/TgLink';
+import './home-calm.css';
 
 export const revalidate = 60;
 
