@@ -18,7 +18,7 @@ const canOf = (w: FarmWallet, c: Currency) => (c === 'rub' ? w.canRubUnits : c =
 const preview = (w: FarmWallet, c: Currency, exc: number) =>
   c === 'rub' ? exc - (exc % 100) : c === 'stars' ? Math.floor(exc / w.excPerStar) : w.gramRate ? Math.floor((exc * 100) / w.gramRate) : 0;
 
-type View = 'main' | 'out' | 'switch' | 'hist';
+type View = 'main' | 'out' | 'switch';
 type Msg = { ok: boolean; text: string } | null;
 
 function Back({ onClick }: { onClick: () => void }) {
@@ -61,10 +61,10 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
     return (
       <div className="fc">
         <h1 className="fc-h">Вывод</h1>
-        <div className="hm-panel fc-card">
+        <div className="fc-card">
           <p>Не получилось открыть вывод на сайте. Он доступен в боте.</p>
-          <a href="https://t.me/invitetogamebot?start=src_site_cashout_wallet" target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
-          <Link href="/cashout/limit" className="hm-btn hm-btn-ghost">Увеличить лимит</Link>
+          <a href="https://t.me/invitetogamebot?start=src_site_cashout_wallet" target="_blank" rel="noopener noreferrer" className="fc-btn acc">Открыть в Telegram</a>
+          <Link href="/cashout/limit" className="fc-btn">Увеличить лимит</Link>
         </div>
       </div>
     );
@@ -75,12 +75,6 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
   const main: Currency | null = w.held.length === 1 ? w.held[0] : null;
   const cur: Currency = main ?? (several ? w.held[0] : picked);
   const note = msg && <div className={`fc-note ${msg.ok ? 'ok' : 'bad'}`}>{msg.text}</div>;
-  const limitLink = <Link href="/cashout/limit" className={`hm-btn ${canOf(w, cur) > 0 ? 'hm-btn-ghost' : 'hm-btn-main'}`}>Увеличить лимит</Link>;
-
-  if (view === 'hist') {
-    return <div className="fc wide"><Back onClick={() => go('main')} /><h1 className="fc-h">Мои заявки</h1>{history}</div>;
-  }
-
   if (view === 'out') {
     return (
       <div className="fc">
@@ -98,12 +92,12 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
       <div className="fc">
         {!several && <Back onClick={() => go('main')} />}
         <h1 className="fc-h">{several ? 'Вывод' : 'Сменить валюту'}</h1>
-        <div className="hm-panel fc-card">
+        <div className="fc-card">
           <p>{several ? 'На балансе несколько валют. Переведи всё в одну, чтобы обменивать и выводить.' : 'Весь баланс переведётся в новую валюту по текущему курсу.'}</p>
           <p className="fc-m">{ORDER.filter(c => w.held.includes(c)).map(c => amountText(c, balanceOf(w, c))).join(' · ')}</p>
           {!several && w.switchWaitDays > 0 ? <p>Сменить валюту снова можно через {w.switchWaitDays} дн.</p> : (
             ORDER.filter(c => c !== main).map(c => (
-              <button key={c} type="button" className="hm-btn hm-btn-ghost" disabled={busy || w.switchPreview[c] === undefined}
+              <button key={c} type="button" className="fc-btn" disabled={busy || w.switchPreview[c] === undefined}
                 onClick={() => {
                   if (window.confirm(`Перевести всё в «${NAMES[c]}»? Получится ≈ ${amountText(c, w.switchPreview[c] ?? 0)}. Снова сменить валюту можно будет через 30 дней.`)) {
                     run(() => api.farmSwitch(c), () => setView('main'));
@@ -124,64 +118,69 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
   const rateText = cur === 'rub' ? '1 000 EXC = 10 ₽' : cur === 'stars' ? `${w.excPerStar} EXC = 1 звезда`
     : w.gramRate ? `1 GRAM ≈ ${ru(Math.round(w.gramRate))} ₽` : 'Курс GRAM сейчас недоступен';
   const can = canOf(w, cur);
-  const canAsRub = cur === 'rub' ? can : cur === 'stars' ? can * w.excPerStar : (can * (w.gramRate ?? 0)) / 100;
-  const pct = w.budgetUnits > 0 ? Math.min(100, Math.round((canAsRub * 100) / w.budgetUnits)) : 0;
   const minStars = w.starsPackages[0]?.stars ?? 0;
   const enough = cur === 'rub' ? can >= w.minWithdrawUnits : cur === 'stars' ? can >= minStars && minStars > 0 : (can * (w.gramRate ?? 0)) / 100 >= w.minWithdrawUnits;
   const pendingCards = (wallet.cards ?? []).filter(c => c.status === 'ORDERED').length;
 
+  // Крупная сумма: копейки (и «₽») бледнее рублей
+  const [whole, ...rest] = amountText(cur, can).split(/(?=,)| (?=₽|звёзд|GRAM)/).filter(Boolean);
+  const locked = !enough || !!w.block;
+
   return (
-    <div className="fc">
-      <div className="fc-row">
+    <div className="fc wide">
+      <div className="fc-row fc-top">
         <h1 className="fc-h">Вывод</h1>
-        <button type="button" className="fc-link" onClick={() => go('hist')}>Мои заявки ›</button>
+        {main ? (
+          <span className="fc-m">Валюта: <b>{NAMES[main]}</b> <button type="button" className="fc-link" onClick={() => go('switch')}>Сменить</button></span>
+        ) : (
+          <div className="fc-chips">
+            {ORDER.map(c => <button key={c} type="button" className={`fc-chip${cur === c ? ' on' : ''}`} onClick={() => setPicked(c)}>{NAMES[c]}</button>)}
+          </div>
+        )}
       </div>
-      {main ? (
-        <div className="fc-row">
-          <span className="fc-m">Твоя валюта: <b>{NAMES[main]}</b></span>
-          <button type="button" className="fc-link" onClick={() => go('switch')}>Сменить</button>
-        </div>
-      ) : (
-        <div className="fc-chips">
-          {ORDER.map(c => <button key={c} type="button" className={`hm-pill${cur === c ? ' on' : ''}`} onClick={() => setPicked(c)}>{NAMES[c]}</button>)}
-        </div>
-      )}
 
-      <div className="hm-panel fc-card">
-        <div className="fc-two">
-          <div><div className="fc-m">Токены</div><div className="fc-big exc">{ru(w.exc)} EXC</div></div>
-          <div><div className="fc-m">Баланс в валюте</div><div className="fc-big">{amountText(cur, balanceOf(w, cur))}</div></div>
-        </div>
-        <div className="fc-ex">
-          <input value={exc} onChange={e => setExc(e.target.value)} inputMode="numeric" placeholder={`Сколько EXC, от ${ru(w.minExc)}`} aria-label="Сколько EXC обменять" />
-          <button type="button" className="hm-btn hm-btn-ghost" onClick={() => setExc(String(w.exc))}>Всё</button>
-          <button type="button" className="hm-btn hm-btn-main" disabled={busy || get <= 0}
+      <div className="fc-grid">
+        <section className="fc-card fc-main">
+          <div className="fc-m">Можно вывести сейчас</div>
+          <div className="fc-hero">{whole}<small>{rest.join(' ')}</small></div>
+          <div className="fc-pair">
+            <div><div className="fc-m">Баланс</div><b>{amountText(cur, balanceOf(w, cur))}</b></div>
+            <div><div className="fc-m">Лимит вывода</div><b>{money(w.budgetUnits)}</b></div>
+          </div>
+          {w.block && <p className="fc-hint">{w.block}</p>}
+          {!enough && <p className="fc-hint">
+            {w.budgetUnits <= 0 ? 'Выполни задание на увеличение лимита, и вывод откроется. Баланс сохраняется.'
+              : `Минимум: ${cur === 'stars' ? `${minStars} звёзд` : `на ${money(w.minWithdrawUnits)}`}. Нужно больше баланса или лимита.`}
+          </p>}
+          {pendingCards > 0 && <p className="fc-hint">Карт ждут подтверждения банка: {pendingCards}</p>}
+          <div className="fc-two">
+            <button type="button" className={`fc-btn ${locked ? 'clear' : 'white'}`} disabled={locked} onClick={() => go('out')}>Вывести</button>
+            <Link href="/cashout/limit" className={`fc-btn ${locked ? 'white' : 'clear'}`}>Увеличить лимит</Link>
+          </div>
+        </section>
+
+        <section className="fc-card">
+          <div>
+            <div className="fc-m">Токены</div>
+            <div className="fc-big">{ru(w.exc)} EXC</div>
+          </div>
+          <div className="fc-ex">
+            <input value={exc} onChange={e => setExc(e.target.value)} inputMode="numeric" placeholder={`Сколько EXC, от ${ru(w.minExc)}`} aria-label="Сколько EXC обменять" />
+            <button type="button" onClick={() => setExc(String(w.exc))}>Всё</button>
+          </div>
+          <button type="button" className="fc-btn" disabled={busy || get <= 0}
             onClick={() => run(() => api.farmConvert(cur, amount, cur === 'gram' ? get : 0), () => setExc(''))}>
-            {busy ? '...' : 'Обменять'}
+            {busy ? '...' : cur === 'rub' ? 'Обменять на рубли' : cur === 'stars' ? 'Обменять на звёзды' : 'Обменять на GRAM'}
           </button>
-        </div>
-        <div className="fc-row fc-m">
-          <span>{get > 0 ? <>Получишь <b className="fc-gold">{amountText(cur, get)}</b></> : amount > w.exc ? 'Не хватает EXC' : ''}</span>
-          <span>{rateText}</span>
-        </div>
-      </div>
-
-      <div className="hm-panel fc-card">
-        <div className="fc-row"><span>Лимит вывода</span><span className="fc-big">{money(w.budgetUnits)}</span></div>
-        <div className="hm-xp"><i style={{ width: `${pct}%` }} /></div>
-        <div className="fc-row fc-m"><span>Можно вывести сейчас</span><b>{amountText(cur, can)}</b></div>
-        {w.block && <div className="fc-note bad">{w.block}</div>}
-        <div className="fc-two">
-          <button type="button" className="hm-btn hm-btn-main" disabled={!enough || !!w.block} onClick={() => go('out')}>Вывести</button>
-          {limitLink}
-        </div>
-        {!enough && <p className="fc-m">
-          {w.budgetUnits <= 0 ? 'Выполни задание на увеличение лимита, и вывод откроется. Баланс сохраняется.'
-            : `Минимум: ${cur === 'stars' ? `${minStars} звёзд` : `на ${money(w.minWithdrawUnits)}`}. Нужно больше баланса или лимита.`}
-        </p>}
-        {pendingCards > 0 && <p className="fc-m">Карт ждут подтверждения банка: {pendingCards}</p>}
+          <p className="fc-m fc-center">{get > 0 ? <>Получишь <b>{amountText(cur, get)}</b> · </> : amount > w.exc ? 'Не хватает EXC · ' : ''}{rateText}</p>
+        </section>
       </div>
       {note}
+
+      <section className="fc-hist">
+        <h2>Мои заявки</h2>
+        {history}
+      </section>
     </div>
   );
 }
@@ -226,12 +225,12 @@ function WithdrawForm({ w, cur, busy, run }: {
   }
 
   return (
-    <div className="hm-panel fc-card">
+    <div className="fc-card">
       <p className="fc-m">Можно вывести сейчас: <b>{amountText(cur, can)}</b></p>
       {cur === 'stars' ? (
         <div className="fc-chips">
           {w.starsPackages.map(p => (
-            <button key={p.id} type="button" disabled={p.stars > can} className={`hm-pill${pack === p.id ? ' on' : ''}`} onClick={() => setPack(p.id)}>{p.stars}</button>
+            <button key={p.id} type="button" disabled={p.stars > can} className={`fc-chip${pack === p.id ? ' on' : ''}`} onClick={() => setPack(p.id)}>{p.stars}</button>
           ))}
         </div>
       ) : (
@@ -245,7 +244,7 @@ function WithdrawForm({ w, cur, busy, run }: {
       {cur === 'gram' && <input value={address} onChange={e => setAddress(e.target.value)} placeholder="Адрес кошелька TON" aria-label="Адрес кошелька TON" />}
       {cur === 'stars' && <input value={name} onChange={e => setName(e.target.value)} placeholder="@username в Telegram" aria-label="Username в Telegram" />}
       {error && <div className="fc-note bad">{error}</div>}
-      <button type="button" className="hm-btn hm-btn-main" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Отправить заявку'}</button>
+      <button type="button" className="fc-btn acc" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Отправить заявку'}</button>
       <p className="fc-m">
         Обработаем в течение 24 часов. Пока заявка ожидает, её можно отменить.
         {cur === 'gram' && ' Комиссия сети вычитается из суммы.'}

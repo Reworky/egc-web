@@ -1,21 +1,39 @@
-.fc { max-width: 560px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
-.fc.wide { max-width: 960px; }
-.fc-h { font-size: 26px; font-weight: 800; color: #fff; margin: 0; }
-.fc-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; color: #fff; }
+/* «Вывод»: один акцент (блок «Можно вывести»), остальное спокойное - без обводок и свечений */
+.fc { max-width: 560px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; color: #fff; }
+.fc.wide { max-width: 1000px; }
+.fc-h { font-size: 30px; font-weight: 800; color: #fff; margin: 0; }
 .fc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.fc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fc-two > .hm-btn { justify-content: center; text-align: center; }
-.fc-m { color: var(--muted); font-size: 13px; margin: 0; }
-.fc-big { font-size: clamp(20px, 6vw, 28px); font-weight: 800; line-height: 1.2; color: #f5b942; }
-.fc-big.exc { color: #b9a6ff; }
-.fc-gold { color: #f5b942; }
-.fc-ex { display: flex; gap: 8px; }
-.fc-ex input { flex: 1; min-width: 0; }
-.fc input { width: 100%; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #fff; background: var(--bg3); border: 1px solid var(--border); }
+.fc-top { flex-wrap: wrap; }
+.fc-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .fc-grid { grid-template-columns: minmax(0, 1fr); } }
+.fc-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 22px; background: var(--bg2); }
+.fc-main { background: #5b3df5; }
+.fc-main .fc-m, .fc-hint { color: #ddd6ff; }
+.fc-hint { font-size: 13px; margin: 0; white-space: pre-line; }
+.fc-m { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0; }
+.fc-m b { color: #fff; }
+.fc-center { text-align: center; font-size: 13px; }
+.fc-hero { font-size: clamp(40px, 9vw, 56px); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fc-hero small { font-size: .6em; opacity: .6; margin-left: 2px; }
+.fc-pair { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 6px 0; }
+.fc-pair b { font-size: 20px; }
+.fc-big { font-size: clamp(24px, 6vw, 30px); font-weight: 800; line-height: 1.2; }
+.fc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+.fc-btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--bg3); color: #fff; font: inherit; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.fc-btn.acc { background: #5b3df5; }
+.fc-btn.white { background: #fff; color: #14151d; }
+.fc-btn.clear { background: rgba(255, 255, 255, .16); }
+.fc .fc-btn:disabled, .fc .fc-chip:disabled { opacity: .45; cursor: default; }
+.fc input { width: 100%; min-width: 0; border-radius: 14px; padding: 13px 14px; font-size: 16px; color: #fff; background: var(--bg); border: 1px solid transparent; }
+.fc-ex { display: flex; align-items: center; gap: 4px; background: var(--bg); border-radius: 14px; padding-right: 5px; }
+.fc .fc-ex input { flex: 1; background: none; }
+.fc-ex button { border: 0; border-radius: 10px; min-height: 40px; padding: 0 16px; background: var(--bg3); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .fc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.fc-link { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--accent2); font-weight: 700; font-size: 14px; cursor: pointer; }
-.fc .hm-btn:disabled, .fc .hm-pill:disabled { opacity: 0.4; cursor: default; }
-.fc-note { border-radius: 12px; padding: 10px 12px; font-size: 13px; white-space: pre-line; }
-.fc-note.ok { background: #22c55e1f; border: 1px solid #22c55e55; color: #22c55e; }
-.fc-note.bad { background: #ef44441f; border: 1px solid #ef444455; color: #fca5a5; }
-.fc-card > .hm-btn { justify-content: center; text-align: center; }
+.fc-chip { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--bg3); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.fc-chip.on { background: #fff; color: #14151d; }
+.fc-link { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: #fff; font: inherit; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fc-hist { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.fc-hist h2 { font-size: 18px; margin: 0; }
+.fc-note { border-radius: 14px; padding: 10px 14px; font-size: 13px; white-space: pre-line; }
+.fc-note.ok { background: #22c55e1f; color: #4ade80; }
+.fc-note.bad { background: #ef44441f; color: #fca5a5; }
