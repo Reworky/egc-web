@@ -11,11 +11,11 @@ import { limitLabel } from '@/lib/limit';
 import './sponsor.css';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
-const PARTNER_KEYS = new Set(['otp', 'vtb', 'alfa', 'fora', 'psb', 'ubrr', 'sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit', 'tblack', 'tmobile']);
 
 /** Картинка карточки: баннер партнёра, баннер игры или картинка раздела. */
 function cardImage(q: Quest, cat: string): string {
-  if (q.partnerKey && PARTNER_KEYS.has(q.partnerKey)) return `/sponsored/${q.partnerKey}.webp`;
+  // Банки: общий баннер «Экси встречает курьера», как в боте с 20.12.2026; свой остался только у Т-Мобайла
+  if (q.partnerKey) return q.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : '/sponsored/debit.webp';
   return GAME_BANNERS[q.gameName] ?? `/sponsored/${cat}.webp`;
 }
 

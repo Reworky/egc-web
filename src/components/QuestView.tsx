@@ -11,8 +11,6 @@ import QuestText from '@/components/QuestText';
 import SponsorDescription from '@/components/SponsorDescription';
 import { GAME_BANNERS } from '@/lib/gameBanners';
 
-// Баннеры: партнёрские миссии банков по ключу, UGC по площадке (нет файла - картинка скрывается)
-const PARTNER_BANNERS = new Set(['otp', 'vtb', 'alfa', 'fora', 'psb', 'ubrr', 'sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit', 'tblack', 'tmobile']);
 const UGC_BANNERS = new Set(['youtube', 'tiktok', 'instagram']);
 
 function QuestBanner({ src }: { src: string }) {
@@ -212,7 +210,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
           </div>
         )}
 
-        {isDetails && detail.sponsored && detail.partnerKey && PARTNER_BANNERS.has(detail.partnerKey) && <QuestBanner src={`/sponsored/${detail.partnerKey}.jpg`} />}
+        {isDetails && detail.sponsored && detail.partnerKey && <QuestBanner src={detail.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : '/sponsored/debit.webp'} />}
         {isDetails && isUgc && detail.platform && UGC_BANNERS.has(detail.platform.toLowerCase()) && <QuestBanner src={`/ugc/${detail.platform.toLowerCase()}.jpg?v=2`} />}
 
         {isDetails && (auto ? (
