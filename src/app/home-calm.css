@@ -39,3 +39,4 @@
 .home-guest .tab-active { background: #fff !important; color: #14151d !important; }
 .home-guest table + *, .home-guest .rounded-2xl.overflow-hidden { border: 0 !important; background: var(--bg2); border-radius: 22px; }
 .home-guest tr { border-color: rgba(255, 255, 255, .06) !important; }
+.home-guest .hn-chip.hn-pic { aspect-ratio: 16 / 9; border: 0; }
