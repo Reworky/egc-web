@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import { gamePhotoUrl } from '@/lib/api';
+
 interface Pic { src: string; alt: string }
 
 const TICK_MS = 2800;
@@ -11,7 +13,7 @@ const covers = (list: [string, string][]): Pic[] => list.map(([file, alt]) => ({
 const SLOTS: { tone: 'green' | 'gold' | 'cyan' | 'blue'; pics: Pic[] }[] = [
   { tone: 'gold', pics: covers([['cs2', 'CS2'], ['pubg-pc', 'PUBG PC']]) },
   { tone: 'blue', pics: covers([['brawl-stars', 'Brawl Stars'], ['clash-of-clans', 'Clash of Clans']]) },
-  { tone: 'gold', pics: covers([['clash-royale', 'Clash Royale']]) },
+  { tone: 'gold', pics: [...covers([['clash-royale', 'Clash Royale']]), { src: gamePhotoUrl('Dota 2'), alt: 'Dota 2' }] },
   { tone: 'green', pics: covers([['pubg-mobile', 'PUBG Mobile']]) },
 ];
 
