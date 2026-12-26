@@ -124,3 +124,36 @@
 .qs-simple-row span { display: block; font-size: 12px; color: var(--muted); }
 .qs-simple-row p { margin: 1px 0 0; font-size: 15px; line-height: 1.4; color: #fff; }
 .qs-simple-hint { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* ── Спокойный вид, как «Вывод» и главная (26.12.2026): один акцент - взятые квесты; без обводок, свечений и градиентов ── */
+html .dash .hm-quest, html .dash .hm-item, html .dash .card, html .dash .hm-empty { border: 0; border-radius: 22px; background: var(--bg2); box-shadow: none; }
+html .dash .hm-quest:hover { background: var(--bg3); }
+html .dash .hm-search { border: 0; }
+html .dash .hm-pill { border: 0; background: var(--bg2); }
+html .dash .hm-pill:hover { background: var(--bg3); }
+html .dash .hm-pill.on { background: #fff !important; color: #14151d !important; }
+html .dash .sp-side button { border-left: 0; border-radius: 999px; }
+html .dash .sp-side button.on { background: #fff; color: #14151d; }
+html .dash .sp-side button.on i { color: #14151d; }
+html .dash .hm-count::before, html .dash .hm-count::after { display: none; }
+html .dash .hm-count { justify-content: flex-start; }
+html .dash .hm-count span { border: 0; background: var(--bg2); color: var(--muted); }
+html .dash .hm-subhead span { background: var(--bg2); border: 0; color: #fff; }
+html .dash .qs-cat { color: var(--muted) !important; }
+html .dash .qs-rw.xp, html .dash .qs-rw.bank { color: var(--muted); }
+html .dash .qt-row .qs-tile, html .dash .qt-row .qs-tile:hover { background: #5b3df5; }
+html .dash .qt-row .qs-tile p, html .dash .qt-row .qs-meta, html .dash .qt-row .qs-rw.xp, html .dash .qt-row .qs-rw.tk { color: #ddd6ff; }
+html .dash .qt-row .qs-state { color: #fff !important; }
+html .dash .qt-arrows button { border: 0; }
+html .dash .qt-arrows .qt-all { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+html .dash .qs-mine-row { background: var(--bg2); border: 0; border-radius: 22px; }
+html .dash .qs-boost { background: var(--bg2); border: 0; color: #fff; }
+
+/* Страница квеста и всплывающее окно */
+html .qm-box { border: 0; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+html .qs-simple-reward, html .qs-hint, html .qs-message, html .qs-quote, html .qs-input, html .qs-file { border: 0; background: var(--bg3); }
+html .qs-simple-reward b { color: #fff; }
+html .qs-note, html .qs-note.pass, html .qs-status.ok, html .qs-status.wait, html .qs-status.bad, html .qs-mod, html .qs-prize { border: 0; }
+html .qm-box .hm-btn, html .dash .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
+html .qm-box .hm-btn-main, html .dash .hm-btn-main { background: #fff; color: #14151d; }
+html .qm-box .hm-btn-ghost, html .dash .hm-btn-ghost { background: var(--bg3); color: #fff; }
