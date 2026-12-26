@@ -30,3 +30,7 @@
   .partners-page .proof-table th,
   .partners-page .proof-table td { padding: 12px; font-size: 14px; }
 }
+
+/* Спокойный вид (26.12.2026): без обводок */
+.partners-page .proof-list li { background: var(--bg2); border: 0; border-radius: 14px; }
+.partners-page .proof-table-wrap { background: var(--bg2); border: 0; border-radius: 18px; }

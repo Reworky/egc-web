@@ -109,3 +109,16 @@
   .partners-page section { padding: 16px 12px 0; }
   .partners-page section .container { padding: 20px 16px 22px; }
 }
+
+/* ── Спокойный вид, как на «Выводе» (26.12.2026) ── */
+.partners-page .section-tag { color: var(--muted); }
+.partners-page .section-title::after { display: none; }
+.partners-page .hero h1 .accent { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+.partners-page .hero-badge { background: var(--bg2); border: 0; border-radius: 999px; color: #fff; }
+.partners-page .collab-item { background: var(--bg2); border: 0; border-radius: 22px; }
+.partners-page .collab-item:hover { transform: none; }
+.partners-page .cta-inner { background: #5b3df5; border: 0; border-radius: 22px; }
+.partners-page .cta-inner p { color: #ddd6ff; }
+.partners-page .btn-primary, .partners-page .btn-secondary { border: 0; border-radius: 999px; }
+.partners-page .btn-primary { background: #fff; color: #14151d; }
+.partners-page .btn-secondary { background: rgba(255, 255, 255, .16); color: #fff; }

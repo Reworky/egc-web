@@ -107,3 +107,38 @@
 .pt-brief li { position: relative; padding-left: 24px; font-size: 14px; color: #e2e8ff; }
 .pt-brief li::before { content: ''; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 @media (max-width: 640px) { .pt-cta { padding: 24px 18px; } }
+
+/* ── Спокойный вид, как на «Выводе» (26.12.2026): один акцент, плоские карточки без обводок, свечений и градиентов ── */
+.pt-page .pt-hero h1 em { color: inherit; }
+.pt-page .hm-head::after, .pt-page .hm-head h2::after { display: none; }
+.pt-page .hm-kicker { color: var(--muted); }
+
+.pt-page .pt-live, .pt-page .pt-cta { background: #5b3df5; border: 0; border-radius: 22px; }
+.pt-page .pt-live-row, .pt-page .pt-live-foot, .pt-page .pt-live-head.st-second { border-color: rgba(255, 255, 255, .18); }
+.pt-page .pt-live-row > span, .pt-page .pt-live-foot, .pt-page .pt-cta p { color: #ddd6ff; }
+.pt-page .pt-live-row b.green, .pt-page .pt-live-row b.gold { color: #fff; }
+.pt-page .pt-live-foot a { color: #fff; }
+.pt-page .pt-brief { background: rgba(255, 255, 255, .12); border: 0; }
+.pt-page .pt-brief b, .pt-page .pt-brief li { color: #fff; }
+.pt-page .pt-brief li::before { background: #fff; }
+
+.pt-page .pt-card, .pt-page .pt-faq details, .pt-page .st-earn-card { background: var(--bg2); border: 0; border-radius: 22px; }
+.pt-page .pt-card:hover { transform: none; }
+.pt-page .pt-ic { background: var(--bg3); border: 0; color: #fff; }
+.pt-page .pt-tag { background: var(--bg3); color: #fff; }
+.pt-page .st-earn-card b { color: #fff; }
+.pt-page .pt-vs .pt-col.good { background: #fff; }
+.pt-page .pt-vs .pt-col.good h3, .pt-page .pt-vs .pt-col.good li { color: #14151d; }
+.pt-page .pt-bullets li { background: var(--bg2); border: 0; color: #fff; }
+.pt-page .pt-proof-list li { background: var(--bg2); border: 0; color: #fff; }
+.pt-page .pt-step-num { background: #fff; color: #14151d; }
+.pt-page .pt-steps::before { border-top: 2px solid var(--bg3); }
+.pt-page .pt-faq summary::after { color: #fff; }
+
+.pt-page .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
+.pt-page .hm-btn-main { background: #fff; color: #14151d; }
+.pt-page .hm-btn-main:hover { background: #e9e6ff; color: #14151d; }
+.pt-page .hm-btn-ghost { background: var(--bg3); color: #fff; }
+.pt-page .pt-cta .hm-btn-ghost { background: rgba(255, 255, 255, .16); }
+.pt-page .hm-head::after, .pt-page .hm-head *::after { content: none; display: none; }
+.pt-page .section-title::before, .pt-page .section-title::after { display: none; }
