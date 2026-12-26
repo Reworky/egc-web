@@ -55,9 +55,9 @@ export default function QuestsHub() {
     return () => window.removeEventListener('egc:quests-tab', on);
   }, [refresh]);
 
-  // «Игровые»: без контент-квестов (UGC) и спонсорских, у них свои вкладки (как в мини-аппе)
+  // «Игровые»: без контент-квестов (UGC), спонсорских и партнёрских игр - задания на лимит живут в «Увеличить лимит»
   const needle = search.trim().toLowerCase();
-  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && matchPlatform(q, platform) && (!needle || matchesQuery(q, needle)));
+  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && !q.externalAutoApprove && matchPlatform(q, platform) && (!needle || matchesQuery(q, needle)));
   const gameList = games.filter(g => g !== 'UGC');
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
