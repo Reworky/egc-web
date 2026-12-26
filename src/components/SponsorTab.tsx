@@ -14,8 +14,8 @@ const ru = (n: number) => n.toLocaleString('ru-RU');
 
 /** Картинка карточки: баннер партнёра, баннер игры или картинка раздела. */
 function cardImage(q: Quest, cat: string): string {
-  // Банки: общий баннер «Экси встречает курьера», как в боте с 20.12.2026; свой остался только у Т-Мобайла
-  if (q.partnerKey) return q.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : '/sponsored/debit.webp';
+  // Банки: общие баннеры из бота - дебетовые «Экси встречает курьера», кредитные «Экси в банке»; свой только у Т-Мобайла
+  if (q.partnerKey) return q.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : `/sponsored/${q.sponsorCategory === 'credit' ? 'credit' : 'debit'}.webp`;
   return GAME_BANNERS[q.gameName] ?? `/sponsored/${cat}.webp`;
 }
 

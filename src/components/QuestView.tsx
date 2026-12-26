@@ -13,6 +13,9 @@ import { GAME_BANNERS } from '@/lib/gameBanners';
 
 const UGC_BANNERS = new Set(['youtube', 'tiktok', 'instagram']);
 
+// Кредитные карты (как categoryOf в боте)
+const CREDIT_KEYS = new Set(['sovcom', 'otpcredit', 'tbankcredit', 'vtbcredit']);
+
 function QuestBanner({ src }: { src: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img className="qs-banner" src={src} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />;
@@ -210,7 +213,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
           </div>
         )}
 
-        {isDetails && detail.sponsored && detail.partnerKey && <QuestBanner src={detail.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : '/sponsored/debit.webp'} />}
+        {isDetails && detail.sponsored && detail.partnerKey && <QuestBanner src={detail.partnerKey === 'tmobile' ? '/sponsored/tmobile.webp' : CREDIT_KEYS.has(detail.partnerKey) ? '/sponsored/credit.webp' : '/sponsored/debit.webp'} />}
         {isDetails && isUgc && detail.platform && UGC_BANNERS.has(detail.platform.toLowerCase()) && <QuestBanner src={`/ugc/${detail.platform.toLowerCase()}.jpg?v=2`} />}
 
         {isDetails && (auto ? (
