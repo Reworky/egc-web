@@ -108,10 +108,10 @@ export default async function Home() {
           <div className="gm-grid">
             {showcase.map(g => <GameCard key={g.name} name={g.name} titles={g.titles} />)}
             <div className="gm-card">
-              <Link href="/cashout/limit" className="gm-banner gm-more">
+              <div className="gm-banner gm-more static">
                 <b>30+</b>
                 <span>партнёрских игр</span>
-              </Link>
+              </div>
               <div className="gm-info">
                 <b>Повышают лимит вывода</b>
               </div>
