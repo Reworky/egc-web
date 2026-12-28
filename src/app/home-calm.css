@@ -12,11 +12,19 @@
 .home-guest .hm-btn-main:hover { background: #e9e6ff; color: #14151d; }
 .home-guest .hm-btn-ghost { background: var(--bg3); color: #fff; }
 
-/* Цифры клуба - главный акцент первого экрана */
-.home-guest .hm-stats { gap: 0; background: #5b3df5; border-radius: 22px; overflow: hidden; }
-.home-guest .hm-stat { background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* Цифры клуба: три карточки, акцент только на игроках */
+.home-guest .hm-stats.pt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.home-guest .hm-stats.pt-stats .hm-stat { background: var(--bg2); border: 0; border-radius: 22px; box-shadow: none; max-width: none; text-align: left; padding: 20px 24px; }
+.home-guest .hm-stats.pt-stats .hm-stat:first-child { grid-column: 1 / -1; background: #5b3df5; }
+.home-guest .hm-stats.pt-stats .hm-stat-num { font-size: clamp(30px, 4vw, 40px); font-weight: 900; }
+.home-guest .hm-stats.pt-stats .hm-stat:last-child { grid-column: auto; }
+@media (min-width: 720px) {
+  .home-guest .hm-stats.pt-stats { grid-template-columns: 1.5fr 1fr 1fr; }
+  .home-guest .hm-stats.pt-stats .hm-stat:first-child { grid-column: auto; }
+}
 .home-guest .hm-stat-num, .home-guest .hm-stat-num.gold, .home-guest .hm-stat-num.green { color: #fff; background: none; -webkit-text-fill-color: currentColor; }
-.home-guest .hm-stat-label { color: #ddd6ff; }
+.home-guest .hm-stat-label { color: #c9c8dc; }
+.home-guest .hm-stat:first-child .hm-stat-label { color: #ddd6ff; }
 
 /* Карточки */
 .home-guest .hm-step, .home-guest .hm-faq-item, .home-guest .hm-partner { background: var(--bg2); border: 0; border-radius: 22px; box-shadow: none; }
