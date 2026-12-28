@@ -40,3 +40,14 @@
 .home-guest table + *, .home-guest .rounded-2xl.overflow-hidden { border: 0 !important; background: var(--bg2); border-radius: 22px; }
 .home-guest tr { border-color: rgba(255, 255, 255, .06) !important; }
 .home-guest .hn-chip.hn-pic { aspect-ratio: 16 / 9; border: 0; }
+
+/* Заголовок в две строки, шаги одной полосой */
+@media (min-width: 1000px) {
+  .home-guest .hm-hero-grid { grid-template-columns: 1.15fr .95fr; }
+  .home-guest .hm-hero { padding-top: 24px; }
+  .home-guest .hm-hero h1 { font-size: clamp(2.2rem, 3.7vw, 2.75rem); }
+}
+.home-guest .hm-steps.four { gap: 0; background: var(--bg2); border-radius: 22px; padding: 6px 0; }
+.home-guest .hm-steps.four .hm-step { display: flex; align-items: center; gap: 10px; background: none; padding: 14px 12px; }
+.home-guest .hm-steps.four .hm-step-num { margin: 0; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #5b3df5; color: #fff; -webkit-text-fill-color: #fff; letter-spacing: 0; }
+.home-guest .hm-steps.four .hm-step h3 { font-size: 15px; white-space: nowrap; text-transform: none; letter-spacing: 0; }
