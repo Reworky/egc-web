@@ -64,7 +64,7 @@ export default async function Home() {
               Играй в <em>свои игры</em>.<br />Мы <em>наградим</em> тебя за это.
             </h1>
             <p className="text-lg sm:text-xl max-w-xl mx-auto" style={{ color: 'var(--muted)' }}>
-              Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> и обменивай на рубли. Участие бесплатное.
+              Выполняй квесты, получай <strong className="gradient-text-gold">EXC</strong> и обменивай их на рубли. Участие бесплатное.
             </p>
             <div className="hm-cta-row">
               <TgLink src="site_hero" className="hm-btn hm-btn-main">Открыть в Telegram</TgLink>
