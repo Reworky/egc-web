@@ -112,9 +112,6 @@ export default async function Home() {
                 <b>30+</b>
                 <span>партнёрских игр</span>
               </div>
-              <div className="gm-info">
-                <b>Повышают лимит вывода</b>
-              </div>
             </div>
           </div>
           <div className="hm-section-cta">
