@@ -15,10 +15,9 @@ export const revalidate = 60;
 
 // Метки источника трафика: бот (handleStart) считает клики и регистрации по src_<код>, коды заводятся в «Трафик»
 const FAQ = [
-  { q: 'Это правда бесплатно?', a: 'Да. Вступить и играть в клубе бесплатно, регистрация проходит через Telegram. За регистрацию бот сразу начисляет 10 000 EXC стартового капитала.' },
+  { q: 'Это бесплатно?', a: 'Да. Регистрация через Telegram, за неё бот начисляет 10 000 EXC.' },
   { q: 'Что такое EXC?', a: 'Внутренняя валюта клуба, начисляется за квесты. 1 000 EXC = 10 ₽, обменять можно от 1 000 EXC. Вывести рубли можно в пределах лимита: он растёт за задания из раздела «Увеличить лимит» в боте.' },
-  { q: 'Нужен ли пароль от игрового аккаунта?', a: 'Нет. Достаточно игрового тега или скриншота. Никому не передавай вход в аккаунт: ни клубу, ни «помощникам».' },
-  { q: 'Безопасны ли мои данные?', a: 'Мы работаем только с твоим Telegram-аккаунтом и игровым тегом. Пароли, коды подтверждения и вход в игровой аккаунт нам не нужны, и мы их никогда не просим.' },
+  { q: 'Нужен ли пароль от игрового аккаунта?', a: 'Нет. Хватает игрового тега или скриншота. Пароли и коды подтверждения мы не просим. Вход в аккаунт никому не передавай.' },
   { q: 'Есть ли реферальная программа?', a: 'Да. Приглашай друзей по своей ссылке из раздела «Друзья» в боте. Когда друг выполнит 3 квеста и проведёт 3 дня в клубе, ты получишь 2 500 EXC, а друг 3 000 EXC. Дальше ты получаешь 10% от EXC с его квестов, пока он активен.' },
   { q: 'Как связаться с поддержкой?', a: 'Напиши в раздел поддержки в боте: ответим там же. Если вопрос про сотрудничество, смотри страницу «Сотрудничество».' },
   { q: 'Квест не засчитался, что делать?', a: 'Подожди немного: автоматическая проверка идёт с небольшой задержкой, обычно несколько минут, а отчёты по скриншотам модератор смотрит до 24 часов. Если баланс не обновился дольше, напиши в поддержку в боте («Помощь» → «Поддержка») и укажи название квеста и время отправки.' },
@@ -61,12 +60,11 @@ export default async function Home() {
         <div className="hm-hero-glow" />
         <div className="hm-hero-grid relative">
           <div className="space-y-5">
-            <span className="hm-eyebrow"><i />Experience Gaming Club · квесты, рейтинг, награды</span>
             <h1 className="font-gaming">
               Играй в <em>свои игры</em>.<br />Мы <em>наградим</em> тебя за это.
             </h1>
             <p className="text-lg sm:text-xl max-w-xl mx-auto" style={{ color: 'var(--muted)' }}>
-              Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> — внутреннюю валюту клуба. Обменивай их на рубли. Бесплатно.
+              Выполняй квесты и получай <strong className="gradient-text-gold">EXC</strong> и обменивай на рубли. Участие бесплатное.
             </p>
             <div className="hm-cta-row">
               <TgLink src="site_hero" className="hm-btn hm-btn-main">Открыть в Telegram</TgLink>
@@ -85,7 +83,6 @@ export default async function Home() {
       <section className="hm-section reveal">
         <div className="hm-head">
           <div>
-            <div className="hm-kicker">Четыре шага</div>
             <h2 className="section-title">Как это работает</h2>
           </div>
         </div>
@@ -105,7 +102,6 @@ export default async function Home() {
         <section className="hm-section reveal">
           <div className="hm-head">
             <div>
-              <div className="hm-kicker">Во что играем</div>
               <h2 className="section-title">Игры и квесты</h2>
             </div>
           </div>
@@ -114,10 +110,10 @@ export default async function Home() {
             <div className="gm-card">
               <Link href="/cashout/limit" className="gm-banner gm-more">
                 <b>30+</b>
-                <span>игр</span>
+                <span>партнёрских игр</span>
               </Link>
               <div className="gm-info">
-                <b>и более 30 других игр</b>
+                <b>Повышают лимит вывода</b>
               </div>
             </div>
           </div>
@@ -161,8 +157,8 @@ export default async function Home() {
         <div className="hm-partner">
           <div>
             <div className="hm-kicker">Для игровых студий</div>
-            <h2 className="section-title">Живые игроки и проверенный результат</h2>
-            <p>Размещаем квесты на установку и достижение уровней в вашей игре. Каждое выполнение проверяется, а цифры проверки открыты: смотрите сами.</p>
+            <h2 className="section-title">Квесты в вашей игре</h2>
+            <p>Игроки устанавливают игру и доходят до нужного уровня. Мы проверяем каждое выполнение, статистика проверок открыта.</p>
           </div>
           <div className="hm-partner-btns">
             <Link href="/partners" className="hm-btn hm-btn-main">Стать партнёром</Link>
@@ -176,7 +172,6 @@ export default async function Home() {
       <section className="hm-section reveal">
         <div className="hm-head">
           <div>
-            <div className="hm-kicker">Лучшие из лучших</div>
             <h2 className="section-title">Рейтинг игроков</h2>
           </div>
         </div>
@@ -187,7 +182,6 @@ export default async function Home() {
       <section className="hm-section reveal">
         <div className="hm-head">
           <div>
-            <div className="hm-kicker">Коротко о главном</div>
             <h2 className="section-title">Частые вопросы</h2>
           </div>
         </div>
@@ -204,8 +198,8 @@ export default async function Home() {
 
       {/* ── Финальный призыв ── */}
       <section className="hm-final reveal">
-        <h2 className="font-heading">Готов начать?</h2>
-        <p>Открой бота, пройди регистрацию и забери первый квест: награда видна до старта. Если ты уже в клубе, войди на сайт через Telegram.</p>
+        <h2 className="font-heading">Забери первый квест</h2>
+        <p>Открой бота и зарегистрируйся. Награда видна до старта. Если ты уже в клубе, войди на сайт через Telegram.</p>
         <div className="hm-cta-row">
           <TgLink src="site_final" className="hm-btn hm-btn-main">Открыть в Telegram</TgLink>
           <Link href="/profile" className="hm-btn hm-btn-ghost">Войти на сайт</Link>
