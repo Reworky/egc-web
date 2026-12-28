@@ -198,7 +198,7 @@ function WithdrawForm({ method, source, wallet, onDone }: { method: Method; sour
       {method === 'rub' ? (
         <div className="space-y-2">
           <Field type="text" value={bank} onChange={e => setBank(e.target.value)} placeholder="Банк получателя (например, Сбербанк)" autoComplete="off" />
-          <Field type="tel" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Номер телефона (+7 900 000-00-00)" autoComplete="off" />
+          <Field type="tel" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Телефон: +7 900 000-00-00" autoComplete="off" />
         </div>
       ) : (
         <Field type="text" value={details} onChange={e => setDetails(e.target.value)}

@@ -31,7 +31,8 @@
 .sp-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 @media (max-width: 760px) {
   .sp-layout { grid-template-columns: 1fr; }
-  .sp-side { flex-direction: row; overflow-x: auto; position: static; gap: 6px; padding-bottom: 4px; }
+  .sp-side { flex-direction: row; overflow-x: auto; position: static; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+  .sp-side::-webkit-scrollbar { display: none; }
   .sp-side button { white-space: nowrap; border-left: 0; background: #17142e; }
   .sp-side button.on { background: #2a2160; }
   .sp-top-sum { font-size: 22px; }

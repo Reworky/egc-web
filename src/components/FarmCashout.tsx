@@ -239,12 +239,12 @@ function WithdrawForm({ w, cur, busy, run }: {
       )}
       {cur === 'rub' && <>
         <input value={bank} onChange={e => setBank(e.target.value)} placeholder="Банк" aria-label="Банк" />
-        <input value={phone} onChange={e => setPhone(e.target.value)} type="tel" placeholder="Номер телефона (+7 900 000-00-00)" aria-label="Номер телефона" />
+        <input value={phone} onChange={e => setPhone(e.target.value)} type="tel" placeholder="Телефон: +7 900 000-00-00" aria-label="Номер телефона" />
       </>}
       {cur === 'gram' && <input value={address} onChange={e => setAddress(e.target.value)} placeholder="Адрес кошелька TON" aria-label="Адрес кошелька TON" />}
       {cur === 'stars' && <input value={name} onChange={e => setName(e.target.value)} placeholder="@username в Telegram" aria-label="Username в Telegram" />}
       {error && <div className="fc-note bad">{error}</div>}
-      <button type="button" className="fc-btn acc" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Отправить заявку'}</button>
+      <button type="button" className="fc-btn white" disabled={busy} onClick={submit}>{busy ? 'Секунду...' : 'Отправить заявку'}</button>
       <p className="fc-m">
         Обработаем в течение 24 часов. Пока заявка ожидает, её можно отменить.
         {cur === 'gram' && ' Комиссия сети вычитается из суммы.'}
