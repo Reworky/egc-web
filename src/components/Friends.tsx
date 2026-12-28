@@ -27,7 +27,6 @@ export default function Friends() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
       <PageHead
-        kicker="Друзья"
         title="Приглашай друзей"
         text="Друг заходит по твоей ссылке, выполняет квесты, а ты получаешь EXC с его заработка."
         chips={info && <>
@@ -45,7 +44,7 @@ export default function Friends() {
           {info.nextFriendMilestone !== null && (
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs" style={{ color: 'var(--muted)' }}>
-                <span>До следующей отметки</span><span>{info.invitedFriends} / {info.nextFriendMilestone}</span>
+                <span>До цели: {info.nextFriendMilestone} друзей</span><span>{info.invitedFriends} / {info.nextFriendMilestone}</span>
               </div>
               <div className="hm-xp"><i style={{ width: `${Math.max(2, info.friendProgressPercent)}%` }} /></div>
             </div>

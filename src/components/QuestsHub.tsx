@@ -74,12 +74,7 @@ export default function QuestsHub() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
       <PageHead
-        kicker="Каталог"
         title="Квесты"
-        text="Выбирай квесты: условия и награда видны до старта."
-        chips={<>
-          <span className="pg-chip"><b>{list.length}</b> квестов</span>
-        </>}
       />
 
       <QuestBoostBanner />

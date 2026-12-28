@@ -100,7 +100,7 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
           </div>
         )}
 
-        {(game === 'Все' || searching) && <div className="hm-count"><span>{shown.length} квестов</span></div>}
+        {searching && <div className="hm-count"><span>{shown.length} квестов</span></div>}
 
         {(game === 'Все' || searching)
           ? Object.entries(byGame).map(([g, list]) => (

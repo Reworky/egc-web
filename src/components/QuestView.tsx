@@ -218,8 +218,8 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
         {isDetails && (auto ? (
           <p className="qs-text">
-            {description ? <QuestText text={description} /> : simplifyAutoInstruction(instructionText)}{' '}
-            Прогресс засчитывается сам.
+            {description ? <QuestText text={description} /> : simplifyAutoInstruction(instructionText)}
+            {!/автоматически/i.test(description || instructionText) && ' Прогресс засчитывается сам.'}
           </p>
         ) : detail.sponsored ? (
           <SponsorDescription part={modal ? 'details' : 'all'} text={description} mission={detail.missionQuest} instruction={instructionText} requirements={requirementsText} />

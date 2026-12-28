@@ -196,12 +196,12 @@ export default function ProfileTabs() {
   return (
     <div className="space-y-5">
       {/* Основные вкладки */}
-      <div className="seg inline-flex gap-1" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+      <div className="seg inline-flex gap-1" style={{ background: 'var(--bg2)', borderRadius: 999 }}>
         {MAIN_TABS.map(t => (
           <button key={t.id} onClick={() => { setMain(t.id); setFilter(''); setPendingOnly(false); }}
-            className="px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"
+            className="px-5 py-2.5 rounded-full text-sm font-bold transition-colors"
             style={main === t.id
-              ? { background: 'var(--bg3)', color: 'var(--accent2)' }
+              ? { background: '#fff', color: '#14151d' }
               : { color: '#fff' }}>
             {t.label}
           </button>
