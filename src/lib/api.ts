@@ -538,6 +538,8 @@ export interface QuestDetail {
   /** Шаги карточки со значками и строки «кому доступно» - те же, что в боте (игровые партнёры и банковские карты). */
   cardSteps?: string[] | null;
   cardAbout?: string[] | null;
+  /** «Как выполнить»: описание к каждому шагу. Есть только у игр с подробной карточкой. */
+  cardHowTo?: string[] | null;
   limitReward?: string | null;
   id: number;
   title: string;

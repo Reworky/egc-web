@@ -8,6 +8,7 @@ import { CATEGORY_TICKETS, CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, fo
 import { Icon } from '@/components/Icons';
 import { stripEmoji } from '@/lib/clean';
 import { bankStartLines } from '@/lib/bankStart';
+import GuideSteps from '@/components/GuideSteps';
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
@@ -280,7 +281,34 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
     </div>
   );
 
-  const body = stepLines.length > 0 ? cardBody : simple ? simpleBody : game ? gameBody : (
+  // Подробная карточка игры (30.12.2026): на широком экране слева суть и кнопка, справа шаги; на телефоне всё в колонку
+  const howTo = detail.cardHowTo ?? [];
+  const guideBody = (
+    <div className={`hg ${modal ? '' : 'hm-panel'}`}>
+      <div className="hg-cols">
+        <div className="space-y-4">
+          {gameBanner && <QuestBanner src={gameBanner} />}
+          <h1 className="font-heading hg-title">{detail.title}</h1>
+          {limit && <p className="hg-reward">{limit} <span>к лимиту вывода</span></p>}
+          <div className="hg-chips">{(detail.cardAbout ?? []).map(line => <span key={line}>{line}</span>)}</div>
+        </div>
+        <div>
+          <GuideSteps steps={stepLines} how={howTo} />
+          <div className="space-y-3">
+            <QuestActions detail={detail} onChanged={reload} card />
+            {cancelable && submissionId && (
+              <div className="qs-cancel">
+                <button type="button" onClick={cancel}>Отменить квест</button>
+                {cancelMsg && <span>{cancelMsg}</span>}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const body = howTo.length > 0 && stepLines.length > 0 ? guideBody : stepLines.length > 0 ? cardBody : simple ? simpleBody : game ? gameBody : (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
         {gameBanner && <QuestBanner src={gameBanner} />}
         <div className="space-y-3">
