@@ -60,6 +60,12 @@ export default function QuestActions({ detail, onChanged, card = false }: { deta
   const [externalLink, setExternalLink] = useState('');
   const [comment, setComment] = useState('');
   const status = detail.submissionStatus;
+  // После отмены квеста ответ на «Взять» («Квест активен!…») уже неверен: убираем его
+  const [seenStatus, setSeenStatus] = useState(status);
+  if (status !== seenStatus) {
+    setSeenStatus(status);
+    if (!status) setMessage(null);
+  }
 
   async function run(fn: () => Promise<{ success: boolean; status: string; message: string }>, onOk?: () => void) {
     setBusy(true);
