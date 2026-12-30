@@ -91,6 +91,7 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
   );
 }
 
+const CAT_KEY = 'egc_limit_cat';
 const COUNTRIES = ['Россия', 'Беларусь', 'Казахстан', 'Украина', 'Узбекистан', 'Кыргызстан', 'Германия', 'Польша'];
 
 /** Страна неизвестна: спрашиваем сразу, как бот. После выбора список обновляется под игрока. */
@@ -139,7 +140,9 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
   const [overview, setOverview] = useState<SponsorOverview | null>(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview'));
   const [overviewDone, setOverviewDone] = useState(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview') !== null);
   const [quests, setQuests] = useState<Quest[] | null>(() => peekGet<Quest[]>('/api/quests/sponsored'));
-  const [cat, setCat] = useState<string | null>(null);
+  // Выбранный раздел помним до закрытия вкладки: «назад» из карточки квеста возвращает туда же
+  const [cat, pickCat] = useState<string | null>(() => { try { return sessionStorage.getItem(CAT_KEY); } catch { return null; } });
+  const setCat = (key: string) => { pickCat(key); try { sessionStorage.setItem(CAT_KEY, key); } catch { /* приватный режим */ } };
   const [sort, setSort] = useState<'new' | 'desc' | 'asc'>('new');
 
   const load = useCallback(() => {
@@ -150,7 +153,8 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
 
   const searching = search.trim().length > 0;
   const cats = useMemo(() => (overview?.categories ?? []).filter(c => c.count > 0), [overview]);
-  const active = cat ?? cats[0]?.key ?? (overview?.picks.length ? 'picks' : null);
+  const known = cat !== null && (cats.some(c => c.key === cat) || (cat === 'picks' && !!overview?.picks.length));
+  const active = known ? cat : cats[0]?.key ?? (overview?.picks.length ? 'picks' : null);
 
   const list = useMemo(() => {
     const needle = search.trim().toLowerCase();

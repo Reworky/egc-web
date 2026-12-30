@@ -327,8 +327,12 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
       <nav className="qs-crumbs" aria-label="Навигация">
-        <Link href="/quests">← Квесты</Link>
-        {detail.gameName && <span> / <Link href={`/quests?game=${encodeURIComponent(detail.gameName)}`}>{detail.gameName}</Link></span>}
+        {detail.sponsored || detail.sponsorReward || detail.partnerKey ? <Link href="/cashout/limit">← Увеличить лимит</Link> : (
+          <>
+            <Link href="/quests">← Квесты</Link>
+            {detail.gameName && <span> / <Link href={`/quests?game=${encodeURIComponent(detail.gameName)}`}>{detail.gameName}</Link></span>}
+          </>
+        )}
       </nav>
       {body}
     </div>
