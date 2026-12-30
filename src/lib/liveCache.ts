@@ -15,5 +15,10 @@ export function readLive<T>(key: string): { data: T; ageMin: number } | null {
   } catch { return null; }
 }
 
-export const older = <T extends { minutesAgo: number }>(items: T[], ageMin: number): T[] =>
+/** Личные данные игрока: ключ привязан к его входу, чужому аккаунту в том же браузере не покажутся. */
+const mineKey = (key: string) => `${key}_${(localStorage.getItem('egc_token') ?? '').slice(-24)}`;
+export const saveMine = (key: string, data: unknown): void => saveLive(mineKey(key), data);
+export const readMine = <T,>(key: string): T | null => readLive<T>(mineKey(key))?.data ?? null;
+
+export const older =<T extends { minutesAgo: number }>(items: T[], ageMin: number): T[] =>
   items.map(i => (i.minutesAgo < 0 ? i : { ...i, minutesAgo: i.minutesAgo + ageMin }));

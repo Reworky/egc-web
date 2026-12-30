@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, ReferralFriend, ReferralInfo } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
+import { readMine, saveMine } from '@/lib/liveCache';
 import './friends.css';
 
 // Суммы и условия как в боте (раздел «Рефералы»): меняются там - поменять и здесь
@@ -27,12 +28,20 @@ export default function Friends() {
   // Курс 1 000 EXC = 10 ₽ действует при схеме «лимит вывода»; без неё рубли не показываем, чтобы не обещать лишнего
   const [fixedRate, setFixedRate] = useState(false);
 
+  // Сначала показываем прошлые ответы, свежие запрашиваем сразу: не ждём проверки входа, токен уже есть
   useEffect(() => {
-    if (!user) return;
-    api.referral().then(setInfo).catch(() => {});
-    api.referralFriends().then(setFriends).catch(() => setFriends([]));
-    api.wallet().then(w => setFixedRate(!!w.cardLock)).catch(() => {});
-  }, [user]);
+    if (!localStorage.getItem('egc_token')) return;
+    const savedInfo = readMine<ReferralInfo>('referral');
+    const savedFriends = readMine<ReferralFriend[]>('friends');
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (savedInfo) setInfo(savedInfo);
+    if (savedFriends) setFriends(savedFriends);
+    if (readMine<boolean>('fixedRate')) setFixedRate(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    api.referral().then(d => { setInfo(d); saveMine('referral', d); }).catch(() => {});
+    api.referralFriends().then(d => { setFriends(d); saveMine('friends', d); }).catch(() => setFriends(f => f ?? []));
+    api.wallet().then(w => { setFixedRate(!!w.cardLock); saveMine('fixedRate', !!w.cardLock); }).catch(() => {});
+  }, [user?.telegramId]);
 
   function copy() {
     if (!info) return;
