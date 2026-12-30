@@ -566,6 +566,8 @@ export interface QuestDetail {
   autoVerifyProgress: number | null;
   autoVerifyTarget: number | null;
   submissionStatus: string | null;
+  /** Номер заявки для «Отменить»; старый сервер его не присылает. */
+  submissionId?: number | null;
   moderatorComment: string | null;
   expiresAt: string | null;
   sponsored: boolean;

@@ -5,6 +5,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, cachedQuestDetail, QuestDetail } from '@/lib/api';
 import { CATEGORY_TICKETS, CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, simplifyAutoInstruction, weeklyLimitText, stripUrls } from '@/lib/quests';
+import { Icon } from '@/components/Icons';
+import { stripEmoji } from '@/lib/clean';
+import { bankStartLines } from '@/lib/bankStart';
 import QuestActions from '@/components/QuestActions';
 import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
@@ -46,6 +49,15 @@ function audience(platform: string | null | undefined, requirements: string): st
 }
 
 /** Содержимое квеста. Целой страницей (/quests/ID) или окном поверх списка (modal). */
+/** Значок шага из строки бота: номер (до взятия), пустой кружок, готово, проверяется, отказ. */
+function StepMark({ mark }: { mark: string }) {
+  if (mark.startsWith('\u2705')) return <i className="ok" aria-label="Готово"><Icon name="check" size={14} /></i>;
+  if (mark.startsWith('\u23F3')) return <i className="wait" aria-label="Проверяется"><Icon name="clock" size={14} /></i>;
+  if (mark.startsWith('\u274C')) return <i className="bad" aria-label="Не засчитано"><Icon name="cross" size={14} /></i>;
+  const num = /^\d/.exec(mark)?.[0];
+  return <i aria-hidden="true">{num}</i>;
+}
+
 export default function QuestView({ id, modal = false, onClose }: { id: string; modal?: boolean; onClose?: () => void }) {
   const [tab, setTab] = useState<'rewards' | 'details'>('rewards');
   const [detail, setDetail] = useState<QuestDetail | null>(() => cachedQuestDetail(id));
@@ -88,10 +100,12 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
       .catch(() => setSubmissionId(null));
   }, [cancelable, id, status]);
 
+  const cancelId = detail?.submissionId ?? submissionId;
+
   async function cancel() {
-    if (!submissionId || !window.confirm('Отменить этот квест?')) return;
+    if (!cancelId || !window.confirm('Отменить этот квест?')) return;
     try {
-      const res = await api.cancelMyQuest(submissionId);
+      const res = await api.cancelMyQuest(cancelId);
       setCancelMsg(res.message);
       if (res.success) { setSubmissionId(null); reload(); }
     } catch {
@@ -204,7 +218,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
       )}
       {detail.egcPassBoostExhausted && <div className="qs-note pass">EGC Pass: бонус +10% за этот месяц исчерпан, вернётся 1-го числа</div>}
       <QuestActions detail={detail} onChanged={reload} />
-      {cancelable && submissionId && (
+      {cancelable && cancelId && (
         <div className="qs-cancel">
           <button type="button" onClick={cancel}>Отменить квест</button>
           {cancelMsg && <span>{cancelMsg}</span>}
@@ -216,26 +230,40 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
   // Партнёрская игра и банковская карта (30.12.2026): одна карточка до и после «Взять», как в боте; меняются только значки шагов и кнопки
   const stepLines = detail.cardSteps ?? [];
   const cardBanner = detail.partnerKey ? (CREDIT_KEYS.has(detail.partnerKey) ? '/sponsored/credit.webp' : '/sponsored/debit.webp') : gameBanner;
+  // «Перед стартом» только у банковских карт: до взятия открыт, после - свёрнут
+  const startLines = bankStartLines(detail.partnerKey);
+  const startList = <ul className="qc-start">{startLines.map(line => <li key={line}>{line}</li>)}</ul>;
   const cardBody = (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
       {cardBanner && <QuestBanner src={cardBanner} />}
       <div className="space-y-3">
         <h1 className="font-heading" style={{ fontSize: 'clamp(1.4rem, 4vw, 1.9rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
         {main && <p className="qc-reward">{main}</p>}
-        {(detail.cardAbout ?? []).map(line => <p key={line} className="qc-about">{line}</p>)}
+        {!!detail.cardAbout?.length && <p className="qc-about">{detail.cardAbout.join(' · ')}</p>}
       </div>
+      {startLines.length > 0 && !status && <section><h2 className="qs-h">Перед стартом</h2>{startList}</section>}
+      {startLines.length > 0 && <h2 className="qs-h">Как выполнить</h2>}
       <ul className="qc-steps">
         {stepLines.map(line => {
           const space = line.indexOf(' ');
-          const sum = line.lastIndexOf(':');
+          const mark = line.slice(0, space);
+          // у банков «: 0 ₽» после шага не показываем: про бесплатность сказано в условиях
+          const text = stripEmoji(line.slice(space + 1).replace(/<\/?b>/g, '')).replace(/:\s*0\s₽$/, '');
+          const sum = text.lastIndexOf(':');
           return (
             <li key={line}>
-              <i>{line.slice(0, space)}</i>
-              <span>{sum > space ? <>{line.slice(space + 1, sum + 1)} <b>{line.slice(sum + 1).trim()}</b></> : line.slice(space + 1)}</span>
+              <StepMark mark={mark} />
+              <span>{sum > 0 ? <>{text.slice(0, sum + 1)} <b>{text.slice(sum + 1).trim()}</b></> : text}</span>
             </li>
           );
         })}
       </ul>
+      {startLines.length > 0 && status && (
+        <details className="qc-terms">
+          <summary>Перед стартом</summary>
+          {startList}
+        </details>
+      )}
       {detail.partnerKey && requirementsText && (
         <details className="qc-terms">
           <summary>Условия банка</summary>
@@ -243,7 +271,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
         </details>
       )}
       <QuestActions detail={detail} onChanged={reload} card />
-      {cancelable && submissionId && (
+      {cancelable && cancelId && (
         <div className="qs-cancel">
           <button type="button" onClick={cancel}>Отменить квест</button>
           {cancelMsg && <span>{cancelMsg}</span>}
@@ -353,7 +381,7 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
 
         <QuestActions detail={detail} onChanged={reload} />
 
-        {cancelable && submissionId && (
+        {cancelable && cancelId && (
           <div className="qs-cancel">
             <button type="button" onClick={cancel}>Отменить квест</button>
             {cancelMsg && <span>{cancelMsg}</span>}

@@ -121,7 +121,8 @@ export default function QuestActions({ detail, onChanged, card = false }: { deta
       const hint = detail.partnerApplyHint?.trim();
       return (
         <div className="qs-form">
-          <div className="qs-hint">
+          {/* В карточке с шагами инструкция уже есть выше: здесь только кнопки */}
+          {!card && <div className="qs-hint">
             <b>Квест взят!</b>
             <span>Что нужно сделать:</span>
             <span>
@@ -131,7 +132,7 @@ export default function QuestActions({ detail, onChanged, card = false }: { deta
             </span>
             <span>2. Когда выполнишь условия, дождись подтверждения банка: после этого вырастет лимит вывода.</span>
             {detail.partnerApplyUrl && <span>Если что-то непонятно, напиши менеджеру.</span>}
-          </div>
+          </div>}
           {detail.partnerApplyUrl && <a className="hm-btn hm-btn-main" href={detail.partnerApplyUrl} target="_blank" rel="noopener noreferrer">Оформить карту</a>}
           {detail.partnerManagerUrl && <a className={`hm-btn ${detail.partnerApplyUrl ? 'hm-btn-ghost' : 'hm-btn-main'}`} href={detail.partnerManagerUrl} target="_blank" rel="noopener noreferrer">{detail.partnerApplyUrl ? 'Вопрос менеджеру' : 'Начать выполнять квест'}</a>}
         </div>
@@ -181,7 +182,7 @@ export default function QuestActions({ detail, onChanged, card = false }: { deta
   if (detail.externalAutoApprove && status === 'DRAFT') {
     // Карточка с шагами: что засчитано, видно по значкам - нужна только кнопка игры
     const play = card ? firstUrl(detail.instruction) ?? firstUrl(detail.requirements) : null;
-    if (play) return <a className="hm-btn hm-btn-main" href={play} target="_blank" rel="noopener noreferrer">Играть</a>;
+    if (play) return <div className="qs-form"><a className="hm-btn hm-btn-main text-center" href={play} target="_blank" rel="noopener noreferrer">Играть</a></div>;
     return (
       <div className="qs-form">
         {(detail.sponsored || detail.externalAutoApprove) && <GoLink detail={detail} />}

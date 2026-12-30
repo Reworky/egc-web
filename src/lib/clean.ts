@@ -11,7 +11,8 @@ export function stripEmoji(text: string): string {
 }
 
 /** Поля, где живёт чужой текст (ники игроков): их не трогаем, это не оформление сайта. */
-const KEEP_KEYS = new Set(['nickname', 'name']);
+// cardSteps: значок в начале строки - это состояние шага, карточка квеста рисует его сама (без эмодзи на экране)
+const KEEP_KEYS = new Set(['nickname', 'name', 'cardSteps']);
 
 /** Чистит все строки ответа сервера (описания квестов, сообщения, ленты, отзывы) от эмодзи. Один вызов в слое запросов вместо правок в каждом компоненте. */
 export function cleanDeep<T>(value: T, key?: string): T {
