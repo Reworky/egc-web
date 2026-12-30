@@ -17,13 +17,15 @@ function parse(line: string, last: boolean) {
 }
 
 function Timeline({ steps, how }: { steps: string[]; how?: string[] }) {
+  // Одна награда за всю игру - выделяем последний шаг как цель; у игр с этапами суммы стоят у каждого оплачиваемого шага
+  const single = steps.slice(0, -1).every(line => parse(line, false).sum === '0 ₽');
   return (
     <ol className="hg-tl">
       {steps.map((line, i) => {
-        const last = i === steps.length - 1;
+        const last = single && i === steps.length - 1;
         const step = parse(line, last);
         return (
-          <li key={line} className={last ? 'goal' : ''}>
+          <li key={line} className={last ? 'goal' : step.sum === '0 ₽' ? '' : 'paid'}>
             <i>{step.mark}</i>
             <div><span>{step.title}</span>{how?.[i] && <p>{how[i]}</p>}</div>
             <b>{step.sum}</b>
