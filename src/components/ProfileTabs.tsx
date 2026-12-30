@@ -48,7 +48,8 @@ export function RelDate({ value }: { value: string | null }) {
 type Col = { title: string; width: string };
 
 /** Таблица как в референсе: шапка + строки, на телефоне строки превращаются в карточки. */
-export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, emptyAction, onRowClick }: {
+export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, emptyAction, onRowClick, pageSize = PAGE_SIZE }: {
+  pageSize?: number;
   /** Строки открываются по клику (и клавишам Enter/пробел), например карточка заявки. */
   onRowClick?: (row: T) => void;
   emptyHint?: string;
@@ -75,8 +76,8 @@ export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, 
     );
   }
 
-  const pages = Math.ceil(rows.length / PAGE_SIZE);
-  const slice = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pages = Math.ceil(rows.length / pageSize);
+  const slice = rows.slice((page - 1) * pageSize, page * pageSize);
   const template = cols.map(c => c.width).join(' ');
 
   return (
@@ -102,8 +103,16 @@ export function DataTable<T>({ cols, rows, render, empty, emptyHint, emptyHref, 
           ))}
         </div>
       ))}
-      {pages > 1 && (
-        <div className="flex justify-center gap-2 pt-5">
+      {pages > 5 && (
+        // Много страниц: вместо ряда номеров стрелки
+        <div className="flex justify-center items-center gap-3 py-3">
+          <button type="button" className="hm-pill" style={{ padding: '6px 16px' }} disabled={page === 1} onClick={() => setPage(page - 1)} aria-label="Назад">‹</button>
+          <span className="text-sm font-bold text-white">{page} из {pages}</span>
+          <button type="button" className="hm-pill" style={{ padding: '6px 16px' }} disabled={page === pages} onClick={() => setPage(page + 1)} aria-label="Дальше">›</button>
+        </div>
+      )}
+      {pages > 1 && pages <= 5 && (
+        <div className="flex justify-center gap-2 py-3">
           {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
             <button key={n} onClick={() => setPage(n)}
               className={`hm-pill${n === page ? ' on' : ''}`} style={{ padding: '6px 14px' }}>

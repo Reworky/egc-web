@@ -359,6 +359,7 @@ function WithdrawalsTable({ rows, onChanged }: { rows: Withdrawal[] | null; onCh
           { title: 'Дата', width: 'minmax(0,1fr)' },
         ]}
         rows={rows}
+        pageSize={3}
         empty="Заявок на вывод ещё не было"
         onRowClick={w => { setMsg(null); setSel(w); }}
         render={w => [
