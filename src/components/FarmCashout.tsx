@@ -154,7 +154,7 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
           </p>}
           {pendingCards > 0 && <p className="fc-hint">Карт ждут подтверждения банка: {pendingCards}</p>}
           <div className="fc-two">
-            <button type="button" className={`fc-btn ${locked ? 'clear' : 'white'}`} disabled={locked} onClick={() => go('out')}>Вывести</button>
+            <button type="button" className={`fc-btn ${locked ? 'clear' : 'paper'}`} disabled={locked} onClick={() => go('out')}>Вывести</button>
             <Link href="/cashout/limit" className={`fc-btn ${locked ? 'white' : 'clear'}`}>Увеличить лимит</Link>
           </div>
         </section>
