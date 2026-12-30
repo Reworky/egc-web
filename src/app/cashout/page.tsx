@@ -1,6 +1,8 @@
 'use client';
 
 import PayoutFeed from '@/components/PayoutFeed';
+import MyLimits from '@/components/MyLimits';
+import QuestModal from '@/components/QuestModal';
 import { fetchPayoutsFeed } from '@/lib/payoutsFeed';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -480,7 +482,13 @@ export default function CashoutPage() {
         )}
       </div>
 
-      {tab === 'mine' ? <WithdrawalsTable rows={withdrawals} onChanged={changed} /> : (
+      {tab === 'mine' ? (
+        <>
+          <WithdrawalsTable rows={withdrawals} onChanged={changed} />
+          <MyLimits cards={wallet.cards ?? []} onChanged={changed} />
+          <QuestModal onClosed={changed} />
+        </>
+      ) : (
         <>
           <div className="text-center space-y-1 py-4">
             <div className="text-lg" style={{ color: 'var(--muted)' }}>{convertMode ? 'Доступно к обмену' : 'Доступно к выводу'}</div>

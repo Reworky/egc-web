@@ -130,3 +130,6 @@ export function matchesQuery(q: { title?: string | null; gameName?: string | nul
   const hay = norm(`${q.title ?? ''} ${q.gameName ?? ''} ${q.platform ?? ''} ${q.description ?? ''}`);
   return words.every(w => hay.includes(w));
 }
+
+/** Квест на увеличение лимита (банк, партнёрская игра или сервис): живёт в «Выводе», а не в «Моих квестах». */
+export const isLimitQuest = (m: { sponsoredKind: boolean; bankRewardRub: number }) => m.sponsoredKind || m.bankRewardRub > 0;

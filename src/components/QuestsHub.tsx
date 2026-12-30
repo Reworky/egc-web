@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, MyQuest, Quest, peekGet } from '@/lib/api';
-import { matchesQuery } from '@/lib/quests';
+import { isLimitQuest, matchesQuery } from '@/lib/quests';
 import PageHead from '@/components/PageHead';
 import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
@@ -63,7 +63,7 @@ export default function QuestsHub() {
   // Кнопки платформ, под которыми нет ни одного квеста, не показываем
   const platforms = PLATFORMS.map(p => p.id).filter(id => id === 'all' || catalog.some(q => matchPlatform(q, id)));
   const gameList = games.filter(g => g !== 'UGC');
-  const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
+  const activeCount = (mine ?? []).filter(m => !isLimitQuest(m)).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
   function switchTab(t: Tab) {
     setTab(t);
@@ -110,7 +110,7 @@ export default function QuestsHub() {
           <QuestFilter quests={list} games={gameList} platform={platform} onPlatform={setPlatform} platforms={platforms} searching={!!needle} />
         )
       ) : (
-        <MyQuests items={mine} onChanged={refresh} />
+        <MyQuests items={mine && mine.filter(m => !isLimitQuest(m))} onChanged={refresh} />
       )}
 
       <QuestModal onClosed={refresh} />

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { api, peekGet, ActionResponse, FarmWallet, Currency, Wallet } from '@/lib/api';
 import { money } from '@/lib/money';
+import MyLimits from '@/components/MyLimits';
+import QuestModal from '@/components/QuestModal';
 import './farm-cashout.css';
 
 const NAMES: Record<Currency, string> = { rub: 'Рубли', stars: 'Звёзды', gram: 'GRAM' };
@@ -59,6 +61,8 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
   const [w, setW] = useState<FarmWallet | null>(() => peekGet<FarmWallet>('/api/wallet/farm'));
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<View>('main');
+  // Нижний блок: заявки на вывод или взятые квесты на лимит (/cashout?tab=limit открывает вторые)
+  const [list, setList] = useState<'out' | 'limit'>(() => new URLSearchParams(window.location.search).get('tab') === 'limit' ? 'limit' : 'out');
   const [picked, setPicked] = useState<Currency>('rub');
   const [exc, setExc] = useState('');
   const [busy, setBusy] = useState(false);
@@ -208,8 +212,11 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
       {note}
 
       <section className="fc-hist">
-        <h2>Мои заявки</h2>
-        {history}
+        <div className="myc-tabs">
+          <button type="button" className={list === 'out' ? 'on' : ''} onClick={() => setList('out')}>Мои заявки</button>
+          <button type="button" className={list === 'limit' ? 'on' : ''} onClick={() => setList('limit')}>Квесты на лимит</button>
+        </div>
+        {list === 'out' ? history : <><MyLimits cards={wallet.cards ?? []} onChanged={onChanged} /><QuestModal onClosed={onChanged} /></>}
       </section>
     </div>
   );
