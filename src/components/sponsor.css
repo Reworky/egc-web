@@ -19,7 +19,7 @@
 .sp-card { background: #17142e; border: 1px solid #2b2755; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
 .sp-card:hover { border-color: #5b4fd1; transform: translateY(-2px); }
 .sp-card.taken { opacity: .8; }
-.sp-card-h { display: flex; flex-direction: column; gap: 12px; }
+.sp-card-h { display: flex; flex-direction: column; gap: 12px; flex: 1; }  /* награда и кнопка в ряду на одной линии, даже если названия разной длины */
 .sp-card-h img { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; object-fit: cover; background: #26224a; }
 .sp-card-h b { font-size: 16px; color: #fff; line-height: 1.25; display: block; }
 .sp-card-h p { margin: 4px 0 0; color: #a9a4d6; font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
