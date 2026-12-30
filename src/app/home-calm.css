@@ -8,8 +8,8 @@
 
 /* Кнопки: белая главная, тёмная вторая */
 .home-guest .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
-.home-guest .hm-btn-main { background: #fff; color: #14151d; }
-.home-guest .hm-btn-main:hover { background: #e9e6ff; color: #14151d; }
+.home-guest .hm-btn-main { background: var(--btn-main); color: #fff; }
+.home-guest .hm-btn-main:hover { background: var(--btn-main-hover); color: #fff; }
 .home-guest .hm-btn-ghost { background: var(--bg3); color: #fff; }
 
 /* Цифры клуба: три карточки, акцент только на игроках */
@@ -37,14 +37,14 @@
 
 /* Рейтинг */
 .home-guest .card { background: var(--bg2); border: 0; border-radius: 22px; box-shadow: none; }
-.home-guest .tab-active { background: #fff; color: #14151d; border: 0; border-radius: 999px; box-shadow: none; }
+.home-guest .tab-active { background: var(--btn-main); color: #fff; border: 0; border-radius: 999px; box-shadow: none; }
 .home-guest .tab-inactive { border: 0; border-radius: 999px; }
 
 .home-guest .hm-final { background: #5b3df5; border: 0; border-radius: 22px; box-shadow: none; }
 .home-guest .hm-final::before, .home-guest .hm-final::after { display: none; }
 .home-guest .hm-final p { color: #ddd6ff; }
 .home-guest .hm-final .hm-btn-ghost { background: rgba(255, 255, 255, .16); }
-.home-guest .tab-active { background: #fff !important; color: #14151d !important; }
+.home-guest .tab-active { background: var(--btn-main) !important; color: #fff !important; }
 .home-guest table + *, .home-guest .rounded-2xl.overflow-hidden { border: 0 !important; background: var(--bg2); border-radius: 22px; }
 .home-guest tr { border-color: rgba(255, 255, 255, .06) !important; }
 .home-guest .hn-chip.hn-pic { aspect-ratio: 16 / 9; border: 0; }

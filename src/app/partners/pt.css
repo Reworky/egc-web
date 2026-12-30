@@ -136,8 +136,8 @@
 .pt-page .pt-faq summary::after { color: #fff; }
 
 .pt-page .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
-.pt-page .hm-btn-main { background: #fff; color: #14151d; }
-.pt-page .hm-btn-main:hover { background: #e9e6ff; color: #14151d; }
+.pt-page .hm-btn-main { background: var(--btn-main); color: #fff; }
+.pt-page .hm-btn-main:hover { background: var(--btn-main-hover); color: #fff; }
 .pt-page .hm-btn-ghost { background: var(--bg3); color: #fff; }
 .pt-page .pt-cta .hm-btn-ghost { background: rgba(255, 255, 255, .16); }
 .pt-page .hm-head::after, .pt-page .hm-head *::after { content: none; display: none; }

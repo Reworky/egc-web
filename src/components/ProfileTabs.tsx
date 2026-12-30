@@ -201,7 +201,7 @@ export default function ProfileTabs() {
           <button key={t.id} onClick={() => { setMain(t.id); setFilter(''); setPendingOnly(false); }}
             className="px-5 py-2.5 rounded-full text-sm font-bold transition-colors"
             style={main === t.id
-              ? { background: '#fff', color: '#14151d' }
+              ? { background: 'var(--btn-main)', color: '#fff' }
               : { color: '#fff' }}>
             {t.label}
           </button>

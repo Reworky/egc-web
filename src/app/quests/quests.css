@@ -131,10 +131,10 @@ html .dash .hm-quest:hover { background: var(--bg3); }
 html .dash .hm-search { border: 0; }
 html .dash .hm-pill { border: 0; background: var(--bg2); }
 html .dash .hm-pill:hover { background: var(--bg3); }
-html .dash .hm-pill.on { background: #fff !important; color: #14151d !important; }
+html .dash .hm-pill.on { background: var(--btn-main) !important; color: #fff !important; }
 html .dash .sp-side button { border-left: 0; border-radius: 999px; }
-html .dash .sp-side button.on { background: #fff; color: #14151d; }
-html .dash .sp-side button.on i { color: #14151d; }
+html .dash .sp-side button.on { background: var(--btn-main); color: #fff; }
+html .dash .sp-side button.on i { color: #fff; }
 html .dash .hm-count::before, html .dash .hm-count::after { display: none; }
 html .dash .hm-count { justify-content: flex-start; }
 html .dash .hm-count span { border: 0; background: var(--bg2); color: var(--muted); }
@@ -155,7 +155,7 @@ html .qs-simple-reward, html .qs-hint, html .qs-message, html .qs-quote, html .q
 html .qs-simple-reward b { color: #fff; }
 html .qs-note, html .qs-note.pass, html .qs-status.ok, html .qs-status.wait, html .qs-status.bad, html .qs-mod, html .qs-prize { border: 0; }
 html .qm-box .hm-btn, html .dash .hm-btn { border: 0; border-radius: 999px; box-shadow: none; }
-html .qm-box .hm-btn-main, html .dash .hm-btn-main { background: #fff; color: #14151d; }
+html .qm-box .hm-btn-main, html .dash .hm-btn-main { background: var(--btn-main); color: #fff; }
 html .qm-box .hm-btn-ghost, html .dash .hm-btn-ghost { background: var(--bg3); color: #fff; }
 
 /* Награда - главное в карточке: золотая плашка (на фиолетовой карточке «Продолжить» - белая) */

@@ -85,7 +85,7 @@ export default function QuestsHub() {
       <div className="seg flex flex-wrap gap-1 w-fit max-w-full" style={{ background: 'var(--bg2)', borderRadius: 999 }}>
         {([['catalog', 'Игровые'], ['mine', 'Мои']] as const).map(([id, label]) => (
           <button key={id} onClick={() => switchTab(id)} className="px-3 sm:px-5 py-2.5 rounded-full text-sm font-bold transition-colors"
-            style={tab === id ? { background: '#fff', color: '#14151d' } : { color: '#fff' }}>
+            style={tab === id ? { background: 'var(--btn-main)', color: '#fff' } : { color: '#fff' }}>
             {label}
             {id === 'mine' && <span className="hidden sm:inline"> квесты</span>}
             {id === 'mine' && activeCount > 0 && ` · ${activeCount}`}

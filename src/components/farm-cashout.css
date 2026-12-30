@@ -21,7 +21,7 @@
 .fc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
 .fc-btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--bg3); color: #fff; font: inherit; font-weight: 700; line-height: 1.2; cursor: pointer; }
 .fc-btn.acc { background: #5b3df5; }
-.fc-btn.white { background: #fff; color: #14151d; }
+.fc-btn.white { background: var(--btn-main); color: #fff; }
 .fc-btn.clear { background: rgba(255, 255, 255, .16); }
 .fc .fc-btn:disabled, .fc .fc-chip:disabled { opacity: .45; cursor: default; }
 .fc input { width: 100%; min-width: 0; border-radius: 14px; padding: 13px 14px; font-size: 16px; color: #fff; background: var(--bg); border: 1px solid transparent; }
@@ -30,7 +30,7 @@
 .fc-ex button { border: 0; border-radius: 10px; min-height: 40px; padding: 0 16px; background: var(--bg3); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .fc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .fc-chip { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--bg3); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
-.fc-chip.on { background: #fff; color: #14151d; }
+.fc-chip.on { background: var(--btn-main); color: #fff; }
 .fc-link { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: #fff; font: inherit; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fc-hist { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .fc-hist h2 { font-size: 18px; margin: 0; }

@@ -49,9 +49,9 @@
 :is(.dash, .pf) .pg-chip { border-radius: 999px; }
 :is(.dash, .pf) .hm-panel::before, :is(.dash, .pf) .hm-panel::after { display: none; }
 :is(.dash, .pf) :is(.hm-btn, .btn-primary, .hm-ghost-btn) { border: 0; border-radius: 999px; box-shadow: none; }
-:is(.dash, .pf) :is(.hm-btn-main, .btn-primary), html .dash .sp-go { background: #fff; color: #14151d; }
+:is(.dash, .pf) :is(.hm-btn-main, .btn-primary), html .dash .sp-go { background: var(--btn-main); color: #fff; }
 :is(.dash, .pf) :is(.hm-btn-ghost, .hm-ghost-btn) { background: var(--bg3); color: #fff; }
-.pf :is(.tab-active, .seg .on) { background: #fff !important; color: #14151d !important; border: 0; box-shadow: none; }
+.pf :is(.tab-active, .seg .on) { background: var(--btn-main) !important; color: #fff !important; border: 0; box-shadow: none; }
 .pf .seg, .pf .hm-table { border: 0; }
 html .dash .hm-xp i, html .pf .hm-xp i { background: #5b3df5; box-shadow: none; }
 
@@ -64,10 +64,10 @@ html .dash .sp-card.taken .sp-go { background: var(--bg3); color: #fff; }
 html .dash .sp-prize { background: none; padding: 0; color: var(--muted); }
 html .dash .sp-terms span { background: var(--bg3); }
 html .dash .sp-side button { border-left: 0; border-radius: 999px; }
-html .dash .sp-side button.on { background: #fff; color: #14151d; }
-html .dash .sp-side button.on i { color: #14151d; }
+html .dash .sp-side button.on { background: var(--btn-main); color: #fff; }
+html .dash .sp-side button.on i { color: #fff; }
 html .dash .sp-sort .hm-pill { border: 0; background: var(--bg2); }
-html .dash .sp-sort .hm-pill.on { background: #fff !important; color: #14151d !important; }
+html .dash .sp-sort .hm-pill.on { background: var(--btn-main) !important; color: #fff !important; }
 html .pf .hm-panel, html .pf .hm-panel :is(div[style*="border"]), html .pf .hm-table, html .pf select { border: 0 !important; }
 html .pf .seg { border: 0 !important; }
-html .pf .seg button[aria-selected="true"], html .pf .seg button.on, html .pf .seg .tab-active { background: #fff !important; color: #14151d !important; }
+html .pf .seg button[aria-selected="true"], html .pf .seg button.on, html .pf .seg .tab-active { background: var(--btn-main) !important; color: #fff !important; }
