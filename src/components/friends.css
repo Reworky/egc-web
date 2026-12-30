@@ -1,0 +1,33 @@
+.fr { max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+.fr-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 20px; border-radius: 24px; background: var(--bg2); color: #fff; }
+.fr-hero h1 { font-size: clamp(24px, 6vw, 32px); font-weight: 800; }
+.fr-big { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: clamp(44px, 12vw, 68px); line-height: 1; color: #fde68a; }
+.fr-hero p { max-width: 440px; font-size: 15px; line-height: 1.45; }
+.fr-boost { padding: 6px 14px; border-radius: 999px; background: var(--bg3); font-size: 13px; font-weight: 700; }
+.fr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+html .fr .fr-hero .hm-btn-ghost { background: var(--bg3); color: #fff; border: 0; }
+.fr-link { font-size: 12px; opacity: .8; word-break: break-all; }
+.fr-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: var(--bg2); }
+.fr-card h2 { font-size: 18px; font-weight: 800; color: #fff; }
+.fr-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 92px; gap: 8px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.fr-row span + span { text-align: right; font-weight: 800; font-size: 15px; color: #fde68a; }
+.fr-row span + span + span { color: #cbd5e1; }
+.fr-row b { display: block; font-size: 15px; color: #fff; }
+.fr-th { border-top: 0; padding: 0; font-size: 12px; }
+.fr-row.fr-th span + span { font-size: 12px; color: var(--muted); }
+.fr-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.fr-counts { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.fr-counts button { width: 48px; height: 40px; border-radius: 12px; background: var(--bg3); color: #fff; font-weight: 800; }
+.fr-counts button.on { background: var(--btn-main); }
+.fr-sum { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: clamp(34px, 9vw, 46px); color: #fde68a; }
+.fr-sum small { font-size: .5em; color: #fff; }
+.fr-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); }
+.fr-head b { color: #fde68a; }
+.fr-goal { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.fr-goal > div:first-child { display: flex; justify-content: space-between; }
+.fr-empty { padding: 20px; text-align: center; border-radius: 14px; background: var(--bg3); font-size: 14px; color: #cbd5e1; }
+.fr-list { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.fr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--bg3); font-size: 14px; color: #fff; }
+.fr-list li span { font-size: 13px; color: var(--muted); }
+.fr-list li span.ok { color: #4ade80; }
+.fr-list .hm-xp { grid-column: 1 / -1; }

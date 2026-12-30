@@ -22,7 +22,7 @@ function GoPlayHint({ gameName, auto, ugc, sponsored }: { gameName: string; auto
   return (
     <div className="qs-hint">
       <b>Теперь заходи в игру{gameName ? ` «${gameName}»` : ''} и выполняй задание</b>
-      <span>{auto ? 'Прогресс засчитается сам, возвращайся сюда за наградой.' : 'Когда закончишь, возвращайся сюда и отправь отчёт.'}</span>
+      <span>{auto ? 'Квест засчитается сам, и бот напишет тебе в Telegram. Сайт можно закрыть.' : 'Когда закончишь, возвращайся сюда и отправь отчёт.'}</span>
     </div>
   );
 }

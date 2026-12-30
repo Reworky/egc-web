@@ -43,6 +43,7 @@ function ago(m: number): string {
   return `${Math.floor(m / 1440)} д назад`;
 }
 
+const payouts = (n: number) => `${n.toLocaleString('ru-RU')} ${n % 10 === 1 && n % 100 !== 11 ? 'выплата' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'выплаты' : 'выплат'}`;
 const rub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
 
 function Icon({ kind }: { kind: Kind }) {
@@ -82,10 +83,9 @@ export default function PayoutFeed() {
   const newestId = feed && feed.items[0] && feed.items[0].minutesAgo <= 30 ? feed.items[0] : null;
 
   return (
-    <section className="hm-section reveal pf" aria-label="Последние выплаты игрокам">
+    <section className="hm-section pf" aria-label="Последние выплаты игрокам">
       <div className="hm-head">
         <div>
-          <div className="hm-kicker">Деньги — не обещание</div>
           <h2 className="section-title">Последние выплаты</h2>
         </div>
         <span className="hm-live"><i />LIVE</span>
@@ -95,17 +95,19 @@ export default function PayoutFeed() {
         {(!feed || feed.totalRub) ? (
           <div className="gold">
             <b>{feed?.totalRub ? rub(feed.totalRub) : '…'}</b>
-            <span>за всё время{feed?.totalCount ? ` · ${feed.totalCount.toLocaleString('ru-RU')} выплат` : ''}</span>
+            <span>за всё время{feed?.totalCount ? ` · ${payouts(feed.totalCount)}` : ''}</span>
           </div>
         ) : null}
         <div>
           <b>{feed ? rub(feed.weekRub) : '…'}</b>
-          <span>за 7 дней{feed ? ` · ${feed.weekCount} выплат` : ''}</span>
+          <span>за 7 дней{feed ? ` · ${payouts(feed.weekCount)}` : ''}</span>
         </div>
-        <div>
-          <b>{feed ? rub(feed.dayRub) : '…'}</b>
-          <span>за 24 часа{feed ? ` · ${feed.dayCount} выплат` : ''}</span>
-        </div>
+        {feed && feed.dayCount > 0 && (
+          <div>
+            <b>{rub(feed.dayRub)}</b>
+            <span>за 24 часа · {payouts(feed.dayCount)}</span>
+          </div>
+        )}
       </div>
 
       {methods.length > 1 && (

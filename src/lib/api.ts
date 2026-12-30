@@ -368,6 +368,8 @@ export interface ReferralInfo {
   progressPercent: number;
   nextFriendMilestone: number | null;
   friendProgressPercent: number;
+  boostActive?: boolean;
+  boostMultiplier?: number | null;
 }
 
 export interface ReferralFriend {

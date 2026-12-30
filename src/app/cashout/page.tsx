@@ -1,5 +1,6 @@
 'use client';
 
+import PayoutFeed from '@/components/PayoutFeed';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api, Wallet, Withdrawal, StarsItem, TonQuote } from '@/lib/api';
@@ -422,7 +423,12 @@ export default function CashoutPage() {
 
   // Схема «фарм + карта»: обмен EXC, лимит вывода и заявки по правилам бота
   if (wallet.cardLock) {
-    return <FarmCashout wallet={wallet} onChanged={changed} history={<WithdrawalsTable rows={withdrawals} onChanged={changed} />} />;
+    return (
+      <>
+        <FarmCashout wallet={wallet} onChanged={changed} history={<WithdrawalsTable rows={withdrawals} onChanged={changed} />} />
+        <div className="cash-feed"><PayoutFeed /></div>
+      </>
+    );
   }
 
   const rub = Math.round((wallet.coins * wallet.healthRatioPercent) / 10000);
@@ -530,6 +536,8 @@ export default function CashoutPage() {
           </>)}
         </>
       )}
+
+      {tab === 'cashout' && <PayoutFeed />}
 
       {blocked && (
         <Modal title={short ? 'Ты почти у цели!' : 'Вывод пока закрыт'} center onClose={() => setBlocked(false)}>

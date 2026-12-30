@@ -71,3 +71,7 @@ html .dash .sp-sort .hm-pill.on { background: var(--btn-main) !important; color:
 html .pf .hm-panel, html .pf .hm-panel :is(div[style*="border"]), html .pf .hm-table, html .pf select { border: 0 !important; }
 html .pf .seg { border: 0 !important; }
 html .pf .seg button[aria-selected="true"], html .pf .seg button.on, html .pf .seg .tab-active { background: var(--btn-main) !important; color: #fff !important; }
+
+/* Лента выплат под кошельком: та же ширина, что у экрана вывода */
+.cash-feed { max-width: 1000px; margin: 0 auto; padding: 8px 16px 40px; }
+html .cash-feed .hm-section { max-width: none; margin: 0; padding: 20px; border-radius: 20px; background: var(--bg2); }
