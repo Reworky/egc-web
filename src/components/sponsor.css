@@ -48,3 +48,7 @@
 .sp-country input { flex: 1; min-width: 0; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--bg3); color: #fff; font: inherit; font-size: 16px; }
 html .dash :is(.sp-countries, .sp-country) .hm-pill { background: var(--bg3); }
 html .dash .sp-countries { margin-bottom: 0; }
+.sp-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 7, 12, .72); }
+.sp-modal-box { position: relative; width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; padding: 24px; border-radius: 22px; background: var(--bg2); }
+.sp-modal-box > b { display: block; font-size: 18px; padding-right: 32px; }
+.sp-modal-x { position: absolute; top: 14px; right: 16px; margin: 0 !important; border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; }

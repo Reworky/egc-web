@@ -98,6 +98,12 @@ function CountryPicker({ onDone }: { onDone: () => void }) {
   const [other, setOther] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hidden, setHidden] = useState(false); // закрыл без выбора: спросим снова при следующем открытии раздела
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHidden(true); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const pick = async (country: string) => {
     setBusy(true); setError('');
     try {
@@ -108,8 +114,11 @@ function CountryPicker({ onDone }: { onDone: () => void }) {
     }
     setBusy(false);
   };
+  if (hidden) return null;
   return (
-    <div className="hm-panel space-y-3">
+    <div className="sp-modal" onClick={() => setHidden(true)}>
+    <div className="sp-modal-box space-y-3" role="dialog" aria-modal="true" aria-label="Выбор страны" onClick={e => e.stopPropagation()}>
+      <button type="button" className="sp-modal-x" aria-label="Закрыть" onClick={() => setHidden(true)}>×</button>
       <b className="text-white">Выбери свою страну</b>
       <p className="text-sm" style={{ color: 'var(--muted)' }}>Карты и игры зависят от страны. Укажи ту, где ты сейчас находишься: если ошибиться, квест могут не засчитать.</p>
       <div className="sp-sort sp-countries">
@@ -120,6 +129,7 @@ function CountryPicker({ onDone }: { onDone: () => void }) {
         <button type="submit" className="hm-pill" disabled={busy || !other.trim()}>Сохранить</button>
       </form>
       {error && <p className="text-sm" style={{ color: '#ffb4b4' }}>{error}</p>}
+    </div>
     </div>
   );
 }
