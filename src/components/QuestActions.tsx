@@ -50,7 +50,7 @@ function GoLink({ detail }: { detail: QuestDetail }) {
 }
 
 /** Блок действий на странице квеста: взять, сдать отчёт, «Я подписался», прогресс автопроверки. Порт QuestActions из мини-аппа, правила (кулдауны, слоты, лимиты) проверяет сервер. */
-export default function QuestActions({ detail, onChanged }: { detail: QuestDetail; onChanged: () => void }) {
+export default function QuestActions({ detail, onChanged, card = false }: { detail: QuestDetail; onChanged: () => void; card?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [gameLink, setGameLink] = useState<GameLink | null>(null);
@@ -179,6 +179,9 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   if (status === 'PENDING') return <Status tone="wait">Отчёт на проверке у модератора</Status>;
 
   if (detail.externalAutoApprove && status === 'DRAFT') {
+    // Карточка с шагами: что засчитано, видно по значкам - нужна только кнопка игры
+    const play = card ? firstUrl(detail.instruction) ?? firstUrl(detail.requirements) : null;
+    if (play) return <a className="hm-btn hm-btn-main" href={play} target="_blank" rel="noopener noreferrer">Играть</a>;
     return (
       <div className="qs-form">
         {(detail.sponsored || detail.externalAutoApprove) && <GoLink detail={detail} />}

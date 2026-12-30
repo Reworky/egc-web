@@ -535,6 +535,9 @@ export interface QuestActionResponse {
 }
 
 export interface QuestDetail {
+  /** Шаги карточки со значками и строки «кому доступно» - те же, что в боте (игровые партнёры и банковские карты). */
+  cardSteps?: string[] | null;
+  cardAbout?: string[] | null;
   limitReward?: string | null;
   id: number;
   title: string;

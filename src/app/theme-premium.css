@@ -314,3 +314,13 @@ footer.page-content { background: rgba(9, 10, 16, 0.92) !important; border-color
   .hn-s2 { left: 10%; bottom: 6%; }
   .hn-s3 { right: -4%; bottom: -2%; }
 }
+
+/* Карточка квеста с шагами (30.12.2026) */
+.qc-reward { font-size: 1.25rem; font-weight: 700; color: #fff; }
+.qc-about { color: var(--muted); font-size: .95rem; }
+.qc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.qc-steps li { display: flex; gap: .7rem; align-items: flex-start; line-height: 1.45; }
+.qc-steps i { font-style: normal; flex: none; width: 1.7rem; text-align: center; }
+.qc-steps b { white-space: nowrap; color: #fff; }
+.qc-terms summary { cursor: pointer; font-weight: 600; }
+.qc-terms p { margin-top: .5rem; }

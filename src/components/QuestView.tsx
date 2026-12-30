@@ -213,7 +213,46 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
     </div>
   );
 
-  const body = simple ? simpleBody : game ? gameBody : (
+  // Партнёрская игра и банковская карта (30.12.2026): одна карточка до и после «Взять», как в боте; меняются только значки шагов и кнопки
+  const stepLines = detail.cardSteps ?? [];
+  const cardBanner = detail.partnerKey ? (CREDIT_KEYS.has(detail.partnerKey) ? '/sponsored/credit.webp' : '/sponsored/debit.webp') : gameBanner;
+  const cardBody = (
+    <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
+      {cardBanner && <QuestBanner src={cardBanner} />}
+      <div className="space-y-3">
+        <h1 className="font-heading" style={{ fontSize: 'clamp(1.4rem, 4vw, 1.9rem)', color: '#fff', textTransform: 'none' }}>{detail.title}</h1>
+        {main && <p className="qc-reward">{main}</p>}
+        {(detail.cardAbout ?? []).map(line => <p key={line} className="qc-about">{line}</p>)}
+      </div>
+      <ul className="qc-steps">
+        {stepLines.map(line => {
+          const space = line.indexOf(' ');
+          const sum = line.lastIndexOf(':');
+          return (
+            <li key={line}>
+              <i>{line.slice(0, space)}</i>
+              <span>{sum > space ? <>{line.slice(space + 1, sum + 1)} <b>{line.slice(sum + 1).trim()}</b></> : line.slice(space + 1)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {detail.partnerKey && requirementsText && (
+        <details className="qc-terms">
+          <summary>Условия банка</summary>
+          <p className="qs-text"><QuestText text={requirementsText} /></p>
+        </details>
+      )}
+      <QuestActions detail={detail} onChanged={reload} card />
+      {cancelable && submissionId && (
+        <div className="qs-cancel">
+          <button type="button" onClick={cancel}>Отменить квест</button>
+          {cancelMsg && <span>{cancelMsg}</span>}
+        </div>
+      )}
+    </div>
+  );
+
+  const body = stepLines.length > 0 ? cardBody : simple ? simpleBody : game ? gameBody : (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
         {gameBanner && <QuestBanner src={gameBanner} />}
         <div className="space-y-3">
