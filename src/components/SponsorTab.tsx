@@ -151,6 +151,12 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
         </div>
       </div>
 
+      {overview.needsCountry && (
+        <div className="hm-panel text-sm" style={{ color: 'var(--muted)' }}>
+          Карты и игры зависят от страны. Выбери её в <a href="https://t.me/invitetogamebot" target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: 'var(--accent2)' }}>боте</a>, в разделе «Увеличить лимит».
+        </div>
+      )}
+
       <div className="sp-layout">
         <nav className="sp-side" aria-label="Разделы заданий">
           {cats.map(c => (

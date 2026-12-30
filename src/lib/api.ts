@@ -636,6 +636,7 @@ export interface SponsorPick {
 }
 
 export interface SponsorOverview {
+  needsCountry?: boolean;
   prizeRub: number;
   categories: SponsorCategory[];
   picks: SponsorPick[];
