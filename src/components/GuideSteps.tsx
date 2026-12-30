@@ -16,16 +16,19 @@ function parse(line: string, last: boolean) {
   };
 }
 
+/** «0 ₽», «0 GRAM», «0 ⭐» - шаг без награды: сумма может быть в любой валюте игрока. */
+const free = (sum: string) => !/[1-9]/.test(sum);
+
 function Timeline({ steps, how }: { steps: string[]; how?: string[] }) {
   // Одна награда за всю игру - выделяем последний шаг как цель; у игр с этапами суммы стоят у каждого оплачиваемого шага
-  const single = steps.slice(0, -1).every(line => parse(line, false).sum === '0 ₽');
+  const single = steps.slice(0, -1).every(line => free(parse(line, false).sum));
   return (
     <ol className="hg-tl">
       {steps.map((line, i) => {
         const last = single && i === steps.length - 1;
         const step = parse(line, last);
         return (
-          <li key={line} className={last ? 'goal' : step.sum === '0 ₽' ? '' : 'paid'}>
+          <li key={line} className={last ? 'goal' : free(step.sum) ? '' : 'paid'}>
             <i>{step.mark}</i>
             <div><span>{step.title}</span>{how?.[i] && <p>{how[i]}</p>}</div>
             <b>{step.sum}</b>
