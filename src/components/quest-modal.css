@@ -1,11 +1,11 @@
 .qm-back { position: fixed; inset: 0; z-index: 200; overscroll-behavior: contain; background: rgba(8, 9, 18, .78); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.qm-box { position: relative; width: 100%; max-width: 640px; height: min(780px, calc(100dvh - 32px)); overflow: hidden; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; }
-.qm-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px; }
+.qm-box { position: relative; width: 100%; max-width: 640px; display: flex; flex-direction: column; max-height: min(780px, calc(100dvh - 32px)); overflow: hidden; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; }
+.qm-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px; }
 .qm-x { position: absolute; top: 10px; right: 14px; font-size: 26px; line-height: 1; color: var(--muted); background: none; border: 0; cursor: pointer; z-index: 2; }
 .qm-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg3); }
 .qm-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-size: 14px; font-weight: 700; color: #fff; background: none; border: 0; cursor: pointer; }
 .qm-tabs button.on { background: var(--bg2); color: var(--accent2); }
-@media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { height: 92dvh; border-radius: 20px 20px 0 0; } }
+@media (max-width: 520px) { .qm-back { padding: 0; align-items: flex-end; } .qm-box { max-height: 92dvh; border-radius: 20px 20px 0 0; } }
 .qm-rows { display: flex; flex-direction: column; gap: 8px; }
 .qm-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 .qm-row b { color: #fff; font-size: 15px; text-align: right; }
@@ -13,3 +13,12 @@
 .qm-steps { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
 .qm-step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); color: #fff; font-size: 14px; line-height: 1.4; }
 .qm-step i { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--bg2); border: 1px solid rgba(167,139,250,.5); color: var(--accent2); font-style: normal; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.qm-box:has(.qg) { max-width: 460px; }
+.qg { display: flex; flex-direction: column; gap: 12px; }
+.qg-game { padding-right: 32px; font-size: 13px; color: var(--muted); }
+.qg-title { margin-top: -8px; font-size: clamp(1.3rem, 4vw, 1.6rem); line-height: 1.2; color: #fff; text-transform: none; }
+.qg-reward { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border-radius: 16px; background: var(--bg3); }
+.qg-reward b { font-size: 24px; color: #ffd76a; }
+.qg-reward span, .qg-state span { font-size: 13px; color: var(--muted); }
+.qg-state { font-size: 13px; font-weight: 700; }
+.qg-text { font-size: 15px; line-height: 1.45; color: #fff; }

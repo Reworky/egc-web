@@ -161,7 +161,59 @@ export default function QuestView({ id, modal = false, onClose }: { id: string; 
     </div>
   );
 
-  const body = simple ? simpleBody : (
+  // Игровой квест: всё на одном экране без вкладок - награда, задание, кнопка
+  const game = !detail.sponsored && !detail.externalAutoApprove && detail.gameName !== 'UGC';
+  const extras = [
+    detail.rewardXp > 0 && `+${detail.rewardXp} XP`,
+    tickets > 0 && `+${tickets} ${tickets === 1 ? 'билет' : tickets < 5 ? 'билета' : 'билетов'} колеса`,
+    detail.durationDays > 0 && `срок ${detail.durationDays === 1 ? '24 ч' : `${detail.durationDays} дн`}`,
+  ].filter(Boolean).join(' · ');
+  const gameBody = (
+    <div className={modal ? 'qg' : 'hm-panel qg'}>
+      <p className="qg-game">{[detail.gameName, detail.platform].filter(Boolean).join(' · ')}</p>
+      <h1 className="qg-title font-heading">{detail.title}</h1>
+      <div className="qg-reward">
+        {main && <b>{main}</b>}
+        {extras && <span>{extras}</span>}
+      </div>
+      {status && (
+        <p className="qg-state" style={{ color: STATUS_COLORS[status] }}>
+          ● {status === 'DRAFT' && detail.brawlAutoVerify ? 'Авто-отслеживание' : STATUS_LABELS[status] ?? status}
+          {detail.expiresAt && status === 'DRAFT' && <span> · до {formatQuestTime(detail.expiresAt)}</span>}
+        </p>
+      )}
+      {detail.autoVerifyTarget ? <p className="qg-text">Прогресс: <b>{detail.autoVerifyProgress ?? 0} / {detail.autoVerifyTarget}</b></p> : null}
+      {auto ? (
+        <p className="qg-text">
+          {description ? <QuestText text={description} /> : simplifyAutoInstruction(instructionText)}
+          {!/автоматически/i.test(description || instructionText) && ' Прогресс засчитывается сам.'}
+        </p>
+      ) : (
+        <>
+          {description && <p className="qg-text"><QuestText text={description} /></p>}
+          {instructionText && <section><h2 className="qs-h">Как выполнить</h2><p className="qg-text"><QuestText text={instructionText} /></p></section>}
+          {requirementsText && <section><h2 className="qs-h">Требования</h2><p className="qg-text"><QuestText text={requirementsText} /></p></section>}
+        </>
+      )}
+      {detail.rewardDiminished && <div className="qs-note">{weeklyLimitText(detail.weeklyLimit, detail.weeklyCompleted)}</div>}
+      {(detail.egcPassBonusCoins > 0 || detail.egcPassBonusXp > 0) && (
+        <div className="qs-note pass">
+          EGC Pass сверху:{' '}
+          {[detail.egcPassBonusCoins > 0 && `+${detail.egcPassBonusCoins.toLocaleString('ru-RU')} EXC`, detail.egcPassBonusXp > 0 && `+${detail.egcPassBonusXp.toLocaleString('ru-RU')} XP`].filter(Boolean).join(', ')}
+        </div>
+      )}
+      {detail.egcPassBoostExhausted && <div className="qs-note pass">EGC Pass: бонус +10% за этот месяц исчерпан, вернётся 1-го числа</div>}
+      <QuestActions detail={detail} onChanged={reload} />
+      {cancelable && submissionId && (
+        <div className="qs-cancel">
+          <button type="button" onClick={cancel}>Отменить квест</button>
+          {cancelMsg && <span>{cancelMsg}</span>}
+        </div>
+      )}
+    </div>
+  );
+
+  const body = simple ? simpleBody : game ? gameBody : (
     <div className={modal ? 'space-y-5' : 'hm-panel space-y-5'}>
         {gameBanner && <QuestBanner src={gameBanner} />}
         <div className="space-y-3">
