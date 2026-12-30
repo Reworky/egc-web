@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import { api, peekGet, ActionResponse, FarmWallet, Currency, Wallet } from '@/lib/api';
 import { money } from '@/lib/money';
 import './farm-cashout.css';
@@ -23,6 +24,34 @@ type Msg = { ok: boolean; text: string } | null;
 
 function Back({ onClick }: { onClick: () => void }) {
   return <button type="button" className="fc-link" onClick={onClick}>‹ Назад</button>;
+}
+
+/** «Что значит сменить валюту?»: пояснение во всплывающем окне. Правила как в боте: 30 дней (CURRENCY_SWITCH_DAYS), раньше - через поддержку. */
+function CurrencyHelp() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  return (
+    <>
+      <button type="button" className="fc-ask" onClick={() => setOpen(true)}><i>?</i>Что значит сменить валюту?</button>
+      {open && createPortal(
+        <div className="fc-modal" onClick={() => setOpen(false)}>
+          <div className="fc-modal-box" role="dialog" aria-modal="true" aria-label="Что значит сменить валюту" onClick={e => e.stopPropagation()}>
+            <h2>Что значит сменить валюту?</h2>
+            <p>Активная валюта всегда одна: рубли, звёзды или GRAM. В неё ты обмениваешь токены EXC и в ней выводишь.</p>
+            <p>Когда меняешь валюту, весь баланс переводится в новую по текущему курсу. Токены EXC не меняются.</p>
+            <p>Менять валюту можно раз в 30 дней. Нужно раньше: напиши в поддержку в боте.</p>
+            <button type="button" className="fc-btn white" onClick={() => setOpen(false)}>Понятно</button>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
 }
 
 /** Вывод по схеме «лимит вывода»: обмен EXC, баланс в основной валюте, лимит и заявка - те же правила, что в боте. */
@@ -108,6 +137,7 @@ export default function FarmCashout({ wallet, onChanged, history }: { wallet: Wa
             ))
           )}
         </div>
+        <CurrencyHelp />
         {note}
       </div>
     );
