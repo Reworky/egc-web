@@ -8,6 +8,7 @@ import { GAME_BANNERS } from '@/lib/gameBanners';
 import { STATUS_LABELS, stripUrls, matchesQuery } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
 import { limitLabel } from '@/lib/limit';
+import { readMine, saveMine } from '@/lib/liveCache';
 import './sponsor.css';
 
 const ru = (n: number) => n.toLocaleString('ru-RU');
@@ -146,10 +147,22 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
   const [sort, setSort] = useState<'new' | 'desc' | 'asc'>('new');
 
   const load = useCallback(() => {
-    api.sponsoredOverview().then(setOverview).catch(() => setOverview(null)).finally(() => setOverviewDone(true));
-    api.sponsoredQuests().then(setQuests).catch(() => setQuests([]));
+    api.sponsoredOverview().then(d => { setOverview(d); saveMine('sponsorOverview', d); }).catch(() => setOverview(o => o)).finally(() => setOverviewDone(true));
+    api.sponsoredQuests().then(d => { setQuests(d); saveMine('sponsorQuests', d); }).catch(() => setQuests(q => q ?? []));
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    // Сначала прошлый список (считается долго), свежий подменит его следом
+    const savedOverview = readMine<SponsorOverview>('sponsorOverview');
+    const savedQuests = readMine<Quest[]>('sponsorQuests');
+    if (savedOverview && savedQuests) {
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setOverview(o => o ?? savedOverview);
+      setQuests(q => q ?? savedQuests);
+      setOverviewDone(true);
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
+    load();
+  }, [load]);
 
   const searching = search.trim().length > 0;
   const cats = useMemo(() => (overview?.categories ?? []).filter(c => c.count > 0), [overview]);
