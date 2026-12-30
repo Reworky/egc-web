@@ -8,7 +8,7 @@ import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
 import QuestModal from '@/components/QuestModal';
-import { matchPlatform, type Platform } from '@/components/QuestsTop';
+import { matchPlatform, PLATFORMS, type Platform } from '@/components/QuestsTop';
 
 type Tab = 'catalog' | 'mine';
 const TABS: Tab[] = ['catalog', 'mine'];
@@ -57,7 +57,10 @@ export default function QuestsHub() {
 
   // «Игровые»: без контент-квестов (UGC), спонсорских и партнёрских игр - задания на лимит живут в «Увеличить лимит»
   const needle = search.trim().toLowerCase();
-  const list = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && !q.externalAutoApprove && matchPlatform(q, platform) && (!needle || matchesQuery(q, needle)));
+  const catalog = (quests ?? []).filter(q => q.gameName !== 'UGC' && !q.sponsored && !q.externalAutoApprove);
+  const list = catalog.filter(q => matchPlatform(q, platform) && (!needle || matchesQuery(q, needle)));
+  // Кнопки платформ, под которыми нет ни одного квеста, не показываем
+  const platforms = PLATFORMS.map(p => p.id).filter(id => id === 'all' || catalog.some(q => matchPlatform(q, id)));
   const gameList = games.filter(g => g !== 'UGC');
   const activeCount = (mine ?? []).filter(m => m.status === 'DRAFT' || m.status === 'NEEDS_INFO').length;
 
@@ -101,7 +104,7 @@ export default function QuestsHub() {
         ) : failed ? (
           <div className="hm-empty"><b>Не удалось загрузить квесты</b><p>Обнови страницу или попробуй чуть позже</p></div>
         ) : (
-          <QuestFilter quests={list} games={gameList} platform={platform} onPlatform={setPlatform} searching={!!needle} />
+          <QuestFilter quests={list} games={gameList} platform={platform} onPlatform={setPlatform} platforms={platforms} searching={!!needle} />
         )
       ) : (
         <MyQuests items={mine} onChanged={refresh} />

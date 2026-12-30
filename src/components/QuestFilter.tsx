@@ -34,8 +34,8 @@ function QuestList({ list }: { list: Quest[] }) {
   );
 }
 
-export default function QuestFilter({ quests, games: apiGames, platform, onPlatform, searching }: {
-  quests: Quest[]; games: string[]; platform: Platform; onPlatform: (p: Platform) => void; searching: boolean;
+export default function QuestFilter({ quests, games: apiGames, platform, onPlatform, platforms, searching }: {
+  quests: Quest[]; games: string[]; platform: Platform; onPlatform: (p: Platform) => void; platforms: Platform[]; searching: boolean;
 }) {
   const games = apiGames.length > 0 ? apiGames : STATIC_GAMES;
   const [game, setGame] = useState(() => {
@@ -56,15 +56,17 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
     quests.forEach(q => { m[q.gameName] = (m[q.gameName] ?? 0) + 1; });
     return m;
   }, [quests]);
-  // В столбике только игры, где что-то осталось после поиска и фильтра платформы (выбранная остаётся всегда)
-  const sideGames = games.filter(g => (counts[g] ?? 0) > 0 || g === game);
+  // В столбике только игры, где что-то осталось после поиска и фильтра платформы. Если у выбранной ничего нет, показываем «Все игры»
+  // (сам выбор помним: вернётся фильтр - вернётся игра)
+  const sideGames = games.filter(g => (counts[g] ?? 0) > 0);
+  const active = game !== 'Все' && counts[game] ? game : 'Все';
 
   const shown = useMemo(() => {
-    const list = quests.filter(q => searching || game === 'Все' || q.gameName === game);
+    const list = quests.filter(q => searching || active === 'Все' || q.gameName === active);
     if (sort === 'reward') list.sort((a, b) => b.rewardCoins - a.rewardCoins);
     if (sort === 'short') list.sort((a, b) => (a.durationDays || 999) - (b.durationDays || 999));
     return list;
-  }, [quests, game, sort, searching]);
+  }, [quests, active, sort, searching]);
 
   const byGame = useMemo(() => {
     const names = [...games, ...Array.from(new Set(shown.map(q => q.gameName))).filter(n => !games.includes(n))];
@@ -78,20 +80,20 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
   return (
     <div className="sp-layout">
       <nav className="sp-side" aria-label="Игры">
-        <button className={game === 'Все' ? 'on' : ''} onClick={() => pickGame('Все')}><span>Все игры</span><i>{quests.length}</i></button>
+        <button className={active === 'Все' ? 'on' : ''} onClick={() => pickGame('Все')}><span>Все игры</span><i>{quests.length}</i></button>
         {sideGames.map(g => (
-          <button key={g} className={game === g ? 'on' : ''} onClick={() => pickGame(g)}><span>{g}</span><i>{counts[g] ?? 0}</i></button>
+          <button key={g} className={active === g ? 'on' : ''} onClick={() => pickGame(g)}><span>{g}</span><i>{counts[g] ?? 0}</i></button>
         ))}
       </nav>
 
       <div className="space-y-6" ref={resultsRef} style={{ scrollMarginTop: 80 }}>
-        <PlatformFilter platform={platform} onPlatform={onPlatform} />
+        <PlatformFilter platform={platform} onPlatform={onPlatform} available={platforms} />
 
-        {game === 'Все' && !searching && <QuestsTop quests={quests} />}
+        {active === 'Все' && !searching && <QuestsTop quests={quests} />}
 
-        {game !== 'Все' && !searching && (
+        {active !== 'Все' && !searching && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="hm-subhead" style={{ margin: 0 }}><h2 className="font-heading">{game}</h2><span>{shown.length}</span></div>
+            <div className="hm-subhead" style={{ margin: 0 }}><h2 className="font-heading">{active}</h2><span>{shown.length}</span></div>
             <div className="flex gap-2 flex-wrap">
               {SORTS.map(s => (
                 <button key={s.id} onClick={() => setSort(s.id)} className={`hm-pill${sort === s.id ? ' on' : ''}`}>{s.label}</button>
@@ -102,7 +104,7 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
 
         {searching && <div className="hm-count"><span>{shown.length} квестов</span></div>}
 
-        {(game === 'Все' || searching)
+        {(active === 'Все' || searching)
           ? Object.entries(byGame).map(([g, list]) => (
             <section key={g} className="space-y-4">
               <div className="hm-subhead"><h2 className="font-heading">{g}</h2><span>{list.length}</span></div>

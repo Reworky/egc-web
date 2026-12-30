@@ -42,10 +42,10 @@ function Row({ title, action, children }: { title: string; action?: ReactNode; c
 
 const switchTab = (t: string) => window.dispatchEvent(new CustomEvent('egc:quests-tab', { detail: t }));
 
-export function PlatformFilter({ platform, onPlatform }: { platform: Platform; onPlatform: (p: Platform) => void }) {
+export function PlatformFilter({ platform, onPlatform, available }: { platform: Platform; onPlatform: (p: Platform) => void; available: Platform[] }) {
   return (
     <div className="qt-filter" role="group" aria-label="Платформа">
-      {PLATFORMS.map(p => (
+      {PLATFORMS.filter(p => available.includes(p.id)).map(p => (
         <button key={p.id} type="button" className={`hm-pill${platform === p.id ? ' on' : ''}`} onClick={() => onPlatform(p.id)}>{p.label}</button>
       ))}
     </div>
