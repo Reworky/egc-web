@@ -23,14 +23,41 @@ export const CATEGORY_TICKETS: Record<string, number> = { 'Лёгкие': 1, 'С
 export const CANCELABLE_STATUSES = ['DRAFT', 'PENDING', 'NEEDS_INFO', 'REJECTED'];
 
 /** Привязка игрового аккаунта прямо в квесте: какую форму показать по коду причины отказа. */
-export interface GameLink { game: string; title: string; placeholder: string; hintImage?: string; hintText?: string }
+export interface GameLinkStep { text: string; url?: string; label?: string }
+export interface GameLink { game: string; title: string; why: string; steps: GameLinkStep[]; field: string; placeholder: string; hintImage?: string }
+const byTag = (game: string, name: string, hintImage?: string): GameLink => ({
+  game, title: `Укажи тег ${name}`, field: 'Тег игрока', placeholder: '#ABC123', hintImage,
+  why: 'По тегу мы читаем твою игровую статистику и сами засчитываем квест.',
+  steps: [
+    { text: `Открой ${name} и нажми на свой профиль.` },
+    { text: 'Скопируй тег под ником: он начинается с #.' },
+  ],
+});
 export const GAME_LINK: Record<string, GameLink> = {
-  NEEDS_BRAWL_TAG: { game: 'brawl', title: 'Тег Brawl Stars', placeholder: '#ABC123', hintImage: '/quests/brawl_tag_hint.webp', hintText: 'Тег под аватаркой в профиле игры.' },
-  NEEDS_CLASH_TAG: { game: 'coc', title: 'Тег Clash of Clans', placeholder: '#ABC123', hintText: 'Тег под ником в профиле игры.' },
-  NEEDS_CLASH_ROYALE_TAG: { game: 'cr', title: 'Тег Clash Royale', placeholder: '#ABC123', hintText: 'Тег под ником в профиле игры.' },
-  NEEDS_DOTA_LINK: { game: 'dota', title: 'Аккаунт Dota 2', placeholder: 'Friend ID или ссылка Steam', hintText: 'В Dota 2 включи «Expose Public Match Data» (Настройки, Социальное).' },
-  NEEDS_CS2_LINK: { game: 'cs2', title: 'Аккаунт Steam', placeholder: 'Ссылка на профиль Steam', hintText: 'В Steam «Игровая статистика» должна быть открыта всем.' },
-  NEEDS_PUBG_LINK: { game: 'pubg', title: 'Аккаунт PUBG PC', placeholder: 'Ник в PUBG (Steam)' },
+  NEEDS_BRAWL_TAG: byTag('brawl', 'Brawl Stars', '/quests/brawl_tag_hint.webp'),
+  NEEDS_CLASH_TAG: byTag('coc', 'Clash of Clans'),
+  NEEDS_CLASH_ROYALE_TAG: byTag('cr', 'Clash Royale'),
+  NEEDS_DOTA_LINK: {
+    game: 'dota', title: 'Привяжи аккаунт Dota 2', field: 'Friend ID или ссылка на профиль Steam', placeholder: 'Например, 123456789',
+    why: 'По нему мы читаем статистику матчей и сами засчитываем квест. Статистика должна быть открыта.',
+    steps: [
+      { text: 'В Dota 2 открой «Настройки», затем «Социальное» и включи «Expose Public Match Data».' },
+      { text: 'Скопируй свой Friend ID из профиля в игре или ссылку на профиль Steam.' },
+    ],
+  },
+  NEEDS_CS2_LINK: {
+    game: 'cs2', title: 'Привяжи профиль Steam', field: 'Ссылка на твой профиль Steam', placeholder: 'https://steamcommunity.com/id/…',
+    why: 'По профилю мы читаем статистику CS2 и сами засчитываем квест. Статистика должна быть открыта.',
+    steps: [
+      { text: 'В настройках приватности поставь «Мой профиль» и «Доступ к игровой информации»: «Открытый».', url: 'https://steamcommunity.com/my/edit/settings', label: 'Открыть настройки Steam' },
+      { text: 'Открой свой профиль и скопируй ссылку из адресной строки.', url: 'https://steamcommunity.com/my/profile', label: 'Открыть мой профиль' },
+    ],
+  },
+  NEEDS_PUBG_LINK: {
+    game: 'pubg', title: 'Укажи ник в PUBG', field: 'Ник в PUBG (Steam)', placeholder: 'Ник точно как в игре',
+    why: 'По нику мы читаем статистику матчей и сами засчитываем квест.',
+    steps: [{ text: 'Открой PUBG и скопируй свой ник. Важны большие и маленькие буквы.' }],
+  },
 };
 
 /** Ступени прогресса автоквестов: последний шаг начинается, когда осталось max(1, цель/10) (как QuestProgressNotifier в боте). */

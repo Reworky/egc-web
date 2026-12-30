@@ -244,9 +244,11 @@ export default function QuestActions({ detail, onChanged }: { detail: QuestDetai
   return (
     <div className="qs-form">
       {seats}
-      <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>
-        {busy ? 'Секунду...' : detail.missionQuest ? 'Взять: мне 18+, я из РФ' : 'Взять квест'}
-      </button>
+      {!gameLink && (
+        <button className="hm-btn hm-btn-main" disabled={busy} onClick={take}>
+          {busy ? 'Секунду...' : detail.missionQuest ? 'Взять: мне 18+, я из РФ' : 'Взять квест'}
+        </button>
+      )}
       {msg}
       {gameLink && <GameLinkForm link={gameLink} onLinked={take} />}
       {needsChannel && <ChannelGate onDone={take} />}

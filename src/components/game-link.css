@@ -1,0 +1,13 @@
+.gl { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: var(--bg3); }
+.gl-title { font-size: 17px; color: #fff; }
+.gl-why { font-size: 14px; line-height: 1.45; color: #cbd5e1; }
+.gl-steps { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.gl-steps li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; color: #fff; }
+.gl-steps i { flex: 0 0 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--btn-main); font-style: normal; font-size: 12px; font-weight: 800; }
+.gl-steps a { display: block; margin-top: 2px; color: var(--accent2); font-weight: 700; }
+.gl-field { display: flex; flex-direction: column; gap: 6px; }
+.gl-field span { font-size: 13px; font-weight: 700; color: var(--muted); }
+html .gl .gl-field .qs-input { background: var(--bg2); font-size: 16px; }
+.gl-found { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--bg2); color: #fff; }
+.gl-found span { font-size: 13px; color: var(--muted); }
+html .dash .gl .qs-message, html .gl .qs-message { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(239, 83, 80, .16); color: #ffb4b2; font-size: 14px; line-height: 1.45; text-align: left; }
