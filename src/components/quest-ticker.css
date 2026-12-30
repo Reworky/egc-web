@@ -1,0 +1,10 @@
+.qtk { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 999px; background: var(--bg2); overflow: hidden; }
+.qtk .hm-live { border: 0; }
+.qtk-track { display: flex; flex: 1; min-width: 0; overflow: hidden; }
+.qtk-row { display: flex; flex-shrink: 0; gap: 34px; padding-right: 34px; animation: qtk-run var(--qtk-time, 60s) linear infinite; }
+.qtk:hover .qtk-row { animation-play-state: paused; }
+.qtk-item { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: #fff; }
+.qtk-item b { color: #ffd76a; font-weight: 800; }
+.qtk-item em { font-style: normal; color: var(--muted); }
+@keyframes qtk-run { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .qtk-row { animation: none; } .qtk-track { overflow-x: auto; } .qtk-row[aria-hidden] { display: none; } }

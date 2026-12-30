@@ -188,6 +188,7 @@ export const api = {
   questChannelCheck: (id: number) => post<QuestActionResponse>(`/api/quests/${id}/channel-check`),
   myQuests: () => get<MyQuest[]>('/api/quests/mine', true),
   cancelMyQuest: (submissionId: number) => post<QuestActionResponse>(`/api/quests/mine/${submissionId}/cancel`),
+  recentQuests: () => get<RecentQuest[]>('/api/quests/recent-completed'),
   sponsoredOverview: () => get<SponsorOverview>('/api/quests/sponsored/overview', true),
   chooseCountry: (country: string) => post<{ success: boolean; message: string }>('/api/quests/geo', { country }),
   sponsoredQuests: () => get<Quest[]>('/api/quests/sponsored', true),
@@ -634,6 +635,14 @@ export interface SponsorPick {
   buttonLabel: string;
   url: string;
   adLabel: string | null;
+}
+
+export interface RecentQuest {
+  game: string;
+  title: string;
+  coins: number;
+  minutesAgo: number;
+  name: string;
 }
 
 export interface SponsorOverview {

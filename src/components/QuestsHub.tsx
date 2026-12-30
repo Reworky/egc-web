@@ -8,6 +8,7 @@ import QuestFilter from '@/components/QuestFilter';
 import MyQuests from '@/components/MyQuests';
 import QuestBoostBanner from '@/components/QuestBoostBanner';
 import QuestModal from '@/components/QuestModal';
+import QuestTicker from '@/components/QuestTicker';
 import { matchPlatform, PLATFORMS, type Platform } from '@/components/QuestsTop';
 
 type Tab = 'catalog' | 'mine';
@@ -79,6 +80,8 @@ export default function QuestsHub() {
       <PageHead
         title="Квесты"
       />
+
+      <QuestTicker />
 
       <QuestBoostBanner />
 
