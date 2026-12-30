@@ -1,8 +1,6 @@
 'use client';
 
-import { SHOP_ENABLED } from '@/lib/shop';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
@@ -187,10 +185,6 @@ export default function ProfilePage() {
 
           <Balances variant="rows" coins={user.coins} rubleUnits={(user.sponsorBalanceEnabled || (user.sponsorCoins ?? 0) > 0) && user.sponsorCoins !== undefined ? user.sponsorCoins : null} />
 
-          <div className="flex gap-2">
-            <Link href="/cashout" className="hm-btn hm-btn-main flex-1 text-center">Вывод</Link>
-            <Link href="/rewards" className="hm-btn hm-btn-ghost flex-1 text-center">{SHOP_ENABLED ? 'Награды' : 'Друзья'}</Link>
-          </div>
 
           <div className="space-y-1.5">
             <div className="flex justify-between gap-3 text-sm">
