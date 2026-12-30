@@ -189,6 +189,7 @@ export const api = {
   myQuests: () => get<MyQuest[]>('/api/quests/mine', true),
   cancelMyQuest: (submissionId: number) => post<QuestActionResponse>(`/api/quests/mine/${submissionId}/cancel`),
   sponsoredOverview: () => get<SponsorOverview>('/api/quests/sponsored/overview', true),
+  chooseCountry: (country: string) => post<{ success: boolean; message: string }>('/api/quests/geo', { country }),
   sponsoredQuests: () => get<Quest[]>('/api/quests/sponsored', true),
   questSlots: () => get<QuestSlots>('/api/quests/slots', true),
   questBoost: () => get<QuestBoost>('/api/quests/boost', true),

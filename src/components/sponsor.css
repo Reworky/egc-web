@@ -43,3 +43,8 @@
 .sp-reward small + small { margin-top: 2px; }
 .sp-terms { display: flex; flex-wrap: wrap; gap: 6px; }
 .sp-terms span { font-size: 12px; color: #cfcaf5; background: #221e45; padding: 4px 10px; border-radius: 10px; }
+
+.sp-country { display: flex; gap: 8px; max-width: 420px; }
+.sp-country input { flex: 1; min-width: 0; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--bg3); color: #fff; font: inherit; font-size: 16px; }
+html .dash :is(.sp-countries, .sp-country) .hm-pill { background: var(--bg3); }
+html .dash .sp-countries { margin-bottom: 0; }

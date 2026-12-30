@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
 import { openQuestFromClick } from '@/lib/questModal';
@@ -91,6 +91,39 @@ function SponsorCard({ q, cat }: { q: Quest; cat: string }) {
   );
 }
 
+const COUNTRIES = ['Россия', 'Беларусь', 'Казахстан', 'Украина', 'Узбекистан', 'Кыргызстан', 'Германия', 'Польша'];
+
+/** Страна неизвестна: спрашиваем сразу, как бот. После выбора список обновляется под игрока. */
+function CountryPicker({ onDone }: { onDone: () => void }) {
+  const [other, setOther] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const pick = async (country: string) => {
+    setBusy(true); setError('');
+    try {
+      const r = await api.chooseCountry(country);
+      if (r.success) onDone(); else setError(r.message);
+    } catch {
+      setError('Не получилось сохранить страну. Попробуй ещё раз.');
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="hm-panel space-y-3">
+      <b className="text-white">Выбери свою страну</b>
+      <p className="text-sm" style={{ color: 'var(--muted)' }}>Карты и игры зависят от страны. Укажи ту, где ты сейчас находишься: если ошибиться, квест могут не засчитать.</p>
+      <div className="sp-sort sp-countries">
+        {COUNTRIES.map(c => <button key={c} type="button" className="hm-pill" disabled={busy} onClick={() => pick(c)}>{c}</button>)}
+      </div>
+      <form className="sp-country" onSubmit={e => { e.preventDefault(); if (other.trim()) pick(other.trim()); }}>
+        <input value={other} onChange={e => setOther(e.target.value)} placeholder="Другая страна" aria-label="Другая страна" />
+        <button type="submit" className="hm-pill" disabled={busy || !other.trim()}>Сохранить</button>
+      </form>
+      {error && <p className="text-sm" style={{ color: '#ffb4b4' }}>{error}</p>}
+    </div>
+  );
+}
+
 /** Вкладка «Увеличить лимит»: слева разделы со счётчиками, справа сетка карточек выбранного раздела. */
 export default function SponsorTab({ search = '' }: { search?: string }) {
   const [overview, setOverview] = useState<SponsorOverview | null>(() => peekGet<SponsorOverview>('/api/quests/sponsored/overview'));
@@ -99,10 +132,11 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
   const [cat, setCat] = useState<string | null>(null);
   const [sort, setSort] = useState<'new' | 'desc' | 'asc'>('new');
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.sponsoredOverview().then(setOverview).catch(() => setOverview(null)).finally(() => setOverviewDone(true));
     api.sponsoredQuests().then(setQuests).catch(() => setQuests([]));
   }, []);
+  useEffect(() => { load(); }, [load]);
 
   const searching = search.trim().length > 0;
   const cats = useMemo(() => (overview?.categories ?? []).filter(c => c.count > 0), [overview]);
@@ -151,11 +185,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
         </div>
       </div>
 
-      {overview.needsCountry && (
-        <div className="hm-panel text-sm" style={{ color: 'var(--muted)' }}>
-          Карты и игры зависят от страны. Выбери её в <a href="https://t.me/invitetogamebot" target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: 'var(--accent2)' }}>боте</a>, в разделе «Увеличить лимит».
-        </div>
-      )}
+      {overview.needsCountry && <CountryPicker onDone={load} />}
 
       <div className="sp-layout">
         <nav className="sp-side" aria-label="Разделы заданий">
