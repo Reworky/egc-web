@@ -1,6 +1,7 @@
 'use client';
 
 import PayoutFeed from '@/components/PayoutFeed';
+import { fetchPayoutsFeed } from '@/lib/payoutsFeed';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api, Wallet, Withdrawal, StarsItem, TonQuote } from '@/lib/api';
@@ -407,6 +408,7 @@ export default function CashoutPage() {
 
   const reload = useCallback(() => {
     api.farm().catch(() => {}); // заранее, чтобы экран вывода открылся сразу после кошелька
+    fetchPayoutsFeed(); // ленту тоже: она стоит под кошельком и иначе начинала бы грузиться после него
     api.wallet().then(setWallet).catch(() => {});
     api.withdrawals().then(setWithdrawals).catch(() => setWithdrawals([]));
   }, []);

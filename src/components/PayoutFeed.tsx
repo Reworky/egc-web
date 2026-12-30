@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { fetchPayoutsFeed } from '@/lib/payoutsFeed';
+import { older, readLive, saveLive } from '@/lib/liveCache';
 
 interface FeedItem {
   rub: number;
@@ -63,11 +64,14 @@ export default function PayoutFeed() {
 
   useEffect(() => {
     let alive = true;
+    const saved = readLive<Feed>('payouts');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setFeed({ ...saved.data, items: older(saved.data.items, saved.ageMin) });
     const load = () =>
       fetchPayoutsFeed<Feed>().then(d => {
         if (!alive) return;
-        if (d?.items?.length) setFeed(d);
-        else if (!feed) setFailed(true);
+        if (d?.items?.length) { setFeed(d); saveLive('payouts', d); }
+        else if (!saved) setFailed(true);
       });
     load();
     const t = setInterval(load, REFRESH_MS);

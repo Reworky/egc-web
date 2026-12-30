@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api, RecentQuest } from '@/lib/api';
+import { older, readLive, saveLive } from '@/lib/liveCache';
 import './quest-ticker.css';
 
 const REFRESH_MS = 30_000;
@@ -18,7 +19,10 @@ export default function QuestTicker() {
   const [items, setItems] = useState<RecentQuest[]>([]);
 
   useEffect(() => {
-    const load = () => api.recentQuests().then(d => { if (Array.isArray(d)) setItems(d); }).catch(() => {});
+    const saved = readLive<RecentQuest[]>('quests');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setItems(older(saved.data, saved.ageMin));
+    const load = () => api.recentQuests().then(d => { if (Array.isArray(d)) { setItems(d); saveLive('quests', d); } }).catch(() => {});
     load();
     const timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
     return () => clearInterval(timer);
