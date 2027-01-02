@@ -164,6 +164,20 @@ type MainTab = typeof MAIN_TABS[number]['id'];
 
 const STARTED = new Set(['DRAFT', 'NEEDS_INFO', 'PENDING']);
 
+const sameName = (a: string | null | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
+
+/** Одна игра - одна строка фильтра: в истории встречаются «BRAWL STARS» и «Brawl Stars». Берём написание не сплошь заглавными. */
+function uniqueNames(names: string[]) {
+  const byKey = new Map<string, string>();
+  for (const n of names) {
+    if (!n) continue;
+    const key = n.toLowerCase();
+    const seen = byKey.get(key);
+    if (!seen || seen === seen.toUpperCase()) byKey.set(key, n);
+  }
+  return Array.from(byKey.values()).sort();
+}
+
 export default function ProfileTabs() {
   const [main, setMain] = useState<MainTab>('earnings');
   const [pendingOnly, setPendingOnly] = useState(false);
@@ -183,7 +197,7 @@ export default function ProfileTabs() {
       ? subs.filter(s => STARTED.has(s.status))
       : subs.filter(s => s.status !== 'DRAFT');
     if (pendingOnly) r = r.filter(s => s.status === 'PENDING');
-    if (filter) r = r.filter(s => s.gameName === filter);
+    if (filter) r = r.filter(s => sameName(s.gameName, filter));
     return r;
   }, [subs, main, pendingOnly, filter]);
 
@@ -191,13 +205,13 @@ export default function ProfileTabs() {
     if (!rewards) return null;
     let r = rewards;
     if (pendingOnly) r = r.filter(x => x.status === 'PENDING');
-    if (filter) r = r.filter(x => x.category === filter);
+    if (filter) r = r.filter(x => sameName(x.category, filter));
     return r;
   }, [rewards, pendingOnly, filter]);
 
   const filterOptions = useMemo(() => {
-    if (main !== 'purchases') return Array.from(new Set((subs ?? []).map(s => s.gameName))).sort();
-    return Array.from(new Set((rewards ?? []).map(r => r.category))).sort();
+    if (main !== 'purchases') return uniqueNames((subs ?? []).map(s => s.gameName));
+    return uniqueNames((rewards ?? []).map(r => r.category));
   }, [subs, rewards, main]);
 
   const showQuests = main !== 'purchases';

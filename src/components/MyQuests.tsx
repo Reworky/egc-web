@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { api, MyQuest } from '@/lib/api';
 import { openQuestFromClick } from '@/lib/questModal';
-import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime } from '@/lib/quests';
+import { CANCELABLE_STATUSES, STATUS_COLORS, STATUS_LABELS, formatQuestTime, pluralQuests } from '@/lib/quests';
 
 const FILTERS = [
   { id: 'all', label: 'Все', match: (s: string) => s !== 'CANCELLED' },
@@ -72,7 +72,7 @@ export default function MyQuests({ items, onChanged }: { items: MyQuest[] | null
             <div key={game} className="qs-mine-group">
               <div className="qs-mine-ghead">
                 <b>{game}</b>
-                <span>{rows.length} {rows.length === 1 ? 'квест' : 'квестов'}{earnedOf(rows) ? ` · получено ${earnedOf(rows)}` : ''}</span>
+                <span>{rows.length} {pluralQuests(rows.length)}{earnedOf(rows) ? ` · получено ${earnedOf(rows)}` : ''}</span>
               </div>
           {rows.map(m => {
             const pct = m.autoVerifyTarget ? Math.min(100, Math.round(((m.autoVerifyProgress ?? 0) / m.autoVerifyTarget) * 100)) : null;

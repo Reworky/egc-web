@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { Quest } from '@/lib/api';
 import QuestTile from './QuestTile';
-import { CATEGORY_COLORS, CATEGORY_ORDER } from '@/lib/quests';
+import { CATEGORY_COLORS, CATEGORY_ORDER, pluralQuests } from '@/lib/quests';
 import QuestsTop, { PlatformFilter, type Platform } from './QuestsTop';
 import './sponsor.css';
 
@@ -102,7 +102,7 @@ export default function QuestFilter({ quests, games: apiGames, platform, onPlatf
           </div>
         )}
 
-        {searching && <div className="hm-count"><span>{shown.length} квестов</span></div>}
+        {searching && <div className="hm-count"><span>{shown.length} {pluralQuests(shown.length)}</span></div>}
 
         {(active === 'Все' || searching)
           ? Object.entries(byGame).map(([g, list]) => (

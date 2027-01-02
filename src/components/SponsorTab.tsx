@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api, Quest, SponsorOverview, peekGet } from '@/lib/api';
 import { openQuestFromClick } from '@/lib/questModal';
 import { GAME_BANNERS } from '@/lib/gameBanners';
-import { STATUS_LABELS, stripUrls, matchesQuery } from '@/lib/quests';
+import { STATUS_LABELS, stripUrls, matchesQuery, pluralQuests } from '@/lib/quests';
 import { SKIN_CARDS, skinNameOf } from '@/lib/skinCards';
 import { limitLabel } from '@/lib/limit';
 import { readMine, saveMine } from '@/lib/liveCache';
@@ -207,7 +207,7 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
           <div className="sp-top-sum">{overview.prizeRub > 0 ? `до ${ru(overview.prizeRub)} ₽` : 'Всё получено'}</div>
         </div>
         <div className="sp-top-side">
-          <small>{hasDone ? 'выполнено' : 'квестов'}</small>
+          <small>{hasDone ? 'выполнено' : pluralQuests(total)}</small>
           <b>{hasDone ? `${doneAll} из ${total}` : total}</b>
         </div>
       </div>
@@ -245,11 +245,9 @@ export default function SponsorTab({ search = '' }: { search?: string }) {
             </>
           ) : (
             <>
-              <div className="sp-head"><h2>{searching ? 'Результаты поиска' : current?.title ?? 'Задания'}</h2><span>{list.length} квестов</span></div>
-              {!searching && current && (current.prizeRub > 0 || current.premium) && (
-                <div className="sp-prize">
-                  В этом разделе: {current.prizeRub > 0 ? `до +${ru(current.prizeRub)} ₽ к лимиту` : ''}{current.premium ? `${current.prizeRub > 0 ? ', включая ' : ''}скины CS2` : ''}
-                </div>
+              <div className="sp-head"><h2>{searching ? 'Результаты поиска' : current?.title ?? 'Задания'}</h2><span>{list.length} {pluralQuests(list.length)}</span></div>
+              {!searching && current && current.prizeRub > 0 && (
+                <div className="sp-prize">В этом разделе: до +{ru(current.prizeRub)} ₽ к лимиту</div>
               )}
               {!searching && active === 'games' && list.length > 1 && (
                 <div className="sp-sort">

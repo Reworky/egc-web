@@ -58,7 +58,7 @@ export default function EarningsChart() {
     <div className="hm-panel pf-chart">
       <div className="pf-chart-head">
         <div>
-          <div className="pf-lbl">Заработок по дням</div>
+          <div className="pf-lbl">Заработок за квесты по дням</div>
           <div className="pf-num">{subs === null ? '—' : `${total.toLocaleString('ru')} EXC`}</div>
         </div>
         <div className="pf-range" role="tablist" aria-label="Период">
