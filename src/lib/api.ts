@@ -30,11 +30,27 @@ export class ApiError extends Error {
 
 /** 401 на запросе игрока: токен просрочен или отозван. Стираем его и сообщаем сайту (useAuth покажет вход), а не оставляем «Загрузка...» навсегда. */
 function fail(status: number, authorized: boolean): never {
-  if (authorized && status === 401 && typeof window !== 'undefined') {
-    try { localStorage.removeItem('egc_token'); } catch { /* приватный режим */ }
-    window.dispatchEvent(new Event('egc:unauthorized'));
+  if (authorized && typeof window !== 'undefined') {
+    if (status === 401) signOut();
+    else if (status === 403) checkSession();
   }
   throw new ApiError(status);
+}
+
+function signOut() {
+  try { localStorage.removeItem('egc_token'); } catch { /* приватный режим */ }
+  window.dispatchEvent(new Event('egc:unauthorized'));
+}
+
+/** Бот отвечает на просроченный вход кодом 403, а не 401. Тот же код возможен и по другой причине, поэтому сначала переспрашиваем профиль. */
+let checkingSession = false;
+async function checkSession() {
+  if (checkingSession) return;
+  checkingSession = true;
+  try {
+    const res = await fetch(`${BASE}/api/profile`, { headers: authHeader() });
+    if (res.status === 401 || res.status === 403) signOut();
+  } catch { /* нет сети: вход не трогаем */ } finally { checkingSession = false; }
 }
 
 /** Последние ответы для игрока в памяти вкладки: при переходе между разделами страница рисуется сразу из них, а свежие данные догружаются следом. */
