@@ -14,6 +14,7 @@ import QuestReward from '@/components/QuestReward';
 import QuestText from '@/components/QuestText';
 import SponsorDescription from '@/components/SponsorDescription';
 import { GAME_BANNERS } from '@/lib/gameBanners';
+import './quest-modal.css';
 
 const UGC_BANNERS = new Set(['youtube', 'tiktok', 'instagram']);
 
