@@ -8,9 +8,9 @@ import '@/app/cashout/cashout.css';
 const botLink = (src: string) => `${BOT_URL}?start=src_${src}`;
 
 const STEPS = [
-  { title: 'Копи EXC', text: 'Бери квесты и играй. Обмен на рубли от 1 000 EXC.' },
+  { title: 'Копи EXC', text: 'Бери квесты и играй. Обмен от 1 000 EXC.' },
   { title: 'Увеличь лимит', text: 'Выполни задание из раздела «Увеличить лимит» в боте. Прибавка видна на карточке до того, как ты его возьмёшь.' },
-  { title: 'Выведи рубли', text: 'Нужен 1 день с регистрации. Заявка подаётся в боте.' },
+  { title: 'Выведи награду', text: 'Нужен 1 день с регистрации. Заявка подаётся в боте.' },
 ];
 
 /** Страница «Вывод» для гостя: как обменять и вывести награды. После входа вместо неё открывается кошелёк. */
@@ -23,7 +23,7 @@ export default function GuestCashout() {
         <div className="gc-hero-inner">
           <h1 className="font-gaming">Как обменять и вывести <em>награды</em></h1>
           <p>
-            Выполняй квесты и получай <b>EXC</b>. Обменивай их на рубли и выводи на карту.
+            Выполняй квесты и получай <b>EXC</b>. Обменивай их на рубли, GRAM или Telegram Stars и выводи.
           </p>
           <div className="hm-cta-row">
             <a href={botLink('site_cashout')} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-main">Открыть в Telegram</a>
@@ -38,10 +38,13 @@ export default function GuestCashout() {
           <div className="hm-head">
             <div>
               <div className="hm-kicker">Куда выводить</div>
-              <h2 className="section-title">На карту банка</h2>
+              <h2 className="section-title">Карта, GRAM или Stars</h2>
             </div>
           </div>
-          <p className="gc-note">Курс обмена: 1 000 EXC = 10 ₽. Вывести можно в пределах твоего лимита, от 50 ₽.</p>
+          <p className="gc-note"><b>Рубли на карту банка.</b> 1 000 EXC = 10 ₽, вывод от 50 ₽.</p>
+          <p className="gc-note"><b>GRAM на кошелёк.</b> Курс по рынку, виден в боте перед обменом. Вывод на сумму от 50 ₽.</p>
+          <p className="gc-note"><b>Telegram Stars.</b> 175 EXC = 1 Star, пакетами от 50 до 500.</p>
+          <p className="gc-note">Валюту выбираешь при первом обмене, сменить можно раз в 30 дней. Вывести можно в пределах твоего лимита.</p>
         </section>
 
         {/* ── Как вывести ── */}
