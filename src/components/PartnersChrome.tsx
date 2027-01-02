@@ -91,7 +91,7 @@ export function PartnersFooter() {
           {' · '}
           <a href={`mailto:${PARTNER_MAIL}`} style={{ color: 'var(--accent2)' }}>{PARTNER_MAIL}</a>
         </span>
-        <span>© {new Date().getFullYear()} EGC. {t.rights}</span>
+        <span suppressHydrationWarning>© {new Date().getFullYear()} EGC. {t.rights}</span>
       </div>
     </footer>
   );

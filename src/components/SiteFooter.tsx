@@ -33,7 +33,7 @@ export default function SiteFooter() {
           Experience Gaming Club
         </span>
         <SocialLinks />
-        <span>© {new Date().getFullYear()} EGC. Все права защищены.</span>
+        <span suppressHydrationWarning>© {new Date().getFullYear()} EGC. Все права защищены.</span>
       </div>
     </footer>
   );
